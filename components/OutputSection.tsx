@@ -203,8 +203,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
             <div className="flex flex-wrap items-center gap-1.5 mt-2">
               {generationMeta?.durationMs && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
-                  ⚡ {(generationMeta.durationMs / 1000).toFixed(1)}s
-                  {generationMeta.model ? ` · ${generationMeta.model.split('/').pop()?.replace(':free', '')}` : ''}
+                  ⚡ Drafted in {(generationMeta.durationMs / 1000).toFixed(1)}s
                 </span>
               )}
               {coverLetterMatch && (

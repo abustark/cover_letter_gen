@@ -784,7 +784,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
             Privacy & Trust Architecture:{' '}
           </span>
           Your resume is parsed in-memory on your device and never uploaded as a document file.
-          Extracted text is processed strictly through CoverCraft's authenticated server proxy to OpenRouter.
+          Extracted text is processed strictly through CoverCraft's authenticated server proxy.
           Drafts are saved locally in your browser only.
         </div>
       </div>

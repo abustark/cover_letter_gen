@@ -18,31 +18,27 @@ const MODE_OPTIONS: GenerationMode[] = [
 
 const MODE_META: Record<
   GenerationMode,
-  { label: string; badge: string; description: string; model: string }
+  { label: string; badge: string; description: string }
 > = {
   [GenerationMode.Standard]: {
     label: 'Balanced Engine',
-    badge: 'Fast · Recommended',
-    description: 'High-speed synthesis via GPT-OSS 120B (Groq LPU) or Gemma 4 26B. Polished, high-conviction letters in seconds.',
-    model: 'GPT-OSS 120B / Gemma 4 26B',
+    badge: 'Recommended',
+    description: 'Crafts polished, high-conviction cover letters balanced for speed and clarity across general and senior roles.',
   },
   [GenerationMode.Thinking]: {
     label: 'Deep Reasoning Mode',
-    badge: 'Fast Reasoning',
-    description: 'Low-latency MoE reasoning (GPT-OSS 120B / Nemotron 3 Nano). Ideal for senior, principal, and leadership roles.',
-    model: 'GPT-OSS 120B / Nemotron 3 Nano',
+    badge: 'High Precision',
+    description: 'Deeper narrative synthesis tailored for senior, principal, and cross-functional leadership roles.',
   },
   [GenerationMode.LowLatency]: {
     label: 'Quick Draft',
-    badge: 'Instant',
-    description: 'Ultra-fast generation via Llama 3.1 8B / Nemotron Lightning for rapid iterations in ~1–3 seconds.',
-    model: 'Llama 3.1 8B / Nemotron Lightning',
+    badge: 'Fastest',
+    description: 'Instant generation designed for rapid iterations and clean starting drafts in seconds.',
   },
   [GenerationMode.SearchGrounding]: {
     label: 'URL Reader Engine',
     badge: 'Web Grounded',
     description: 'Directly reads and contextualizes job postings from career portals, bypassing manual copy-pasting.',
-    model: 'GPT-OSS 120B / Gemma 4 26B',
   },
 };
 
@@ -54,7 +50,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode
         <div>
           <div className="flex items-center gap-2 mb-0.5">
             <span className="font-mono text-[10px] tracking-widest uppercase text-stone-500 dark:text-stone-400 font-bold">
-              Engine · Model Pipeline
+              Synthesis Pipeline
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -94,13 +90,10 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode
               <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
                 {disabled ? 'URL Mode Active' : meta.label}
               </span>
-              <span className="text-[10px] text-stone-500 dark:text-stone-400 font-mono px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/60">
-                {meta.model}
-              </span>
             </div>
             <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
               {disabled
-                ? 'Switch target job input to “Text” to select other AI models.'
+                ? 'Switch target job input to “Text” to select other synthesis modes.'
                 : meta.description}
             </p>
           </div>

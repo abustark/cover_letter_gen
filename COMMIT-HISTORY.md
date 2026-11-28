@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.1`** (current head is `2.4.0` — see below)
+> - **`main` → `2.4.2`** (current head is `2.4.1` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.1 - remove internal model parameters and provider names from UI copy
+
+- **Date**: 2026-11-28
+- **Why**: user requested removing internal model names, parameter counts, and provider details from user-facing UI surfaces such as the Synthesis Engine and privacy/telemetry badges.
+- **Changes**:
+  - `components/ModeSelector.tsx`: removed model badge pills and provider/parameter references (`GPT-OSS 120B`, `Gemma`, `Nemotron`, `Llama`, `Groq LPU`, `MoE`), keeping clean capability-focused mode descriptions.
+  - `components/InputSection.tsx`: removed `OpenRouter` provider reference from the Privacy & Trust Architecture notice.
+  - `components/OutputSection.tsx`: simplified the latency badge to `⚡ Drafted in X.Xs` without exposing internal model identifiers.
+  - Synchronized version metadata to `2.4.1` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.0 - refine dark mode background to clean neutral gray without brownish tint
 
