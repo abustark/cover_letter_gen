@@ -111,6 +111,29 @@ describe('AI API Proxy & Prompt Architecture', () => {
 
       assert.throws(() => validateFormatPayload({ rawText: '' }), /Raw text is required/);
     });
+
+    it('validates optional customInstructions and enforces length limit', () => {
+      const valid = validateGenerationPayload({
+        resume: 'Resume text',
+        jobDescription: 'Job text',
+        mode: 'Standard',
+        tone: 'Professional',
+        customInstructions: 'Highlight AWS migration and keep under 250 words.',
+      });
+      assert.equal(valid.customInstructions, 'Highlight AWS migration and keep under 250 words.');
+
+      assert.throws(
+        () =>
+          validateGenerationPayload({
+            resume: 'Resume text',
+            jobDescription: 'Job text',
+            mode: 'Standard',
+            tone: 'Professional',
+            customInstructions: 'Z'.repeat(501),
+          }),
+        /Custom instructions exceed maximum length/
+      );
+    });
   });
 
   describe('Prompt Injection Resistance & Factual Grounding', () => {

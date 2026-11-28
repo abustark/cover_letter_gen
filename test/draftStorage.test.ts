@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   loadSavedDrafts,
   persistDrafts,
+  saveDraftItem,
   clearAllDrafts,
   isValidDraft,
   DRAFTS_STORAGE_KEY_V2,
@@ -108,6 +109,34 @@ describe('Draft Storage & Schema Migration', () => {
 
     clearAllDrafts();
     assert.deepEqual(loadSavedDrafts(), []);
+  });
+
+  it('appends multiple sequential drafts atomically without overwriting prior drafts', () => {
+    const first: Draft = {
+      id: 'd-first',
+      companyName: 'Company One',
+      coverLetter: 'First cover letter',
+      createdAt: new Date().toISOString(),
+    };
+    const second: Draft = {
+      id: 'd-second',
+      companyName: 'Company Two',
+      coverLetter: 'Second cover letter',
+      createdAt: new Date().toISOString(),
+    };
+
+    const res1 = saveDraftItem(first);
+    assert.equal(res1.success, true);
+    assert.equal(res1.drafts.length, 1);
+
+    const res2 = saveDraftItem(second);
+    assert.equal(res2.success, true);
+    assert.equal(res2.drafts.length, 2);
+    assert.equal(res2.drafts[0].id, 'd-second');
+    assert.equal(res2.drafts[1].id, 'd-first');
+
+    const reloaded = loadSavedDrafts();
+    assert.equal(reloaded.length, 2);
   });
 
   it('recovers from storage quota error by pruning older drafts', () => {

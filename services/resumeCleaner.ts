@@ -48,13 +48,25 @@ export function cleanCrampedResumeText(raw: string): string {
     .map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('|');
 
-  const headerRegex = new RegExp(
+  // Pass 1: Case-insensitive match only at line start / after newline
+  const lineStartHeaderRegex = new RegExp(
     `(^|\\n)\\s*(${headerPattern})\\b(?![@.:&])[:\\s]*`,
     'gi'
   );
 
-  text = text.replace(headerRegex, (_match, _prefix, header) => {
+  text = text.replace(lineStartHeaderRegex, (_match, _prefix, header) => {
     return `\n\n${header.trim().toUpperCase()}\n`;
+  });
+
+  // Pass 2: Case-sensitive match for inline ALL-CAPS section headers in cramped single-line PDFs
+  // (avoids splitting lowercase prose like "Programming languages" or "years experience")
+  const inlineUpperHeaderRegex = new RegExp(
+    `[ \\t]+(${headerPattern})\\b(?![@.:&])[:\\s]*`,
+    'g'
+  );
+
+  text = text.replace(inlineUpperHeaderRegex, (_match, header) => {
+    return `\n\n${header.trim()}\n`;
   });
 
   // Strip standalone divider lines like "—" or "---" on their own lines

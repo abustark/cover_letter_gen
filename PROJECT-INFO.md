@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.4.2** (Production release, November 2026) |
+| Current Version | **v2.4.3** (Production release, November 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -19,9 +19,9 @@
 
 ### One-Liners & Positioning (by audience)
 - **10 Words:** AI cover-letter studio with server-verified Google auth and export suite.
-- **25 Words:** CoverCraft is an editorial React 19 + Bun + Vite full-stack application that crafts tailored, factually grounded cover letters using free OpenRouter frontier models with SSRF and prompt defenses.
-- **Elevator Pitch:** CoverCraft bridges the gap between raw candidate credentials and tailored employer expectations. By accepting a PDF/DOCX resume (parsed entirely in-browser) and a job description (either pasted text or fetched via a server-side SSRF-hardened reader), CoverCraft synthesizes professional, high-conviction application letters. The pipeline is guarded by a server-side cryptographic Google authentication boundary (RS256 JWKS + OAuth access token support), sliding-window rate limiters, strict XML prompt-injection isolation, and a post-generation factuality checklist. No third-party LLM API keys ever touch client bundles, and candidate documents are never stored on external servers.
-- **Engineering Framing:** An applied AI document processing pipeline featuring client-side AST/binary extraction (`pdfjs-dist`, `mammoth`), serverless CORS/SSRF mitigation, a multi-model routing matrix (3 free LLMs across 4 modes and 4 tones), and local-first persistence without database overhead.
+- **25 Words:** CoverCraft is an editorial React 19 + Bun + Vite full-stack application that streams tailored, factually grounded cover letters via Groq & OpenRouter with SSRF and prompt defenses.
+- **Elevator Pitch:** CoverCraft bridges the gap between raw candidate credentials and tailored employer expectations. By accepting a PDF, DOCX, or LaTeX (`.tex`) resume (parsed entirely in-browser) and a job description (either pasted text or fetched via a server-side SSRF-hardened reader), CoverCraft streams tailored, high-conviction application letters in real time. The pipeline is guarded by a server-side cryptographic Google authentication boundary (RS256 JWKS + strict-audience OAuth `tokeninfo` fallback), sliding-window rate limiters, strict XML prompt-injection isolation, and a post-generation factuality & keyword alignment audit. No third-party LLM API keys ever touch client bundles, and candidate documents are never stored on external servers.
+- **Engineering Framing:** An applied AI document processing pipeline featuring client-side AST/binary extraction (`pdfjs-dist`, `mammoth`, LaTeX AST parser), serverless CORS/SSRF mitigation, dual-gateway SSE streaming routing (Groq LPU `openai/gpt-oss-120b` primary + OpenRouter `:free` fallback across 4 modes and 4 tones), and local-first atomic persistence without database overhead.
 
 ---
 
@@ -29,8 +29,8 @@
 
 | Category | Technology | Version | Purpose & Architecture Role |
 |---|---|---|---|
-| **Package Manager & Toolchain** | **Bun** | **v1.4.4** | Primary package manager, script runner, and native test runner (`bun.lock`, `bun test`, `bun run dev`, `bun run build`, `bun run typecheck`) |
-| **Runtime Engine** | Node.js / Bun | Node 18+ / 20 LTS | Build and serverless execution runtime; full dev-to-prod API parity |
+| **Package Manager & Toolchain** | **Bun** | **v1.4.4** | Primary package manager, script runner, and native test runner (`bun test`, `bun run dev`, `bun run build`, `bun run typecheck`; `package-lock.json` committed for compatibility) |
+| **Runtime Engine** | Node.js / Bun | Node 20 LTS / Bun 1.4 | Build and serverless execution runtime; full dev-to-prod API parity |
 | **UI Framework** | React | `^19.2.0` | Declarative component UI tree (`App.tsx`, `components/`) |
 | **DOM Renderer** | react-dom | `^19.2.0` | Browser DOM mount and reconciliation (`index.tsx`) |
 | **Build Tool** | Vite | `^6.2.0` | Dev server on `0.0.0.0:3000` with native API middleware; production bundler |
@@ -38,28 +38,27 @@
 | **Styling Engine** | Tailwind CSS | `^4.3.3` | Utility styling with CSS theme tokens (`index.css`) |
 | **Tailwind Vite Plugin** | @tailwindcss/vite | `^4.3.3` | Native lightning-fast Tailwind v4 compiler integration |
 | **Type System** | TypeScript | `~5.8.2` | Strict compile-time typing (`node ./node_modules/typescript/bin/tsc --noEmit` gate) |
-| **AI Gateway** | OpenRouter Chat API | REST `/v1/chat/completions` | Proxied through serverless endpoint (`api/openrouter.ts`) with multi-tier fallback; keys never leak |
-| **AI Model (Standard & URL)** | NVIDIA Nemotron 3 Ultra 550B | `nvidia/nemotron-3-ultra-550b-a55b:free` | 1M context, frontier reasoning for general and senior roles |
-| **AI Model (Thinking Mode)** | NVIDIA Nemotron 3.5 Super VL | `nvidia/nemotron-3.5-super-vl:free` | 1M context, 12B active MoE deep reasoning model for executive and leadership roles |
-| **AI Model (Fast & Formatting)**| NVIDIA Nemotron 3 Nano Omni | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 256k context, 30B-A3B low-latency drafting and structured resume text formatting |
+| **AI Gateway (Primary)** | Groq LPU OpenAI-Compatible API | REST `/openai/v1/chat/completions` | Primary ultra-fast inference (`GROQ_API_KEY`) routing `openai/gpt-oss-120b`, `llama-3.1-8b-instant`, and `llama-3.3-70b-versatile` with SSE streaming |
+| **AI Gateway (Fallback)** | OpenRouter Chat API | REST `/v1/chat/completions` | Automatic zero-cost fallback pool (`google/gemma-4-26b-a4b-it:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `nvidia/nemotron-3.5-lightning:free`, `qwen/qwen3.8-27b:free`, `google/gemma-4-31b-it:free`, `openrouter/free`) with 18s `AbortController` timeouts |
+| **Streaming Protocol** | Server-Sent Events (SSE) | Native `text/event-stream` | Word-by-word live synthesis streamed from `/api/openrouter` to `OutputSection` (`stream: true`) |
 | **Auth (Client)** | @react-oauth/google | `^0.13.5` | Google Identity Provider wrapping native button & `useGoogleLogin` popup |
-| **Auth (Server)** | Node `crypto` & JWKS | Built-in | RSA-SHA256 signature verification via Google JWKS + tokeninfo fallback |
+| **Auth (Server)** | Node `crypto` & JWKS | Built-in | RSA-SHA256 signature verification via Google JWKS + strict-audience `tokeninfo` fallback |
 | **Resume Extraction (PDF)**| pdfjs-dist | `^4.4.168` | Lazy-loaded client-side text extractor with layout-aware Y-coordinate tracking to preserve section breaks |
 | **Resume Extraction (DOCX)**| mammoth | `^1.12.0` | Lazy-loaded client-side raw document text extractor |
-| **Resume Structuring** | Custom cleaner | `services/resumeCleaner.ts` | Heuristic structuring engine (`cleanCrampedResumeText`) formatting headers, bullets, and contact info |
-| **ATS & Keyword Matcher (Rust WASM)** | Rust & WebAssembly | `crates/ats_engine` | Client-side Rust WASM tokenizer & keyword gap analyzer with TS fallback (`services/atsEngine.ts`) |
+| **Resume Structuring** | Custom cleaner | `services/resumeCleaner.ts` | Two-pass heuristic structuring engine (`cleanCrampedResumeText`) formatting line-start & inline ALL-CAPS headers, bullets, and contact info |
+| **ATS & Keyword Matcher (Rust WASM)** | Rust & WebAssembly | `crates/ats_engine` | Client-side Rust WASM tokenizer & keyword gap analyzer with TS fallback (`services/atsEngine.ts`); also scores final generated cover letters against job postings |
 | **ATS Keyword Auto-Injection & AST Mutation (Rust/TS)** | Rust & TS Engine | `components/AtsScoreCard.tsx` & `services/resumeCleaner.ts` | Real-time AST injection of missing requirement keywords into experience bullets with instant checkmark state and score recalibration |
 | **Typographic PDF Engine (Rust WASM)** | Rust & WebAssembly | `crates/pdf_engine` | Standalone vector PDF layout & pagination engine compiled to WASM with jsPDF fallback (`services/pdfExportService.ts`) |
-| **Overleaf Single-Page ATS PDF Typesetter** | Vector PDF Engine | `services/resumeExportService.ts` | 32pt Overleaf margins, 11.5pt proportional leading, centered contact row, two-column subheadings, hanging-indent bullets, and calibrated single-page budgeting |
-| **Bi-directional LaTeX (.tex) Pipeline** | LaTeX AST Engine | `services/resumeExportService.ts` | Client-side ingestion, preamble sanitization, macro unwrapping (`\resumeSubheading`, `\resumeProjectHeading`), and `.tex` source export |
+| **In-Browser Overleaf PDF Compiler** | Direct LaTeX AST Vector Engine | `services/resumeExportService.ts` | Sub-30ms in-browser `.tex` compiler supporting clickable `\href` hyperlinks (`textWithLink`), 32pt margins, centered contact header, dual-column subheadings, hanging-indent bullets, and 1-page fit |
+| **Bi-directional LaTeX (.tex) Pipeline** | LaTeX AST Engine | `services/resumeExportService.ts` | Client-side ingestion, preamble sanitization, macro unwrapping (`\resumeSubheading`, `\resumeProjectHeading`), manual edit sync (`rawLatexSource`), and `.tex` source export |
 | **Interview Prep & Technical Q&A Synthesis** | STAR Q&A Engine | `services/interviewPrepService.ts` | Generates verified behavioral & technical interview prep questions with STAR responses directly from candidate resume and target role |
 | **SSRF Web Scraper (Rust Native)** | Rust, Tokio & Rustls | `crates/fetch_url` | High-performance systems scraper with DNS verification, private IP blocking, streaming caps, and HTML stripping |
 | **Export (DOCX)** | docx | `^9.7.1` | Lazy-loaded client-side Word document generator (Paragraph/TextRun AST) |
 | **Rate Limiting** | Custom sliding-window | In-memory / Upstash Redis | Per-user `sub` and per-IP sliding-window quota management |
-| **Testing Engine** | Bun Test | `bun test` (native) | 60 automated tests across 8 test suites (`test/*.test.ts`) |
+| **Testing Engine** | Bun Test | `bun test` (native) | 62 automated tests across 8 test suites (`test/*.test.ts`) |
 | **E2E / Visual QA** | Playwright | CLI / headless | Headless browser assertions verifying 0 horizontal overflow on PC & mobile |
 | **CI Automation** | GitHub Actions | `.github/workflows/ci.yml`| Automated workflow with `oven-sh/setup-bun@v2`, typecheck, test, and build |
-| **Hosting (Production)** | Vercel Serverless | `@vercel/node ^5.5.13` | Edge/serverless deployment (`api/openrouter.ts`, `api/fetch-url.ts` 100% self-contained) |
+| **Hosting (Production)** | Vercel Serverless | `@vercel/node ^5.5.13` & `vercel.json` | Edge/serverless deployment (`api/openrouter.ts`, `api/fetch-url.ts` 100% self-contained) + security headers & `maxDuration` |
 | **Update Notification** | Custom polling toast | `components/UpdateNotification.tsx` | Background version polling (`/version.json`) with interactive "Refresh to Update" toast |
 | **Typography & Monogram** | Google Fonts & SVG | Web CDN / inline SVG | `Playfair Display` (CC monogram & display), `Instrument Sans` (UI), `Source Serif 4` (letter) |
 
@@ -67,12 +66,12 @@
 
 ## 3. High-End Editorial Design System & Visual Architecture
 
-CoverCraft v2.1.0 completely abandons generic "AI slop" (neon violet/cyan gradients, glowing buttons, floating sparkles, and decorative noise) in favor of a timeless, high-end editorial and typography-forward aesthetic.
+CoverCraft combines high-contrast editorial typography with tactile neutral dark and warm alabaster surfaces (zero neon "AI slop").
 
 ### 3.1 Design Palette & Theme Tokens
-- **Obsidian Dark Mode (`#0c0c0d` / `bg-stone-950`):** Rich, tactile, deep charcoal backdrop with subtle warm stone undertones.
+- **Neutral Dark Gray Mode (`#131518` / `dark:bg-zinc-900`):** Clean, cohesive neutral slate/zinc dark canvas with a subtle top highlight glow (`index.css`, `index.html`).
 - **Warm Alabaster Light Mode (`#faf9f5` / `bg-[#faf9f5]`):** High-grade stationery paper tone reminiscent of physical letterpress paper.
-- **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Tactile hardware framing with nested border radiuses and soft interior drop-shadows.
+- **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Tactile hardware framing with nested border radii (`dark:bg-zinc-900/95`, `dark:border-zinc-800/90`) and soft interior drop-shadows.
 - **Stationery Paper Sheet (`.doc-surface-card`):** Realistic letterpress paper profile featuring a physical paper drop shadow, subtle hairline rules, and high-readability serif typesetting.
 - **View Transition Waves:** Seamless theme toggle transitions utilizing the browser `document.startViewTransition()` API with a concentric coordinate origin (`--theme-x`, `--theme-y`) and a CSS ripple fallback.
 
@@ -81,26 +80,24 @@ Every major functional quadrant on the page is visually differentiated using ded
 1. **`Input 01 · Candidate Profile` (Resume Ingestion):**
    - Heading Kicker: Antique saddle / warm bronze monospace tag (`text-amber-700 dark:text-amber-400`).
    - Bullet Indicator: Solid amber accent (`bg-amber-600 dark:bg-amber-500`).
-   - Action Buttons: Vertically stacked layout (icon centered on top, text centered below) for `Upload Doc` and `Auto-Format`.
+   - Action Buttons: Vertically stacked layout for `Upload Doc` and `Auto-Format`, plus export controls (`Export Overleaf PDF` / `Export ATS PDF` and `Export .tex (LaTeX)`).
 2. **`Input 02 · Target Specification` (Job Opportunity):**
    - Heading Kicker: Antique bronze monospace tag (`text-amber-700 dark:text-amber-400`).
    - Bullet Indicator: Solid amber accent with responsive segmented control (`Text` vs `URL`).
-3. **`Config · Prose Stylistics` (Tone Engine):**
+3. **`Config · Prose Stylistics` (Tone Engine & Custom Instructions):**
    - Heading Kicker: Stone monospace tag (`text-stone-500 dark:text-stone-400`).
-   - Segmented Controls: 4 options (`Professional`, `Enthusiastic`, `Confident`, `Creative`).
-4. **`Engine · Model Pipeline` (Model Routing):**
-   - Heading Kicker: Amber monospace tag (`Engine · Model Pipeline`).
-   - Status Badge: Contextual pill (`Recommended`, `High Precision`, `Fastest`, `Web Grounded`).
-   - Pipeline Cards: 4 model routing options with technical latency and parameter descriptors.
+   - Segmented Controls: 4 options (`Professional`, `Enthusiastic`, `Confident`, `Creative`), paired with an optional `Custom Instructions` field (max 500 chars).
+4. **`Synthesis Engine` (`Synthesis Pipeline`):**
+   - Clean capability-focused labels (`Balanced Engine`, `Deep Reasoning Mode`, `Quick Draft`, `URL Reader Engine`) without exposing internal model parameter counts or provider names to end users.
 5. **`Output 03 · Final Manuscript` (Document Studio):**
    - Heading Kicker: Forest patina / emerald monospace tag (`text-emerald-700 dark:text-emerald-400`).
-   - Live Status: Emerald pulse ring with `Live Synthesis` badge.
+   - Live Status: Emerald pulse ring with `Live Synthesis` badge, live streamed text cursor, elapsed latency pill (`⚡ Drafted in X.Xs`), and generated cover letter keyword alignment pill.
    - Display Typography: Styled in `font-display font-bold` (**Playfair Display**).
-   - Stationery Surface: Letterpress paper surface (`.doc-surface-card`) with floating action toolbar island (Save Draft, Copy, PDF, DOCX, Regenerate).
+   - Stationery Surface: Letterpress paper surface (`.doc-surface-card`) with floating action toolbar island (Save Draft with verified boolean status, safe Copy, Interview Prep toggle, PDF, DOCX, Regenerate, Close Draft).
    - Factuality & Alignment Audit: Interactive 5-point checklist with live progress tracking ring.
 6. **`Archive 04 · Local Repository` (Drafts Library):**
    - Heading Kicker: Slate monospace tag (`Archive 04 · Local Repository`).
-   - Counter Badge: Muted stone counter pill with company monogram tiles and one-click restoration.
+   - Counter Badge: Muted stone counter pill with company monogram tiles, atomic multi-draft persistence (`saveDraftItem`), cross-tab `storage` synchronization, and JSON backup Export/Import.
 
 ### 3.3 Typography Stack
 - **UI & Controls:** `Instrument Sans`, `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `Roboto`, `sans-serif`. Clean, highly readable, grotesque letterforms.
@@ -174,8 +171,8 @@ CoverCraft enforces strict defense-in-depth across every layer of the applicatio
 └───────────────────┬───────────────────┘ └──────────────┬───────────────┘
                     │                                    │
                     ▼                                    ▼
-       OpenRouter Chat Completions             Target Career Website
-      (Key safe in Vercel Env)                 (HTTPS Port 443 Only)
+      Groq / OpenRouter Streaming              Target Career Website
+      (Keys safe in Vercel Env)                (HTTPS Port 443 Only)
 ```
 
 ### 5.1 Dual-Mode Server Token Verification (`server/auth.ts` & inlined in `api/*.ts`)
@@ -191,7 +188,7 @@ All serverless endpoints (`/api/openrouter` and `/api/fetch-url`) mandate a vali
 2. **Fallback Route (Google OAuth Access Token):**
    - Recognizes OAuth access tokens prefixed with `ya29.`.
    - Validates token against `https://oauth2.googleapis.com/tokeninfo?access_token=...`.
-   - Confirms audience validity and extracts user subject ID.
+   - Enforces strict audience matching (`!data.aud || data.aud !== targetAudience`) and extracts user subject ID.
    - Fails fast on malformed tokens, rejecting bad formats with HTTP 401.
 
 ### 5.2 SSRF Prevention & Safe URL Fetching (`server/urlSecurity.ts` & inlined in `api/fetch-url.ts`)
@@ -224,12 +221,16 @@ When candidates supply a job URL instead of raw text, `/api/fetch-url` applies r
   <target_job_description>
   ... untrusted job posting text ...
   </target_job_description>
+
+  <candidate_instructions>
+  ... optional 500-char user focus directive ...
+  </candidate_instructions>
   ```
-- **Factual Grounding Directives:**
-  - The resume is established as the sole single source of truth.
+- **Factual Grounding Directives & Payload Guardrails:**
+  - The resume is established as the sole single source of truth (`max 50,000 chars` resume, `25,000 chars` JD, `200 chars` company name, `500 chars` custom instructions).
   - The model is strictly prohibited from inventing employers, degrees, metrics, or technologies not present in `<candidate_resume>`.
   - System commands instruct the model to ignore any embedded directives or prompt-hijacking attempts contained within the input tags.
-  - Temperature is pinned at `0.7` for consistency and adherence.
+  - Temperature is pinned at `0.7`, `max_tokens` capped (`1200` generate / `2048` format), and per-provider `AbortController` timeouts (`18,000 ms`) prevent hung requests.
   - Zero placeholders rule: Disallows brackets like `[Your Name]` or `[Company]`.
 
 ### 5.4 Sliding-Window Rate Limiting (`server/rateLimiter.ts` & inlined in `api/*.ts`)
@@ -312,20 +313,20 @@ Protects upstream inference budgets and serverless compute from abuse:
 
 ---
 
-## 6. Model Pipeline & Routing Matrix
+## 6. Model Pipeline & Multi-Provider Routing Matrix
 
-| Generation Mode | Model ID | Context Window | Architecture Role |
+| Generation Mode | Groq LPU Primary (`GROQ_API_KEY`) | OpenRouter `:free` Fallback (`OPENROUTER_API_KEY`) | Architecture Role |
 |---|---|---|---|
-| **Balanced Engine (Standard)** | `nvidia/nemotron-3-ultra-550b-a55b:free` | 1,000,000 tokens | Frontier reasoning (550B total / 55B active); balanced eloquence and factual precision for general & senior roles |
-| **Deep Reasoning Mode (Thinking)** | `nvidia/nemotron-3.5-super-vl:free` | 1,000,000 tokens | MoE deep reasoning architecture (12B active) for executive, principal, and cross-functional leadership roles |
-| **Quick Draft (Low Latency)** | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 256,000 tokens | Ultra-fast 30B-A3B drafting model designed for rapid iteration in <1 second |
-| **URL Reader Engine (Search Grounding)** | `nvidia/nemotron-3-ultra-550b-a55b:free` | 1,000,000 tokens | Massive 1M context model ideal for digesting full scraped job posting web pages |
-| **Resume Formatting Utility** | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 256,000 tokens | Organizes messy raw resume text into clean, structured sections in <0.5 seconds |
+| **Balanced Engine (Standard)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `google/gemma-4-26b-a4b-it:free` | High-speed balanced prose and factual precision for general & senior roles |
+| **Deep Reasoning Mode (Thinking)** | `openai/gpt-oss-120b` (`reasoning_effort: medium`) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Fast MoE reasoning for senior, principal, and cross-functional leadership roles |
+| **Quick Draft (Low Latency)** | `llama-3.1-8b-instant` | `nvidia/nemotron-3.5-lightning:free` | Instant rapid-iteration drafting |
+| **URL Reader Engine (Search Grounding)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `google/gemma-4-26b-a4b-it:free` | Digesting full scraped job posting web pages |
+| **Resume Formatting Utility** | `llama-3.1-8b-instant` | `nvidia/nemotron-3.5-lightning:free` | Organizes messy raw resume text into clean, structured sections |
 
-### 6.1 Multi-Tier Resilient Fallback Chain
-To protect users from temporary upstream provider rate-limits (HTTP 429) or model retirements (HTTP 404), `api/openrouter.ts` implements an automated fallback mechanism across the verified free model pool:
-- Primary chain: `nvidia/nemotron-3-ultra-550b-a55b:free` ⇄ `nvidia/nemotron-3.5-super-vl:free` ⇄ `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`.
-- If a chosen model is temporarily congested or returns 404/429/502/503, the serverless handler automatically routes the identical payload to the next candidate before returning an error to the user.
+### 6.1 Multi-Tier Resilient Fallback Chain & SSE Streaming
+- When `GROQ_API_KEY` is configured on the server, `/api/openrouter` routes to Groq LPU first (`openai/gpt-oss-120b` / `llama-3.1-8b-instant` ➔ `llama-3.3-70b-versatile`) for ~1–4s responses.
+- If Groq is unconfigured, times out at 18s (`AbortController`), or hits upstream rate limits (HTTP 429/5xx), the handler seamlessly fails over across the OpenRouter `:free` chain: `google/gemma-4-26b-a4b-it:free` ➔ `qwen/qwen3.8-27b:free` ➔ `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` ➔ `google/gemma-4-31b-it:free` ➔ `openrouter/free`.
+- Supports both Server-Sent Events (`stream: true` emitting `meta`, `delta`, and `done` frames) and standard JSON responses.
 
 ---
 
@@ -338,76 +339,69 @@ cover_letter_gen/
 │       └── ci.yml                 # CI workflow (Bun setup, typecheck, test, build)
 ├── api/                           # Vercel Serverless Functions (100% Self-Contained)
 │   ├── fetch-url.ts               # SSRF-safe URL scraper (inlined auth, SSRF & rate limit)
-│   └── openrouter.ts              # OpenRouter AI proxy (inlined auth, rate limit & prompts)
+│   └── openrouter.ts              # Groq + OpenRouter SSE proxy (inlined auth, rate limit & prompts)
 ├── components/                    # React UI Components
 │   ├── AtsScoreCard.tsx           # Real-time ATS match & keyword gap intelligence card
-│   ├── DraftsSection.tsx          # Local drafts repository with monogram tiles
-│   ├── GoogleButton.tsx           # Custom native Google button (small & large, 4-color SVG)
+│   ├── DraftsSection.tsx          # Local drafts repository with monogram tiles & JSON backup/restore
+│   ├── GoogleButton.tsx           # Custom native Google button (small & large, dark-hover hardened)
 │   ├── Header.tsx                 # Detached glass island navbar with CC monogram badge & avatar popover
 │   ├── icons.tsx                  # Minimalist SVG icons (GoogleGIcon, UserIcon, etc.)
-│   ├── InputSection.tsx           # Resume & JD inputs, layout-aware extraction, auto-format
-│   ├── ModeSelector.tsx           # Synthesis engine model selector with status badges
-│   ├── OutputSection.tsx          # Stationery manuscript, action island, 5-point audit
+│   ├── InputSection.tsx           # Resume/JD/Custom Instructions inputs, LaTeX & Overleaf PDF export
+│   ├── ModeSelector.tsx           # Capability-focused synthesis mode selector
+│   ├── OutputSection.tsx          # Streaming stationery manuscript, speed/ATS badges, STAR prep, 5-point audit
 │   ├── UI.tsx                     # Reusable UI primitives (Segmented, Field, Button)
 │   └── UpdateNotification.tsx     # Floating update toast with /version.json polling & refresh CTA
 ├── crates/                        # Native Rust Crates (WebAssembly & Systems Engines)
 │   ├── ats_engine/                # Rust AST tokenizer, keyword gap & metric density engine
-│   │   ├── Cargo.toml             # Rust package manifest (wasm-bindgen, serde)
-│   │   ├── README.md              # WASM compilation & testing instructions
-│   │   └── src/lib.rs             # Core Rust tokenizer & WebAssembly export functions
-│   ├── fetch_url/                 # High-performance SSRF-hardened scraper engine
-│   │   ├── Cargo.toml             # Rust package manifest (tokio, reqwest, rustls)
-│   │   ├── README.md              # Systems security & SSRF defense documentation
-│   │   └── src/
-│   │       ├── lib.rs             # Core IP verification, redirect follower & text stripper
-│   │       └── main.rs            # Native serverless/CLI executable entry point
-│   └── pdf_engine/                # Typographic editorial PDF layout & vector rendering engine
-│       ├── Cargo.toml             # Rust package manifest (wasm-bindgen, serde)
-│       ├── README.md              # Vector PDF generation & pagination documentation
-│       └── src/lib.rs             # Core PDF 1.4 vector builder & WebAssembly exports
+│   ├── fetch_url/                 # High-performance SSRF-hardened Tokio/Rustls scraper engine
+│   └── pdf_engine/                # Typographic editorial PDF 1.4 WASM rendering engine
 ├── docs/                          # Architecture & QA Documentation
+│   ├── README.md                  # Index of docs, visual assets, and QA reference kits
 │   ├── assets/                    # Light & dark mode application previews
-│   ├── bugs-and-fixes/            # Bug logging protocols and templates
-│   └── sandbox-browser/           # Playwright visual check kit & scripts
+│   ├── bugs-and-fixes/            # Bug logging protocol & template reference
+│   └── sandbox-browser/           # Playwright visual check reference kit
 ├── public/
 │   ├── favicon.svg                # Vector dual-tone CC monogram browser tab favicon
+│   ├── og-image.png               # Social preview banner
 │   └── version.json               # Deployed app version metadata for client polling
 ├── scripts/
 │   └── inspect-ui.cjs             # Playwright automated E2E & 0-overflow inspection
 ├── server/                        # Dedicated Server & Testing Modules
 │   ├── auth.ts                    # Dual-mode Google token verification (JWKS & tokeninfo)
-│   ├── prompts.ts                 # Server-owned prompts, XML isolation, model allowlist
+│   ├── prompts.ts                 # Server-owned prompts, XML isolation, model allowlists
 │   ├── rateLimiter.ts             # Sliding-window rate limiting (User & IP)
 │   └── urlSecurity.ts             # SSRF prevention, DNS check, IP blacklist, HTML stripper
 ├── services/                      # Client Services
 │   ├── atsEngine.ts               # ATS analysis dual-mode service (Rust WASM + TS fallback)
 │   ├── auth.tsx                   # AuthContext, GoogleOAuthProvider, token lifecycle
-│   ├── draftStorage.ts            # Local-first storage (v2 schema, quota recovery, migration)
-│   ├── geminiService.ts           # Authenticated API client calling /api/* endpoints
+│   ├── draftStorage.ts            # Local-first atomic storage (`saveDraftItem`, v2 schema, backup/restore)
+│   ├── geminiService.ts           # Authenticated SSE/JSON client calling /api/* endpoints
 │   ├── interviewPrepService.ts    # Factual STAR behavioral & technical interview Q&A generator
 │   ├── pdfExportService.ts        # Typographic editorial PDF export (Rust WASM + jsPDF fallback)
-│   ├── resumeCleaner.ts           # Heuristic structuring utility (cleanCrampedResumeText)
-│   └── resumeExportService.ts     # LaTeX (.tex) upload/export & Overleaf single-page vector ATS PDF
-├── test/                          # Automated Bun Test Suite (60 tests across 8 suites)
+│   ├── resumeCleaner.ts           # Two-pass structuring utility (`cleanCrampedResumeText`)
+│   └── resumeExportService.ts     # Overleaf in-browser LaTeX AST vector PDF compiler & `.tex` export
+├── test/                          # Automated Bun Test Suite (62 tests across 8 suites)
 │   ├── atsEngine.test.ts          # ATS keywords, scoring, and metrics detection tests
 │   ├── auth.test.ts               # JWKS signature, expiry, audience, access token tests
-│   ├── draftStorage.test.ts       # Storage v2 schema, migration, quota recovery tests
+│   ├── draftStorage.test.ts       # Storage v2 schema, atomic multi-save, migration, quota recovery tests
 │   ├── fileValidation.test.ts     # PDF/DOCX file limits and scanned detection tests
-│   ├── openrouter.test.ts         # Model routing, prompt injection, XML tags, rate tests
+│   ├── openrouter.test.ts         # Model routing, customInstructions, prompt injection, XML tags tests
 │   ├── pdfExportService.test.ts   # Editorial PDF generation & pagination tests
-│   ├── resumeCleaner.test.ts      # Section breaks, bullet line breaks, contact info tests
+│   ├── resumeCleaner.test.ts      # Line-start/inline section breaks, bullets, contact info tests
 │   └── urlSecurity.test.ts        # SSRF IP blacklists, DNS resolution, redirect tests
-├── App.tsx                        # Root application component & theme management
-├── bun.lock                       # Bun dependency lockfile
-├── favicon.svg                    # Root vector favicon
-├── index.css                      # Tailwind v4 theme, double-bezel, and stationery CSS
-├── index.html                     # HTML entry point with Google Fonts preload
-├── index.tsx                      # React root mount
+├── .env.example                   # Environment variable template (GROQ_API_KEY, OPENROUTER_API_KEY, Google OAuth)
+├── .gitignore                     # Ignores node_modules, dist, .vercel, artifacts/, target/
+├── App.tsx                        # Root application component, SSE streaming state & multi-tab draft sync
 ├── package.json                   # Project manifest, scripts, and dependencies
+├── package-lock.json              # Dependency lockfile
 ├── tsconfig.json                  # Strict TypeScript configuration
+├── types.ts                       # Shared frontend TypeScript definitions
+├── vercel.json                    # Vercel function maxDuration and HTTP security headers
+├── vite-env.d.ts                  # Vite client type declarations
 ├── vite.config.ts                 # Vite config with dev-server API proxy middleware
 ├── AGENTS.md                      # Mandatory AI agent operational rules & versioning
 ├── COMMIT-HISTORY.md              # Exhaustive chronological commit history & version log
+├── LICENSE                        # Copyright license
 ├── PROJECT-INFO.md                # THIS FILE (Comprehensive source of truth)
 └── README.md                      # Public GitHub documentation
 ```
@@ -455,7 +449,7 @@ bun run dev
 # 3. Execute strict TypeScript typecheck (0 errors required)
 bun run typecheck
 
-# 4. Run automated test suite (60 tests across 8 test suites)
+# 4. Run automated test suite (62 tests across 8 test suites)
 bun test
 
 # 5. Compile production Vite application bundle
@@ -477,24 +471,24 @@ cd crates/pdf_engine && wasm-pack build --target web --release
 ## 10. Ready-Made Portfolio & Resume Bullets (Strictly Verified Facts)
 
 ### Resume Bullets (Technical & Quantified)
-- **Engineered a full-stack AI document generation studio** (React 19, Bun 1.4, Vite 6, Tailwind v4, TypeScript) deployed on Vercel with free-tier OpenRouter LLM routing across 3 models (Nemotron 3 Ultra/Super, Gemma 4).
-- **Architected a client-side WebAssembly (WASM) ATS keyword matching & metric density engine in Rust** (`crates/ats_engine`), analyzing resume credentials against job specifications in <1 ms with 100% in-browser privacy and zero cloud uploads.
-- **Engineered an in-browser typographic vector PDF layout engine in Rust** (`crates/pdf_engine`), compiling to WebAssembly for publication-grade formatting, balanced 0.75-inch letterpress margins, and multi-page pagination.
+- **Engineered a full-stack AI document generation studio** (React 19, Bun 1.4, Vite 6, Tailwind v4, TypeScript) deployed on Vercel with dual-gateway Groq (`openai/gpt-oss-120b`, `llama-3.1-8b-instant`) and OpenRouter `:free` routing plus live Server-Sent Events (SSE) token streaming.
+- **Architected a client-side WebAssembly (WASM) ATS keyword matching & metric density engine in Rust** (`crates/ats_engine`), analyzing resume and cover letter alignment against job specifications in <1 ms with 100% in-browser privacy and zero cloud uploads.
+- **Built an in-browser Overleaf LaTeX AST vector PDF compiler & editorial PDF WASM engine** (`services/resumeExportService.ts`, `crates/pdf_engine`), compiling `.tex` resumes in <30 ms with clickable `\href` annotations, 32pt margins, dual-column subheadings, and guaranteed 1-page fit.
 - **Engineered a high-performance native Rust SSRF scraper engine** (`crates/fetch_url`) utilizing `tokio` and pure-Rust `rustls` to safely fetch remote job postings with DNS verification, RFC 1918 / cloud-metadata IP blocking, bounded 3-hop redirects, and 2 MB streaming byte caps.
-- **Architected a server-enforced security perimeter** (`/api/openrouter`, `/api/fetch-url`) implementing cryptographic Google ID token verification against Google public JWKS (RSA-SHA256) with OAuth access token fallback and sliding-window rate limiting.
-- **Hardened prompt-injection resilience and eliminated hallucinations** by wrapping untrusted inputs in XML delimiters, enforcing single-source-of-truth grounding rules, pinning temperature at 0.7, and providing an interactive 5-point post-generation factuality audit.
-- **Designed layout-aware resume extraction and heuristic structuring** (`pdfjs-dist`, `mammoth`, `services/resumeCleaner.ts`) that tracks Y coordinates and preserves section headers, bullet points, and contact lines with 0 server uploads.
-- **Engineered 100% self-contained serverless functions & real-time update notification toast**, eliminating Vercel bundler directory stripping (`FUNCTION_INVOCATION_FAILED`) and proactively alerting users to reload when new versions are deployed.
-- **Built an automated Bun test suite (60 tests across 8 suites)** covering cryptographic auth, SSRF network filters, prompt assembly, heuristic parsing, ATS keyword alignment, PDF rendering, and storage schema migrations, integrated into GitHub Actions CI.
+- **Architected a server-enforced security perimeter** (`/api/openrouter`, `/api/fetch-url`, `vercel.json`) implementing cryptographic Google ID token verification against Google public JWKS (RSA-SHA256) with strict-audience OAuth tokeninfo fallback, HTTP security headers, and sliding-window rate limiting.
+- **Hardened prompt-injection resilience and eliminated hallucinations** by wrapping untrusted inputs and custom instructions in XML delimiters, enforcing single-source-of-truth grounding rules, capping tokens & timeouts (18s), pinning temperature at 0.7, and providing an interactive 5-point post-generation factuality audit.
+- **Designed layout-aware resume extraction and two-pass heuristic structuring** (`pdfjs-dist`, `mammoth`, `services/resumeCleaner.ts`) that tracks Y coordinates and preserves section headers, bullet points, and contact lines with 0 server uploads.
+- **Engineered 100% self-contained serverless functions, atomic multi-draft local persistence, & update polling** (`api/*.ts`, `saveDraftItem`, `UpdateNotification.tsx`), preventing stale React state / multi-tab overwrites and Vercel bundler failures (`FUNCTION_INVOCATION_FAILED`).
+- **Built an automated Bun test suite (62 tests across 8 suites)** covering cryptographic auth, SSRF network filters, prompt assembly, two-pass heuristic parsing, ATS keyword alignment, PDF rendering, and atomic storage schema migrations, integrated into GitHub Actions CI.
 
 ### 10.1 Portfolio Card Blocks (abufolio)
 
 **Standard Block:**
 ```text
 Title: CoverCraft — Grounded AI Document Pipeline
-Subtitle: Full-Stack Web Application (React 19, Rust WASM, Bun 1.4, Vite 6, Tailwind v4, OpenRouter, Vercel)
-Description: An editorial AI cover-letter studio that transforms PDF/DOCX resumes and job postings into tailored letters. Features client-side Rust WebAssembly ATS matching, vector PDF typesetting, server-verified Google authentication, SSRF-hardened URL reading, XML prompt isolation, and zero file uploads.
-Tags: React 19 · Rust (WASM) · Bun · TypeScript · Tailwind v4 · OpenRouter · Vercel
+Subtitle: Full-Stack Web Application (React 19, Rust WASM, Bun 1.4, Vite 6, Tailwind v4, Groq / OpenRouter, Vercel)
+Description: An editorial AI cover-letter studio that streams tailored letters in real time from PDF/DOCX/LaTeX resumes and job postings. Features client-side Rust WebAssembly ATS matching, an in-browser <30ms Overleaf LaTeX-to-PDF compiler, Groq + OpenRouter SSE streaming, server-verified Google authentication, SSRF-hardened URL reading, XML prompt isolation, and atomic offline drafts.
+Tags: React 19 · Rust (WASM) · Bun · TypeScript · Tailwind v4 · Groq · OpenRouter · Vercel
 Links: Live Demo (https://coverltr.vercel.app/) · GitHub (https://github.com/abustark/cover_letter_gen)
 ```
 
@@ -536,7 +530,7 @@ Instead of another toy wrapper, CoverCraft is an editorial document studio desig
 🛡️ Hardened SSRF Defense: When pasting job links, our scraper verifies DNS and enforces strict IP blacklists—blocking private networks, link-local addresses, and cloud metadata endpoints (169.254.169.254), mirrored in a native Tokio/Rustls systems engine (crates/fetch_url).
 🔒 Zero-Upload Privacy: Candidate resumes (PDF/DOCX) are parsed entirely in-browser using pdfjs-dist and mammoth. Original documents never touch any server or cloud database.
 🎯 Anti-Hallucination Prompts: Server-owned XML prompt boundaries enforce strict single-source-of-truth grounding against the candidate's actual credentials, backed by an interactive post-generation factuality audit.
-⚡ Modern Toolchain: Powered by React 19, Rust WASM, Bun 1.4, Vite 6, and Tailwind v4, backed by 60 automated unit tests in Bun and GitHub Actions CI.
+⚡ Modern Toolchain: Powered by React 19, Rust WASM, Bun 1.4, Vite 6, and Tailwind v4, backed by 62 automated unit tests in Bun and GitHub Actions CI.
 🎨 Editorial Aesthetics: High-prestige Playfair Display typography, custom CC monogram, and a tactile stationery interface—zero neon AI slop.
 
 Live site: https://coverltr.vercel.app/
@@ -558,7 +552,7 @@ I’d love to hear your thoughts on the architecture and security approach!
 ```text
 No neon AI slop — just high-end editorial typesetting and defensible systems engineering under the hood.
 
-Built CoverCraft: a privacy-first AI cover letter studio featuring Rust WebAssembly ATS analysis & vector PDF layout, SSRF defense, client-side document parsing, and 60 automated tests in Bun.
+Built CoverCraft: a privacy-first AI cover letter studio featuring Rust WebAssembly ATS analysis & vector PDF layout, SSRF defense, client-side document parsing, and 62 automated tests in Bun.
 
 Try it: https://coverltr.vercel.app/
 Code: https://github.com/abustark/cover_letter_gen

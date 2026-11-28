@@ -7,11 +7,23 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.3`** (current head is `2.4.2` — see below)
+> - **`main` → `2.4.4`** (current head is `2.4.3` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.3 - fix inline uppercase resume header parsing, add atomic/instruction tests, and sync all docs
+
+- **Date**: 2026-11-28
+- **Why**: verification gates surfaced 1 failing test in `test/resumeCleaner.test.ts` (`cleanCrampedResumeText` failed to split inline ALL-CAPS section headings); user also requested full repo organization checks, Vercel `GROQ_API_KEY` verification, and comprehensive updates across all documentation files.
+- **Changes**:
+  - `services/resumeCleaner.ts`: updated `cleanCrampedResumeText` with a two-pass regex separating line-start case-insensitive section headings and inline ALL-CAPS section headings without splitting mixed-case prose (`62/62` tests now pass).
+  - `test/draftStorage.test.ts` & `test/openrouter.test.ts`: added unit tests for atomic `saveDraftItem()` multi-draft persistence and `customInstructions` validation/length limits.
+  - `.gitignore`: added Rust `target/` build directory exclusion to prevent accidental large build artifact commits.
+  - `docs/README.md`: added directory index clarifying `assets/`, `bugs-and-fixes/`, and `sandbox-browser/` vs `scripts/inspect-ui.cjs`.
+  - `README.md` & `PROJECT-INFO.md`: updated architecture diagrams, model routing tables (Groq LPU + OpenRouter `:free` + SSE streaming), security specs (`vercel.json`, strict OAuth audience checks), repo file map (`package-lock.json`, `vercel.json`), test suite count (`62` tests), and portfolio bullets to match `v2.4.3`.
+  - Synchronized version metadata to `2.4.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.2 - fix local draft saving so multiple drafts persist reliably across saves and tabs
 
