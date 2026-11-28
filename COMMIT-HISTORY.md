@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.0`** (current head is `2.3.10` — see below)
+> - **`main` → `2.4.1`** (current head is `2.4.0` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.0 - refine dark mode background to clean neutral gray without brownish tint
+
+- **Date**: 2026-11-28
+- **Why**: user reported the dark mode background looked brownish and like an unfinished black-gray; replaced the `#0c0c0d` canvas, warm brown radial tint, and `stone-900` card fills with a clean, cohesive neutral dark gray palette.
+- **Changes**:
+  - `index.css` & `index.html`: updated `.dark .bg-ambient` to `#131518` with subtle neutral slate/white top glow, updated `.double-bezel-inner` to `dark:bg-zinc-900/95` with `dark:border-zinc-800/90`, and matched `body` dark background to `dark:bg-[#131518]`.
+  - `App.tsx`: aligned workspace control strip and footer dark surfaces to `zinc-900` / `zinc-800`.
+  - Synchronized version metadata to `2.4.0` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.3.10 - add groq gpt-oss-120b + sse streaming, fix duplicate ts symbol, and harden security
 

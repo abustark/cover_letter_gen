@@ -149,10 +149,10 @@
       radial-gradient(800px 400px at 90% 20%, rgba(84, 140, 98, 0.03), transparent 60%);
   }
   .dark .bg-ambient {
-    background-color: #0c0c0d;
+    background-color: #131518;
     background-image:
-      radial-gradient(1000px 500px at 50% -80px, rgba(188, 146, 80, 0.04), transparent 70%),
-      radial-gradient(800px 400px at 90% 20%, rgba(84, 140, 98, 0.02), transparent 60%);
+      radial-gradient(1000px 500px at 50% -80px, rgba(255, 255, 255, 0.035), transparent 70%),
+      radial-gradient(800px 400px at 90% 20%, rgba(148, 163, 184, 0.025), transparent 60%);
   }
 
   /* Doppelrand / Double-Bezel nested container */
@@ -160,7 +160,7 @@
     @apply rounded-2xl p-1 sm:p-2 bg-gradient-to-b from-stone-200/70 via-stone-200/40 to-stone-200/60 dark:from-white/10 dark:via-white/5 dark:to-white/10 shadow-xs;
   }
   .double-bezel-inner {
-    @apply rounded-[14px] sm:rounded-xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)];
+    @apply rounded-[14px] sm:rounded-xl bg-white dark:bg-zinc-900/95 border border-stone-200/80 dark:border-zinc-800/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)];
   }
 
   /* Luxury Document Surface: realistic paper drop shadow */
