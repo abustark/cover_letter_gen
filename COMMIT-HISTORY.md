@@ -7,11 +7,24 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.3.10`** (current head is `2.3.9` — see below)
+> - **`main` → `2.4.0`** (current head is `2.3.10` — see below)
 
 ---
 
 ## Commit History
+
+### 2.3.10 - add groq gpt-oss-120b + sse streaming, fix duplicate ts symbol, and harden security
+
+- **Date**: 2026-11-28
+- **Why**: full codebase audit identified 2-minute generation latency (heavy 550B/VL models without timeouts or streaming), a TypeScript duplicate function error in `resumeExportService.ts`, manual `.tex` textarea edit desync, UI model label mismatch, unhandled clipboard rejections, and missing security headers.
+- **Changes**:
+  - `api/openrouter.ts` & `server/prompts.ts`: integrated Groq LPU free-tier routing (`openai/gpt-oss-120b` with `reasoning_effort`, `llama-3.1-8b-instant`, `llama-3.3-70b-versatile`) with fast OpenRouter `:free` fallback (`google/gemma-4-26b-a4b-it:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `qwen/qwen3.8-27b:free`, `openrouter/free`), 18s `AbortController` timeouts, `max_tokens: 1200`, strict `aud` + `MAX_COMPANY_NAME_LENGTH` + `MAX_CUSTOM_INSTRUCTIONS_LENGTH` validation, and live SSE streaming (`stream: true`).
+  - `services/geminiService.ts`, `App.tsx`, `components/InputSection.tsx`, `components/OutputSection.tsx`: wired live SSE token streaming, optional Custom Instructions input, model latency telemetry pill, cover letter ATS keyword alignment badge, manual resume edit sync (`rawLatexSource` reset on textarea edit), and safe `try/catch` clipboard writes.
+  - `services/resumeExportService.ts`: removed duplicate `AtsResumePdfOptions` and `escapeRegex` declarations blocking TypeScript builds.
+  - `components/ModeSelector.tsx`: synchronized UI model labels to match the new Groq + OpenRouter routing.
+  - `vercel.json` & `.env.example`: added security headers, serverless `maxDuration` configuration, and `GROQ_API_KEY` documentation.
+  - `test/openrouter.test.ts`: updated `Thinking Mode` model assertion to `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`.
+  - Synchronized version metadata to `2.3.10` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.3.9 - implement fast in-browser overleaf latex to vector pdf compiler
 

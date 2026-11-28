@@ -22,27 +22,27 @@ const MODE_META: Record<
 > = {
   [GenerationMode.Standard]: {
     label: 'Balanced Engine',
-    badge: 'Recommended',
-    description: 'Frontier reasoning with 1M context. Crafts polished, high-conviction letters for general and senior roles.',
-    model: 'Nemotron 3 Ultra 550B',
+    badge: 'Fast · Recommended',
+    description: 'High-speed synthesis via GPT-OSS 120B (Groq LPU) or Gemma 4 26B. Polished, high-conviction letters in seconds.',
+    model: 'GPT-OSS 120B / Gemma 4 26B',
   },
   [GenerationMode.Thinking]: {
     label: 'Deep Reasoning Mode',
-    badge: 'High Precision',
-    description: 'MoE reasoning model with deeper synthesis. Ideal for executive, principal, and cross-functional leadership roles.',
-    model: 'Nemotron 3.5 Super VL',
+    badge: 'Fast Reasoning',
+    description: 'Low-latency MoE reasoning (GPT-OSS 120B / Nemotron 3 Nano). Ideal for senior, principal, and leadership roles.',
+    model: 'GPT-OSS 120B / Nemotron 3 Nano',
   },
   [GenerationMode.LowLatency]: {
     label: 'Quick Draft',
-    badge: 'Fastest',
-    description: 'High-speed generation designed for rapid iterations and clean starting drafts in seconds.',
-    model: 'Nemotron 3 Nano Omni',
+    badge: 'Instant',
+    description: 'Ultra-fast generation via Llama 3.1 8B / Nemotron Lightning for rapid iterations in ~1–3 seconds.',
+    model: 'Llama 3.1 8B / Nemotron Lightning',
   },
   [GenerationMode.SearchGrounding]: {
     label: 'URL Reader Engine',
     badge: 'Web Grounded',
     description: 'Directly reads and contextualizes job postings from career portals, bypassing manual copy-pasting.',
-    model: 'Nemotron 3 Ultra 550B',
+    model: 'GPT-OSS 120B / Gemma 4 26B',
   },
 };
 

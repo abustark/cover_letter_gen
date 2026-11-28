@@ -108,6 +108,8 @@ interface InputSectionProps {
   isLoading: boolean;
   tone: Tone;
   setTone: (tone: Tone) => void;
+  customInstructions?: string;
+  setCustomInstructions?: (value: string) => void;
 }
 
 export const InputSection: React.FC<InputSectionProps> = ({
@@ -125,6 +127,8 @@ export const InputSection: React.FC<InputSectionProps> = ({
   isLoading,
   tone,
   setTone,
+  customInstructions = '',
+  setCustomInstructions,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileParsing, setFileParsing] = useState(false);
@@ -532,6 +536,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
               setResume(e.target.value);
               setFileName('');
               setFileError('');
+              if (rawLatexSource) setRawLatexSource(null);
             }}
             placeholder="Paste your resume text here, or drag & drop a PDF / DOCX resume into this area…"
             className={`${inputClass} min-h-[200px] sm:min-h-[240px]`}
@@ -748,6 +753,24 @@ export const InputSection: React.FC<InputSectionProps> = ({
             </div>
             <Segmented options={TONES} value={tone} onChange={setTone} gridOnMobile={true} />
           </div>
+
+          {setCustomInstructions && (
+            <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70">
+              <Field
+                label="Custom Instructions (Optional)"
+                hint="e.g. Emphasize cloud migration, mention referral from Alex, or keep under 250 words"
+              >
+                <input
+                  type="text"
+                  maxLength={500}
+                  value={customInstructions}
+                  onChange={(e) => setCustomInstructions(e.target.value)}
+                  placeholder="Optional focus areas, referral name, or length preference…"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+          )}
         </div>
       </div>
 

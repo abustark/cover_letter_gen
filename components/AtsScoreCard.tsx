@@ -27,11 +27,15 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
     return `Spearheaded hands-on implementation with ${kw}, aligning technical architecture with mission-critical operational benchmarks.`;
   };
 
-  const handleCopyPhrase = (kw: string) => {
+  const handleCopyPhrase = async (kw: string) => {
     const phrase = getSuggestedPhrasing(kw);
-    navigator.clipboard.writeText(phrase);
-    setCopiedKeyword(kw);
-    setTimeout(() => setCopiedKeyword(null), 2000);
+    try {
+      await navigator.clipboard.writeText(phrase);
+      setCopiedKeyword(kw);
+      setTimeout(() => setCopiedKeyword(null), 2000);
+    } catch {
+      // Clipboard unavailable in restricted context
+    }
   };
 
   const handleInjectPhrase = (kw: string) => {

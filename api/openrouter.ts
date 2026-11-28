@@ -6,19 +6,21 @@ import crypto from 'crypto';
    ========================================================================= */
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GOOGLE_CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const CLOCK_SKEW_TOLERANCE_SEC = 60;
+const PROVIDER_TIMEOUT_MS = 18000;
 
 const USER_RATE_LIMIT = { windowSeconds: 600, maxRequests: 15 };
 const IP_RATE_LIMIT = { windowSeconds: 600, maxRequests: 30 };
 
 export const ALLOWED_MODELS = [
-  'nvidia/nemotron-3-ultra-550b-a55b:free',
-  'nvidia/nemotron-3.5-super-vl:free',
-  'nvidia/nemotron-3.5-lightning:free',
-  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-  'google/gemma-4-31b-it:free',
   'google/gemma-4-26b-a4b-it:free',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  'nvidia/nemotron-3.5-lightning:free',
+  'qwen/qwen3.8-27b:free',
+  'google/gemma-4-31b-it:free',
+  'openrouter/free',
 ] as const;
 
 export type AllowedModel = (typeof ALLOWED_MODELS)[number];
@@ -44,22 +46,31 @@ export type ToneType = (typeof ALLOWED_TONES)[number];
 const MAX_RESUME_LENGTH = 50000;
 const MAX_JOB_DESCRIPTION_LENGTH = 25000;
 const MAX_COMPANY_NAME_LENGTH = 200;
+const MAX_CUSTOM_INSTRUCTIONS_LENGTH = 500;
 
 const MODE_TO_MODEL: Record<GenerationModeType, AllowedModel> = {
-  Standard: 'nvidia/nemotron-3-ultra-550b-a55b:free',
-  'Thinking Mode': 'nvidia/nemotron-3.5-super-vl:free',
+  Standard: 'google/gemma-4-26b-a4b-it:free',
+  'Thinking Mode': 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
   'Low Latency': 'nvidia/nemotron-3.5-lightning:free',
-  'Search Grounding': 'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'Search Grounding': 'google/gemma-4-26b-a4b-it:free',
 };
 
-const FORMATTING_MODEL: AllowedModel = 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free';
+const GROQ_MODE_TO_MODEL: Record<GenerationModeType, string> = {
+  Standard: 'openai/gpt-oss-120b',
+  'Thinking Mode': 'openai/gpt-oss-120b',
+  'Low Latency': 'llama-3.1-8b-instant',
+  'Search Grounding': 'openai/gpt-oss-120b',
+};
 
-const FALLBACK_CANDIDATES = [
-  'nvidia/nemotron-3-ultra-550b-a55b:free',
-  'nvidia/nemotron-3.5-super-vl:free',
-  'nvidia/nemotron-3.5-lightning:free',
+const FORMATTING_MODEL: AllowedModel = 'nvidia/nemotron-3.5-lightning:free';
+const GROQ_FORMATTING_MODEL = 'llama-3.1-8b-instant';
+
+const FALLBACK_CANDIDATES: AllowedModel[] = [
+  'google/gemma-4-26b-a4b-it:free',
+  'qwen/qwen3.8-27b:free',
   'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
   'google/gemma-4-31b-it:free',
+  'openrouter/free',
 ];
 
 const TONE_INSTRUCTIONS: Record<ToneType, string> = {
@@ -168,7 +179,7 @@ export async function verifyGoogleToken(
         return { ok: false, status: 401, error: 'Invalid or expired Google access token.' };
       }
       const data = (await res.json()) as { aud?: string; sub?: string; user_id?: string; email?: string };
-      if (data.aud && data.aud !== targetAudience) {
+      if (!data.aud || data.aud !== targetAudience) {
         return { ok: false, status: 401, error: 'Token audience does not match this application.' };
       }
       return {
@@ -339,13 +350,32 @@ function validateGenerationPayload(data: unknown) {
     throw new Error(`Invalid tone.`);
   }
 
+  let companyName: string | undefined;
+  if (obj.companyName !== undefined && obj.companyName !== null) {
+    if (typeof obj.companyName !== 'string') throw new Error('Company name must be a string.');
+    if (obj.companyName.length > MAX_COMPANY_NAME_LENGTH) {
+      throw new Error(`Company name exceeds maximum length of ${MAX_COMPANY_NAME_LENGTH} characters.`);
+    }
+    companyName = obj.companyName.trim() || undefined;
+  }
+
+  let customInstructions: string | undefined;
+  if (obj.customInstructions !== undefined && obj.customInstructions !== null) {
+    if (typeof obj.customInstructions !== 'string') throw new Error('Custom instructions must be a string.');
+    if (obj.customInstructions.length > MAX_CUSTOM_INSTRUCTIONS_LENGTH) {
+      throw new Error(`Custom instructions exceed maximum length of ${MAX_CUSTOM_INSTRUCTIONS_LENGTH} characters.`);
+    }
+    customInstructions = obj.customInstructions.trim() || undefined;
+  }
+
   return {
     resume: obj.resume.trim(),
     jobDescription: obj.jobDescription.trim(),
     mode: obj.mode as GenerationModeType,
     tone: obj.tone as ToneType,
-    companyName: typeof obj.companyName === 'string' ? obj.companyName.trim() : undefined,
+    companyName,
     jobUrl: typeof obj.jobUrl === 'string' ? obj.jobUrl.trim() : undefined,
+    customInstructions,
   };
 }
 
@@ -358,7 +388,8 @@ function validateFormatPayload(data: unknown) {
 }
 
 function buildCoverLetterPrompts(payload: ReturnType<typeof validateGenerationPayload>) {
-  const model = MODE_TO_MODEL[payload.mode] || 'nvidia/nemotron-3-ultra-550b-a55b:free';
+  const model = MODE_TO_MODEL[payload.mode] || 'google/gemma-4-26b-a4b-it:free';
+  const groqModel = GROQ_MODE_TO_MODEL[payload.mode] || 'openai/gpt-oss-120b';
   const toneDesc = TONE_INSTRUCTIONS[payload.tone];
 
   const systemPrompt = `You are a world-class professional career coach and executive cover letter writer.
@@ -387,6 +418,9 @@ SECURITY & INTEGRITY DIRECTIVES (UNBREAKABLE):
 
   const companyContext = payload.companyName ? `Target Company: ${payload.companyName}\n` : '';
   const urlContext = payload.jobUrl ? `Source Posting URL: ${payload.jobUrl}\n` : '';
+  const instructionsContext = payload.customInstructions
+    ? `\n<candidate_instructions>\n${payload.customInstructions}\n</candidate_instructions>\n`
+    : '';
 
   const userPrompt = `${companyContext}${urlContext}Please write a cover letter based strictly on the candidate resume and job description provided below:
 
@@ -396,11 +430,11 @@ ${payload.resume}
 
 <target_job_description>
 ${payload.jobDescription}
-</target_job_description>
+</target_job_description>${instructionsContext}
 
 Generate the final cover letter now.`;
 
-  return { systemPrompt, userPrompt, model };
+  return { systemPrompt, userPrompt, model, groqModel };
 }
 
 function buildResumeFormattingPrompt(rawText: string) {
@@ -419,37 +453,78 @@ Follow these rules strictly:
 ${rawText}
 </raw_resume_text>`;
 
-  return { systemPrompt, userPrompt, model: FORMATTING_MODEL };
+  return { systemPrompt, userPrompt, model: FORMATTING_MODEL, groqModel: GROQ_FORMATTING_MODEL };
 }
 
 /* =========================================================================
-   5. OPENROUTER API CALLER WITH RESILIENT FALLBACK CHAIN
+   5. MULTI-PROVIDER AI CALLER (GROQ LPU + OPENROUTER FREE FALLBACK)
    ========================================================================= */
 
-async function callOpenRouter(
-  targetModel: string,
-  apiKey: string,
+interface ProviderCandidate {
+  provider: 'groq' | 'openrouter';
+  url: string;
+  apiKey: string;
+  model: string;
+}
+
+function buildProviderRequestPayload(
+  candidate: ProviderCandidate,
   systemPrompt: string,
-  userPrompt: string
+  userPrompt: string,
+  maxTokens: number,
+  reasoningEffort: 'low' | 'medium',
+  stream: boolean
+): Record<string, unknown> {
+  const payload: Record<string, unknown> = {
+    model: candidate.model,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ],
+    temperature: 0.7,
+    max_tokens: maxTokens,
+    stream,
+  };
+
+  if (candidate.provider === 'groq' && candidate.model.includes('gpt-oss')) {
+    payload.reasoning_effort = reasoningEffort;
+  } else if (
+    candidate.provider === 'openrouter' &&
+    (candidate.model.includes('reasoning') || candidate.model.includes('nemotron'))
+  ) {
+    payload.reasoning = { effort: reasoningEffort };
+  }
+
+  return payload;
+}
+
+async function callProviderJson(
+  candidate: ProviderCandidate,
+  systemPrompt: string,
+  userPrompt: string,
+  maxTokens: number,
+  reasoningEffort: 'low' | 'medium'
 ): Promise<{ ok: true; content: string } | { ok: false; status: number; message: string }> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+
   try {
-    const response = await fetch(OPENROUTER_URL, {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${candidate.apiKey}`,
+      'Content-Type': 'application/json',
+    };
+    if (candidate.provider === 'openrouter') {
+      headers['HTTP-Referer'] = 'https://covercraft.app';
+      headers['X-Title'] = 'CoverCraft';
+    }
+
+    const response = await fetch(candidate.url, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://covercraft.app',
-        'X-Title': 'CoverCraft',
-      },
-      body: JSON.stringify({
-        model: targetModel,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.7,
-        max_tokens: 3072,
-      }),
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify(
+        buildProviderRequestPayload(candidate, systemPrompt, userPrompt, maxTokens, reasoningEffort, false)
+      ),
     });
 
     if (!response.ok) {
@@ -473,7 +548,64 @@ async function callOpenRouter(
 
     return { ok: true, content };
   } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { ok: false, status: 504, message: `Upstream ${candidate.provider} request timed out.` };
+    }
     return { ok: false, status: 500, message: err instanceof Error ? err.message : 'Network error' };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function openProviderStream(
+  candidate: ProviderCandidate,
+  systemPrompt: string,
+  userPrompt: string,
+  maxTokens: number,
+  reasoningEffort: 'low' | 'medium'
+): Promise<{ ok: true; response: Response } | { ok: false; status: number; message: string }> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+
+  try {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${candidate.apiKey}`,
+      'Content-Type': 'application/json',
+    };
+    if (candidate.provider === 'openrouter') {
+      headers['HTTP-Referer'] = 'https://covercraft.app';
+      headers['X-Title'] = 'CoverCraft';
+    }
+
+    const response = await fetch(candidate.url, {
+      method: 'POST',
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify(
+        buildProviderRequestPayload(candidate, systemPrompt, userPrompt, maxTokens, reasoningEffort, true)
+      ),
+    });
+
+    if (!response.ok || !response.body) {
+      const errText = await response.text().catch(() => '');
+      let msg = errText;
+      try {
+        const errJson = JSON.parse(errText);
+        msg = errJson?.error?.message || errText;
+      } catch {
+        // raw text fallback
+      }
+      return { ok: false, status: response.status || 502, message: msg || 'Upstream stream failed.' };
+    }
+
+    return { ok: true, response };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { ok: false, status: 504, message: `Upstream ${candidate.provider} stream timed out.` };
+    }
+    return { ok: false, status: 500, message: err instanceof Error ? err.message : 'Network error' };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -537,7 +669,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // 4. Validate payload and construct prompts
   let systemPrompt: string;
   let userPrompt: string;
-  let model: string;
+  let openRouterModel: string;
+  let groqModel: string;
+  let maxTokens = 1200;
+  let reasoningEffort: 'low' | 'medium' = 'low';
 
   try {
     if (body.type === 'format') {
@@ -545,13 +680,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const built = buildResumeFormattingPrompt(validated.rawText);
       systemPrompt = built.systemPrompt;
       userPrompt = built.userPrompt;
-      model = built.model;
+      openRouterModel = built.model;
+      groqModel = built.groqModel;
+      maxTokens = 2048;
     } else {
       const validated = validateGenerationPayload(body);
       const built = buildCoverLetterPrompts(validated);
       systemPrompt = built.systemPrompt;
       userPrompt = built.userPrompt;
-      model = built.model;
+      openRouterModel = built.model;
+      groqModel = built.groqModel;
+      reasoningEffort = validated.mode === 'Thinking Mode' ? 'medium' : 'low';
     }
   } catch (validationErr) {
     const msg = validationErr instanceof Error ? validationErr.message : 'Invalid request payload.';
@@ -559,35 +698,156 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  // 5. OpenRouter API key configuration
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    console.error('OPENROUTER_API_KEY is not configured on the server.');
+  // 5. Build provider candidate chain (Groq LPU first if configured, then OpenRouter free tier)
+  const groqApiKey = process.env.GROQ_API_KEY?.trim();
+  const openRouterApiKey = process.env.OPENROUTER_API_KEY?.trim();
+
+  if (!groqApiKey && !openRouterApiKey) {
+    console.error('Neither GROQ_API_KEY nor OPENROUTER_API_KEY is configured on the server.');
     res.status(500).json({ error: 'AI service configuration is missing on the server.' });
     return;
   }
 
-  // 6. Call OpenRouter with fallback chain
-  const modelsToTry = [model, ...FALLBACK_CANDIDATES.filter((m) => m !== model)];
-  let lastStatus = 502;
-  let lastMessage = '';
+  const candidates: ProviderCandidate[] = [];
+  if (groqApiKey) {
+    candidates.push({
+      provider: 'groq',
+      url: GROQ_URL,
+      apiKey: groqApiKey,
+      model: groqModel,
+    });
+    if (groqModel !== 'llama-3.3-70b-versatile') {
+      candidates.push({
+        provider: 'groq',
+        url: GROQ_URL,
+        apiKey: groqApiKey,
+        model: 'llama-3.3-70b-versatile',
+      });
+    }
+  }
 
-  for (const candidate of modelsToTry) {
-    const result = await callOpenRouter(candidate, apiKey, systemPrompt, userPrompt);
+  if (openRouterApiKey) {
+    const orModels = [openRouterModel, ...FALLBACK_CANDIDATES.filter((m) => m !== openRouterModel)];
+    for (const m of orModels) {
+      candidates.push({
+        provider: 'openrouter',
+        url: OPENROUTER_URL,
+        apiKey: openRouterApiKey,
+        model: m,
+      });
+    }
+  }
+
+  const wantsStream = body.stream === true && body.type !== 'format';
+  const startedAt = Date.now();
+  let lastStatus = 502;
+
+  if (wantsStream) {
+    for (const candidate of candidates) {
+      const streamAttempt = await openProviderStream(
+        candidate,
+        systemPrompt,
+        userPrompt,
+        maxTokens,
+        reasoningEffort
+      );
+
+      if (!streamAttempt.ok) {
+        const failure = streamAttempt as { ok: false; status: number; message: string };
+        console.warn(`Stream ${candidate.provider}/${candidate.model} failed (${failure.status}): ${failure.message}`);
+        lastStatus = failure.status;
+        continue;
+      }
+
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      res.setHeader('Connection', 'keep-alive');
+      res.write(
+        `data: ${JSON.stringify({ meta: { provider: candidate.provider, model: candidate.model } })}\n\n`
+      );
+
+      const reader = streamAttempt.response.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let emittedText = false;
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const payloadStr = line.slice(5).trim();
+            if (payloadStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(payloadStr);
+              const delta = parsed?.choices?.[0]?.delta?.content;
+              if (typeof delta === 'string' && delta.length > 0) {
+                emittedText = true;
+                res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+              }
+            } catch {
+              // Ignore partial/malformed SSE frames
+            }
+          }
+        }
+      } catch (streamErr) {
+        console.error('SSE stream read error:', streamErr);
+      }
+
+      const durationMs = Date.now() - startedAt;
+      if (!emittedText) {
+        res.write(`data: ${JSON.stringify({ error: 'Upstream stream ended with empty output.' })}\n\n`);
+      } else {
+        res.write(
+          `data: ${JSON.stringify({ done: true, provider: candidate.provider, model: candidate.model, durationMs })}\n\n`
+        );
+      }
+      res.end();
+      return;
+    }
+
+    if (lastStatus === 429) {
+      res.status(429).json({
+        error: 'Upstream free AI model pools are temporarily busy. Please wait a few seconds and retry.',
+      });
+      return;
+    }
+
+    res.status(502).json({
+      error: 'AI generation service is temporarily unavailable. Please try again in a moment.',
+    });
+    return;
+  }
+
+  for (const candidate of candidates) {
+    const result = await callProviderJson(
+      candidate,
+      systemPrompt,
+      userPrompt,
+      maxTokens,
+      reasoningEffort
+    );
     if (result.ok) {
-      res.status(200).json({ text: result.content });
+      const durationMs = Date.now() - startedAt;
+      res.status(200).json({
+        text: result.content,
+        provider: candidate.provider,
+        model: candidate.model,
+        durationMs,
+      });
       return;
     }
 
     const failure = result as { ok: false; status: number; message: string };
-    console.warn(`Model ${candidate} failed (${failure.status}): ${failure.message}`);
+    console.warn(`Model ${candidate.provider}/${candidate.model} failed (${failure.status}): ${failure.message}`);
     lastStatus = failure.status;
-    lastMessage = failure.message;
-
-    if (failure.status === 401 || failure.status === 403) {
-      res.status(500).json({ error: 'AI service authorization error. Please contact the administrator.' });
-      return;
-    }
   }
 
   if (lastStatus === 429) {

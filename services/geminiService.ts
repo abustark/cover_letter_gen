@@ -2,10 +2,16 @@ import { GenerationMode, JobDescriptionInputType, Tone } from '../types';
 
 export interface GenerationResult {
   text: string;
+  provider?: string;
+  model?: string;
+  durationMs?: number;
 }
 
 interface OpenRouterApiResponse {
   text?: string;
+  provider?: string;
+  model?: string;
+  durationMs?: number;
   error?: string;
 }
 
@@ -72,7 +78,9 @@ export const generateCoverLetter = async (
   mode: GenerationMode,
   tone: Tone,
   token: string,
-  companyName?: string
+  companyName?: string,
+  customInstructions?: string,
+  onChunk?: (partialText: string) => void
 ): Promise<GenerationResult> => {
   if (!token) {
     throw new Error('Please sign in with Google to generate your cover letter.');
@@ -86,6 +94,7 @@ export const generateCoverLetter = async (
     finalJobDescription = await fetchJobDescriptionFromUrl(jobInput.value, token);
   }
 
+  const wantsStream = typeof onChunk === 'function';
   const response = await fetch('/api/openrouter', {
     method: 'POST',
     headers: {
@@ -100,12 +109,13 @@ export const generateCoverLetter = async (
       tone,
       companyName: companyName?.trim() || undefined,
       jobUrl,
+      customInstructions: customInstructions?.trim() || undefined,
+      stream: wantsStream,
     }),
   });
 
-  const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
-
   if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
     if (response.status === 401) {
       throw new Error('Your session has expired. Please sign in again with Google.');
     }
@@ -115,12 +125,82 @@ export const generateCoverLetter = async (
     throw new Error(data?.error || `Cover letter generation failed (${response.status}).`);
   }
 
+  const contentType = response.headers.get('content-type') || '';
+  if (wantsStream && contentType.includes('text/event-stream') && response.body) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let accumulated = '';
+    let provider: string | undefined;
+    let model: string | undefined;
+    let durationMs: number | undefined;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith('data:')) continue;
+        const payloadStr = line.slice(5).trim();
+        if (!payloadStr || payloadStr === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(payloadStr) as {
+            meta?: { provider?: string; model?: string };
+            delta?: string;
+            done?: boolean;
+            provider?: string;
+            model?: string;
+            durationMs?: number;
+            error?: string;
+          };
+          if (parsed.error) {
+            throw new Error(parsed.error);
+          }
+          if (parsed.meta) {
+            provider = parsed.meta.provider;
+            model = parsed.meta.model;
+          }
+          if (typeof parsed.delta === 'string' && parsed.delta.length > 0) {
+            accumulated += parsed.delta;
+            onChunk(accumulated);
+          }
+          if (parsed.done) {
+            provider = parsed.provider ?? provider;
+            model = parsed.model ?? model;
+            durationMs = parsed.durationMs;
+          }
+        } catch (parseErr) {
+          if (parseErr instanceof Error && parseErr.message && !parseErr.message.includes('JSON')) {
+            throw parseErr;
+          }
+        }
+      }
+    }
+
+    const finalText = accumulated.trim();
+    if (!finalText) {
+      throw new Error('The AI service returned an empty stream. Please try again.');
+    }
+
+    return { text: finalText, provider, model, durationMs };
+  }
+
+  const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
   const content = data?.text;
   if (!content) {
     throw new Error('The AI service returned an empty response. Please try again.');
   }
 
-  return { text: content };
+  return {
+    text: content,
+    provider: data?.provider,
+    model: data?.model,
+    durationMs: data?.durationMs,
+  };
 };
 
 /**

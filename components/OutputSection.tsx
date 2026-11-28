@@ -13,6 +13,7 @@ import {
 import { IconButton } from './UI';
 import { downloadEditorialPdf } from '../services/pdfExportService';
 import { generateInterviewQuestions } from '../services/interviewPrepService';
+import { analyzeAtsSync } from '../services/atsEngine';
 
 interface OutputSectionProps {
   coverLetter: string;
@@ -24,6 +25,7 @@ interface OutputSectionProps {
   companyName: string;
   resumeText?: string;
   jobText?: string;
+  generationMeta?: { provider?: string; model?: string; durationMs?: number } | null;
 }
 
 const CHECKLIST_ITEMS = [
@@ -66,6 +68,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   error,
   resumeText,
   jobText,
+  generationMeta,
 }) => {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -80,7 +83,13 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
     return generateInterviewQuestions(resumeText || '', jobText || '', companyName);
   }, [resumeText, jobText, companyName]);
 
-  const handleCopyAllPrep = () => {
+  const coverLetterMatch = useMemo(() => {
+    if (isLoading || !coverLetter?.trim() || !jobText?.trim()) return null;
+    const res = analyzeAtsSync(coverLetter, jobText);
+    return res.score > 0 ? res : null;
+  }, [isLoading, coverLetter, jobText]);
+
+  const handleCopyAllPrep = async () => {
     if (interviewQuestions.length === 0) return;
     const text = interviewQuestions
       .map(
@@ -88,9 +97,13 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
           `Question ${idx + 1} (${q.competency}):\n"${q.question}"\n\nSTAR Talking Points:\n- Situation: ${q.star.situation}\n- Action: ${q.star.action}\n- Result: ${q.star.result}\n`
       )
       .join('\n---\n\n');
-    navigator.clipboard.writeText(text);
-    setCopiedAllPrep(true);
-    setTimeout(() => setCopiedAllPrep(false), 2000);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAllPrep(true);
+      setTimeout(() => setCopiedAllPrep(false), 2000);
+    } catch {
+      // Clipboard unavailable in restricted context
+    }
   };
 
   const toggleCheck = (id: string) => {
@@ -100,10 +113,13 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const completedCount = CHECKLIST_ITEMS.filter((item) => checkedItems[item.id]).length;
   const progressPercent = Math.round((completedCount / CHECKLIST_ITEMS.length) * 100);
 
-  const handleCopy = () => {
-    if (coverLetter) {
-      navigator.clipboard.writeText(coverLetter);
+  const handleCopy = async () => {
+    if (!coverLetter) return;
+    try {
+      await navigator.clipboard.writeText(coverLetter);
       setCopied(true);
+    } catch {
+      // Clipboard unavailable in restricted context
     }
   };
 
@@ -183,6 +199,21 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               ? 'Stationery grade formatting · Ready for review, download, or local archive'
               : 'Add your candidate credentials and target job above to draft'}
           </p>
+          {(generationMeta?.durationMs || coverLetterMatch) && !isLoading && coverLetter && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+              {generationMeta?.durationMs && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
+                  ⚡ {(generationMeta.durationMs / 1000).toFixed(1)}s
+                  {generationMeta.model ? ` · ${generationMeta.model.split('/').pop()?.replace(':free', '')}` : ''}
+                </span>
+              )}
+              {coverLetterMatch && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                  ✓ {coverLetterMatch.matched_keywords.length} job keywords covered ({coverLetterMatch.score}% alignment)
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {coverLetter && !isLoading && (
@@ -442,8 +473,8 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
           {/* Subtle Top Rule */}
           <div className="h-0.5 bg-stone-200/80 dark:bg-stone-800/80" />
 
-          {/* Loading State */}
-          {isLoading && (
+          {/* Loading State (before first streamed token) */}
+          {isLoading && !coverLetter && (
             <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-8 bg-accent-50/20 dark:bg-accent-900/10">
               <div className="w-12 h-12 rounded-2xl bg-white dark:bg-gray-800 shadow-md flex items-center justify-center mb-4 ring-1 ring-accent-200 dark:ring-accent-800 animate-pulse">
                 <SpinnerIcon className="w-6 h-6 animate-spin text-accent-600 dark:text-accent-400" />
@@ -493,11 +524,14 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
             </div>
           )}
 
-          {/* Rendered Letter */}
-          {!isLoading && coverLetter && (
+          {/* Rendered Letter (supports live SSE streaming) */}
+          {!error && Boolean(coverLetter) && (
             <div className="p-4 sm:p-12 overflow-y-auto">
               <article className="doc-surface px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
                 {renderWithLinks(coverLetter)}
+                {isLoading && (
+                  <span className="inline-block w-2 h-4 ml-1 align-middle bg-amber-600 dark:bg-amber-400 animate-pulse rounded-xs" />
+                )}
               </article>
             </div>
           )}

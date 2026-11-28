@@ -109,7 +109,7 @@ async function verifyGoogleToken(
       );
       if (!res.ok) return { ok: false, status: 401, error: 'Invalid or expired Google access token.' };
       const data = (await res.json()) as { aud?: string; sub?: string; user_id?: string; email?: string };
-      if (data.aud && data.aud !== targetAudience) {
+      if (!data.aud || data.aud !== targetAudience) {
         return { ok: false, status: 401, error: 'Token audience does not match this application.' };
       }
       return { ok: true, user: { sub: data.sub || data.user_id || 'google-user', email: data.email } };

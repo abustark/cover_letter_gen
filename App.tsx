@@ -21,9 +21,15 @@ const App: React.FC = () => {
     JobDescriptionInputType.Text
   );
   const [tone, setTone] = useState<Tone>('Professional');
+  const [customInstructions, setCustomInstructions] = useState('');
 
   // Outputs & State
   const [coverLetter, setCoverLetter] = useState('');
+  const [generationMeta, setGenerationMeta] = useState<{
+    provider?: string;
+    model?: string;
+    durationMs?: number;
+  } | null>(null);
   const [loadedDraftCompanyName, setLoadedDraftCompanyName] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,9 +123,11 @@ const App: React.FC = () => {
     setIsLoading(true);
     setError(null);
     setCoverLetter('');
+    setGenerationMeta(null);
     setLoadedDraftCompanyName(null);
     setStorageNotice(null);
 
+    let scrolledToOutput = false;
     try {
       const jobInput = {
         type: jobInputType,
@@ -132,13 +140,28 @@ const App: React.FC = () => {
         mode,
         tone,
         token,
-        companyName
+        companyName,
+        customInstructions,
+        (partialText) => {
+          setCoverLetter(partialText);
+          if (!scrolledToOutput) {
+            scrolledToOutput = true;
+            document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
       );
 
       const text = response.text;
       if (text) {
         setCoverLetter(text);
-        document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
+        setGenerationMeta({
+          provider: response.provider,
+          model: response.model,
+          durationMs: response.durationMs,
+        });
+        if (!scrolledToOutput) {
+          document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
+        }
       } else {
         setError('Failed to generate a cover letter. The response was empty.');
       }
@@ -148,7 +171,7 @@ const App: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [resume, jobDescription, jobUrl, jobInputType, mode, tone, companyName, isAuthenticated, getValidToken]);
+  }, [resume, jobDescription, jobUrl, jobInputType, mode, tone, companyName, customInstructions, isAuthenticated, getValidToken]);
 
   return (
     <div className="min-h-[100dvh] font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300 bg-ambient relative">
@@ -201,6 +224,8 @@ const App: React.FC = () => {
             isLoading={isLoading}
             tone={tone}
             setTone={setTone}
+            customInstructions={customInstructions}
+            setCustomInstructions={setCustomInstructions}
           />
         </div>
 
@@ -221,6 +246,7 @@ const App: React.FC = () => {
           companyName={loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName}
           resumeText={resume}
           jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : jobUrl}
+          generationMeta={generationMeta}
         />
 
         {/* Saved Drafts Library */}
@@ -239,7 +265,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.3.9
+              CoverCraft Studio v2.3.10
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

@@ -10,19 +10,6 @@
 
 import { cleanCrampedResumeText } from './resumeCleaner';
 
-export interface AtsResumePdfOptions {
-  resumeText: string;
-  candidateName?: string;
-  targetRole?: string;
-}
-
-/**
- * Escapes regex special characters
- */
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /**
  * Generates an ATS-compliant vector PDF blob styled exactly like the Overleaf / Jake's Resume
  * layout: centered name/contact header, solid section dividers, two-column role/date subheadings,

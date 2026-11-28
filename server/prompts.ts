@@ -1,13 +1,21 @@
 export const ALLOWED_MODELS = [
-  'nvidia/nemotron-3-ultra-550b-a55b:free',
-  'nvidia/nemotron-3.5-super-vl:free',
-  'nvidia/nemotron-3.5-lightning:free',
-  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-  'google/gemma-4-31b-it:free',
   'google/gemma-4-26b-a4b-it:free',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  'nvidia/nemotron-3.5-lightning:free',
+  'qwen/qwen3.8-27b:free',
+  'google/gemma-4-31b-it:free',
+  'openrouter/free',
 ] as const;
 
 export type AllowedModel = (typeof ALLOWED_MODELS)[number];
+
+export const GROQ_MODELS = [
+  'openai/gpt-oss-120b',
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
+] as const;
+
+export type GroqModel = (typeof GROQ_MODELS)[number];
 
 export const ALLOWED_MODES = [
   'Standard',
@@ -30,6 +38,7 @@ export type ToneType = (typeof ALLOWED_TONES)[number];
 export const MAX_RESUME_LENGTH = 50000;
 export const MAX_JOB_DESCRIPTION_LENGTH = 25000;
 export const MAX_COMPANY_NAME_LENGTH = 200;
+export const MAX_CUSTOM_INSTRUCTIONS_LENGTH = 500;
 
 export interface ValidatedGenerationPayload {
   resume: string;
@@ -38,6 +47,7 @@ export interface ValidatedGenerationPayload {
   tone: ToneType;
   companyName?: string;
   jobUrl?: string;
+  customInstructions?: string;
 }
 
 export interface ValidatedFormatPayload {
@@ -45,17 +55,17 @@ export interface ValidatedFormatPayload {
 }
 
 const MODE_TO_MODEL: Record<GenerationModeType, AllowedModel> = {
-  Standard: 'nvidia/nemotron-3-ultra-550b-a55b:free',
-  'Thinking Mode': 'nvidia/nemotron-3.5-super-vl:free',
+  Standard: 'google/gemma-4-26b-a4b-it:free',
+  'Thinking Mode': 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
   'Low Latency': 'nvidia/nemotron-3.5-lightning:free',
-  'Search Grounding': 'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'Search Grounding': 'google/gemma-4-26b-a4b-it:free',
 };
 
 export const FORMATTING_MODEL: AllowedModel =
-  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free';
+  'nvidia/nemotron-3.5-lightning:free';
 
 export function getModelForMode(mode: GenerationModeType): AllowedModel {
-  return MODE_TO_MODEL[mode] || 'nvidia/nemotron-3-ultra-550b-a55b:free';
+  return MODE_TO_MODEL[mode] || 'google/gemma-4-26b-a4b-it:free';
 }
 
 const TONE_INSTRUCTIONS: Record<ToneType, string> = {
@@ -110,6 +120,10 @@ SECURITY & INTEGRITY DIRECTIVES (UNBREAKABLE):
     ? `Source Posting URL: ${payload.jobUrl.trim()}\n`
     : '';
 
+  const instructionsContext = payload.customInstructions?.trim()
+    ? `\n<candidate_instructions>\n${payload.customInstructions.trim()}\n</candidate_instructions>\n`
+    : '';
+
   const userPrompt = `${companyContext}${urlContext}Please write a cover letter based strictly on the candidate resume and job description provided below:
 
 <candidate_resume>
@@ -118,7 +132,7 @@ ${payload.resume}
 
 <target_job_description>
 ${payload.jobDescription}
-</target_job_description>
+</target_job_description>${instructionsContext}
 
 Generate the final cover letter now.`;
 
@@ -202,6 +216,19 @@ export function validateGenerationPayload(data: unknown): ValidatedGenerationPay
     jobUrl = obj.jobUrl.trim();
   }
 
+  let customInstructions: string | undefined;
+  if (obj.customInstructions !== undefined && obj.customInstructions !== null) {
+    if (typeof obj.customInstructions !== 'string') {
+      throw new Error('Custom instructions must be a string.');
+    }
+    if (obj.customInstructions.length > MAX_CUSTOM_INSTRUCTIONS_LENGTH) {
+      throw new Error(
+        `Custom instructions exceed maximum length of ${MAX_CUSTOM_INSTRUCTIONS_LENGTH} characters.`
+      );
+    }
+    customInstructions = obj.customInstructions.trim() || undefined;
+  }
+
   return {
     resume: obj.resume.trim(),
     jobDescription: obj.jobDescription.trim(),
@@ -209,6 +236,7 @@ export function validateGenerationPayload(data: unknown): ValidatedGenerationPay
     tone: obj.tone as ToneType,
     companyName,
     jobUrl,
+    customInstructions,
   };
 }
 
