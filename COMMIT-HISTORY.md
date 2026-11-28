@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.2`** (current head is `2.4.1` — see below)
+> - **`main` → `2.4.3`** (current head is `2.4.2` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.2 - fix local draft saving so multiple drafts persist reliably across saves and tabs
+
+- **Date**: 2026-11-28
+- **Why**: user reported that after saving the first draft locally, subsequent drafts were not persisting properly.
+- **Changes**:
+  - `services/draftStorage.ts`: added `saveDraftItem()` to atomically read the latest persisted drafts from `localStorage`, prepend and deduplicate the new draft, persist, and return the authoritative list.
+  - `App.tsx`: switched `handleSaveDraft` to `saveDraftItem()` with a safe fallback ID generator when `crypto.randomUUID()` is unavailable, added a `storage` event listener for multi-tab draft sync, and returned a boolean save status.
+  - `components/OutputSection.tsx`: only display the `Saved` checkmark when `onSave()` succeeds and reset `saved` state when `coverLetter` changes.
+  - Synchronized version metadata to `2.4.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.1 - remove internal model parameters and provider names from UI copy
 

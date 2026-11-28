@@ -107,6 +107,21 @@ export function persistDrafts(drafts: Draft[]): { success: boolean; error?: stri
 }
 
 /**
+ * Atomically read current drafts from localStorage, prepend a new draft, and persist.
+ * Prevents stale React state or multi-tab overwrites from dropping previously saved drafts.
+ */
+export function saveDraftItem(newDraft: Draft): { success: boolean; drafts: Draft[]; error?: string } {
+  const existing = loadSavedDrafts();
+  const updated = [newDraft, ...existing.filter((d) => d.id !== newDraft.id)].slice(0, MAX_DRAFTS_COUNT);
+  const result = persistDrafts(updated);
+  return {
+    success: result.success,
+    drafts: result.success ? loadSavedDrafts() : existing,
+    error: result.error,
+  };
+}
+
+/**
  * Delete all saved drafts from localStorage.
  */
 export function clearAllDrafts(): void {

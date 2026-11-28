@@ -20,7 +20,7 @@ interface OutputSectionProps {
   isLoading: boolean;
   error: string | null;
   onRegenerate: () => void;
-  onSave: () => void;
+  onSave: () => boolean | void;
   onClose?: () => void;
   companyName: string;
   resumeText?: string;
@@ -124,9 +124,11 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   };
 
   const handleSaveWithFeedback = () => {
-    onSave();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    const savedOk = onSave();
+    if (savedOk !== false) {
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    }
   };
 
   const handleDownloadPdf = async () => {
@@ -170,6 +172,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
   useEffect(() => {
     setCopied(false);
+    setSaved(false);
     setCheckedItems({});
   }, [coverLetter]);
 

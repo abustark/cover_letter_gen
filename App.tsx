@@ -6,7 +6,7 @@ import { ModeSelector } from './components/ModeSelector';
 import { DraftsSection } from './components/DraftsSection';
 import { generateCoverLetter } from './services/geminiService';
 import { useAuth } from './services/auth';
-import { loadSavedDrafts, persistDrafts, clearAllDrafts } from './services/draftStorage';
+import { loadSavedDrafts, persistDrafts, saveDraftItem, clearAllDrafts, DRAFTS_STORAGE_KEY_V2 } from './services/draftStorage';
 import { GenerationMode, JobDescriptionInputType, Theme, Draft, Tone } from './types';
 import { SparklesIcon } from './components/icons';
 import { UpdateNotification } from './components/UpdateNotification';
@@ -61,23 +61,38 @@ const App: React.FC = () => {
     }
   }, [jobInputType]);
 
-  const handleSaveDraft = () => {
-    if (!coverLetter) return;
+  // Sync drafts if modified in another tab
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === DRAFTS_STORAGE_KEY_V2) {
+        setDrafts(loadSavedDrafts());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const handleSaveDraft = (): boolean => {
+    if (!coverLetter) return false;
     const effectiveCompany = (loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName).trim();
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `draft-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const newDraft: Draft = {
-      id: crypto.randomUUID(),
+      id,
       companyName: effectiveCompany || 'Untitled Draft',
       coverLetter,
       createdAt: new Date().toISOString(),
     };
-    const updatedDrafts = [newDraft, ...drafts];
-    const result = persistDrafts(updatedDrafts);
+    const result = saveDraftItem(newDraft);
     if (result.success) {
-      setDrafts(updatedDrafts);
+      setDrafts(result.drafts);
       setStorageNotice(result.error || null);
-    } else {
-      setError(result.error || 'Could not save draft.');
+      return true;
     }
+    setError(result.error || 'Could not save draft.');
+    return false;
   };
 
   const handleDeleteDraft = (draftId: string) => {
@@ -265,7 +280,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.4.1
+              CoverCraft Studio v2.4.2
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>
