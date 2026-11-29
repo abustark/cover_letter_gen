@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { GoogleOAuthProvider, googleLogout } from '@react-oauth/google';
+import { GoogleOAuthProvider, googleLogout, useGoogleOneTapLogin } from '@react-oauth/google';
 
 const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim();
 const AUTH_STORAGE_KEY = 'covercraft_google_auth';
@@ -170,6 +170,21 @@ const GoogleAuthInner: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }, [stored, signOut]);
 
   const isAuthenticated = !!(stored?.user && stored?.credential && Date.now() < stored.exp);
+
+  // Trigger Chrome's native Google One Tap / FedCM browser prompt when unauthenticated
+  useGoogleOneTapLogin({
+    onSuccess: (credentialResponse) => {
+      if (credentialResponse.credential) {
+        handleCredential(credentialResponse.credential);
+      }
+    },
+    onError: () => {
+      // Silent fallback — user can still sign in using the GoogleButton
+    },
+    disabled: isInitializing || isAuthenticated,
+    use_fedcm_for_prompt: true,
+    cancel_on_tap_outside: false,
+  });
 
   const value: AuthContextValue = {
     clientId: CLIENT_ID || null,

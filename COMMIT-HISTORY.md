@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.8`** (current head is `2.4.7` — see below)
+> - **`main` → `2.4.9`** (current head is `2.4.8` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.8 - add google one tap and chrome fedcm native sign-in prompt
+
+- **Date**: 2026-11-29
+- **Why**: user asked to add the modern Chrome browser-native Google One Tap / FedCM sign-in card seen on major websites (1-tap sign-in without opening a separate popup window).
+- **Changes**:
+  - `services/auth.tsx`: integrated `useGoogleOneTapLogin` from `@react-oauth/google` with `use_fedcm_for_prompt: true` inside `GoogleAuthInner` (active only when unauthenticated and initialized), feeding signed Google ID tokens directly into `handleCredential` while preserving `GoogleButton` as fallback.
+  - Synchronized version metadata to `2.4.8` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.7 - verify free models across groq and openrouter and prioritize high-availability nemotron tier
 
