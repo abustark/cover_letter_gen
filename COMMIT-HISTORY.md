@@ -7,11 +7,24 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.0`** (current head is `2.4.10` — see below)
+> - **`main` → `2.5.1`** (current head is `2.5.0` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.0 - fix typescript build errors in api/openrouter.ts and AtsScoreCard.tsx
+
+- **Date**: 2026-11-29
+- **Why**: Vercel production build (`npm run build`, running `tsc --noEmit && vite build`) exited with code 2 starting at commit `03e6892` (`2.4.6`).
+- **Root Cause**:
+  1. `api/openrouter.ts` had two stray closing braces (`}` at lines 627–628) left after `callProviderJson`, causing `TS1128: Declaration or statement expected`.
+  2. `components/AtsScoreCard.tsx` referenced `phrasingOptions` instead of `buildVariedPhrasingOptions(selectedKeyword)` in `handleAiTailor`'s fallback catch block, causing `TS2304: Cannot find name 'phrasingOptions'`.
+- **Changes**:
+  - `api/openrouter.ts`: removed the two stray closing braces after `callProviderJson`.
+  - `components/AtsScoreCard.tsx`: computed `const options = buildVariedPhrasingOptions(selectedKeyword)` inside `handleAiTailor`'s catch block.
+  - Verified full `npm run build` (`tsc --noEmit && vite build`) passes cleanly with exit code 0.
+  - Synchronized version metadata to `2.5.0` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.10 - switch GoogleButton to FedCM native sign-in and harden UpdateNotification cache-busting
 

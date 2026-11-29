@@ -624,8 +624,6 @@ async function callProviderJson(
     clearTimeout(timeoutId);
   }
 }
-  }
-}
 
 async function openProviderStream(
   candidate: ProviderCandidate,
