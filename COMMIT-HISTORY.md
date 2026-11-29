@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.2`** (current head is `2.5.1` — see below)
+> - **`main` → `2.5.3`** (current head is `2.5.2` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.2 - fix white iframe backdrop around Google Sign-In button in dark mode
+
+- **Date**: 2026-11-29
+- **Why**: user shared a screenshot showing a white rectangular box around the dark `"Sign in with Google"` GIS iframe button in dark mode.
+- **Root Cause**: `index.css` sets `color-scheme: dark` on `html.dark`, while Google's cross-origin GIS button iframe uses `color-scheme: light`; Chromium paints an opaque white backdrop behind cross-origin iframes whose `color-scheme` mismatches the parent container.
+- **Changes**:
+  - `components/GoogleButton.tsx`: set `style={{ colorScheme: 'light' }}` on the `<GoogleLogin>` container so Chromium keeps the iframe background transparent, and wrapped the pill button in `rounded-full overflow-hidden inline-flex`.
+  - Synchronized version metadata to `2.5.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.1 - fix escaped-space regex in extractCleanTextFromLatex to pass all 64 CI tests
 

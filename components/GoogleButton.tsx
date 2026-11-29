@@ -50,27 +50,32 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
   const isSmall = size === 'small';
 
   return (
-    <div className={`flex justify-center items-center ${fullWidth ? 'w-full' : ''} ${className}`}>
-      <GoogleLogin
-        onSuccess={(credentialResponse) => {
-          if (credentialResponse.credential) {
-            handleCredential(credentialResponse.credential);
-            onSuccess?.();
-          } else {
+    <div
+      className={`flex justify-center items-center ${fullWidth ? 'w-full' : ''} ${className}`}
+      style={{ colorScheme: 'light' }}
+    >
+      <div className="rounded-full overflow-hidden inline-flex items-center justify-center">
+        <GoogleLogin
+          onSuccess={(credentialResponse) => {
+            if (credentialResponse.credential) {
+              handleCredential(credentialResponse.credential);
+              onSuccess?.();
+            } else {
+              onError?.();
+            }
+          }}
+          onError={() => {
             onError?.();
-          }
-        }}
-        onError={() => {
-          onError?.();
-        }}
-        use_fedcm_for_button={true}
-        use_fedcm_for_prompt={true}
-        theme={isDark ? 'filled_black' : 'outline'}
-        size={isSmall ? 'medium' : 'large'}
-        shape="pill"
-        text={isSmall ? 'signin_with' : 'continue_with'}
-        logo_alignment="left"
-      />
+          }}
+          use_fedcm_for_button={true}
+          use_fedcm_for_prompt={true}
+          theme={isDark ? 'filled_black' : 'outline'}
+          size={isSmall ? 'medium' : 'large'}
+          shape="pill"
+          text={isSmall ? 'signin_with' : 'continue_with'}
+          logo_alignment="left"
+        />
+      </div>
     </div>
   );
 };
