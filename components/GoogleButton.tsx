@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../services/auth';
 
@@ -12,8 +12,8 @@ interface GoogleButtonProps {
 
 /**
  * Official Google Identity Services button with FedCM enabled.
- * Triggers Chrome's native browser-level account chooser (centered card on desktop,
- * bottom-sheet on Android Chrome/Edge/Brave) instead of opening a legacy popup tab.
+ * Keeps a consistent filled_black pill theme across light/dark modes so toggling
+ * appearance never re-renders the Google iframe or shifts the button's font.
  */
 export const GoogleButton: React.FC<GoogleButtonProps> = ({
   size = 'large',
@@ -23,18 +23,6 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
   className = '',
 }) => {
   const { clientId, handleCredential } = useAuth();
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  );
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   if (!clientId) {
     return (
@@ -54,7 +42,7 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
       className={`flex justify-center items-center ${fullWidth ? 'w-full' : ''} ${className}`}
       style={{ colorScheme: 'light' }}
     >
-      <div className="rounded-full overflow-hidden inline-flex items-center justify-center">
+      <div className="rounded-full overflow-hidden inline-flex items-center justify-center ring-1 ring-stone-300/70 dark:ring-stone-700/70">
         <GoogleLogin
           onSuccess={(credentialResponse) => {
             if (credentialResponse.credential) {
@@ -69,7 +57,7 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
           }}
           use_fedcm_for_button={true}
           use_fedcm_for_prompt={true}
-          theme={isDark ? 'filled_black' : 'outline'}
+          theme="filled_black"
           size={isSmall ? 'medium' : 'large'}
           shape="pill"
           text={isSmall ? 'signin_with' : 'continue_with'}

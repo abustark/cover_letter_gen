@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.4`** (current head is `2.5.3` — see below)
+> - **`main` → `2.5.5`** (current head is `2.5.4` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.4 - lock GoogleButton GIS theme to filled_black to prevent font shift on theme toggle
+
+- **Date**: 2026-11-30
+- **Why**: user clarified that the slight font shift on light/dark toggle occurred specifically on the `"Sign in with Google"` button text.
+- **Root Cause**: Switching `theme` between `outline` and `filled_black` caused `@react-oauth/google` to re-run `renderButton()` and re-create the Google GIS iframe, briefly flashing and changing font weight/rendering inside the iframe.
+- **Changes**:
+  - `components/GoogleButton.tsx`: removed the dynamic `isDark` observer and locked `theme="filled_black"` with a subtle `ring-1` border so toggling Light/Dark never re-renders the Google iframe or shifts the `"Sign in with Google"` text font.
+  - Synchronized version metadata to `2.5.4` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.3 - stabilize font antialiasing and load true Source Serif 4 italic across light and dark mode
 
