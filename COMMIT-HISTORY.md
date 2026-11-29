@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.3`** (current head is `2.5.2` — see below)
+> - **`main` → `2.5.4`** (current head is `2.5.3` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.3 - stabilize font antialiasing and load true Source Serif 4 italic across light and dark mode
+
+- **Date**: 2026-11-29
+- **Why**: user noticed text fonts shifting slightly in thickness/appearance when toggling between light and dark mode.
+- **Changes**:
+  - `index.html`: loaded the true italic weight (`1,8..60,400`) for `Source Serif 4` so italic editorial headings (`commands attention.`) do not rely on browser-synthesized oblique rendering.
+  - `index.css`: applied `-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale` consistently across `html, body` so the View Transition ripple does not snap between subpixel and grayscale antialiasing across light/dark switches.
+  - Synchronized version metadata to `2.5.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.2 - fix white iframe backdrop around Google Sign-In button in dark mode
 
