@@ -126,7 +126,11 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
       const generated = await suggestKeywordBullet(selectedKeyword, resumeText, jobText, token);
       setEditablePhrase(generated);
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Could not tailor bullet right now.');
+      const nextIdx = (phraseIndex + 1) % phrasingOptions.length;
+      setPhraseIndex(nextIdx);
+      setEditablePhrase(phrasingOptions[nextIdx]);
+      const errMsg = err instanceof Error ? err.message : 'Could not tailor bullet right now.';
+      setAiError(`${errMsg} (Applied domain-tailored style above — click to cycle or retry).`);
     } finally {
       setIsGeneratingAi(false);
     }

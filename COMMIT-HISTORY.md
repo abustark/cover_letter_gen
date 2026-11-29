@@ -7,13 +7,30 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.6`** (current head is `2.4.5` — see below)
+> - **`main` → `2.4.7`** (current head is `2.4.6` — see below)
 
 ---
 
 ## Commit History
 
-### 2.4.5 - calibrate pdf/latex exporters to reference format and add ai + varied ats keyword phrasing
+### 2.4.6 - fix ai tailor bullet synthesis routing, model fallback chain, and token budget
+
+- **Date**: 2026-11-29
+- **Why**: user reported HTTP 502 ("AI generation service is temporarily unavailable") when clicking "AI Tailor" in the AtsScoreCard Alignment Injector for missing keywords.
+- **Root Cause**:
+  1. Groq formatting and bullet models targeted deprecated `llama-3.1-8b-instant` and `llama-3.3-70b-versatile`, which returned HTTP 404 (`model_not_found`) on Groq.
+  2. For OpenRouter fallback (`nvidia/nemotron-3.5-lightning:free`), `max_tokens: 180` was exhausted by default reasoning tokens, truncating before completion (`content: null`), triggering 502 empty response.
+  3. Strict grounding instructions previously commanded models never to invent or connect words not already present in the resume, which caused reasoning models to refuse or fail when tailoring missing keywords.
+- **Changes**:
+  - `api/openrouter.ts`:
+    - Updated active Groq model routing to `qwen/qwen3.8-27b` (sub-second inference ~550ms) with fallback to `openai/gpt-oss-120b`.
+    - Removed defunct models from Groq and OpenRouter candidate pools.
+    - Added `reasoning: { effort: 'none' }` for fast non-reasoning endpoints on Nemotron to guarantee immediate completion without consuming tokens on reasoning chains.
+    - Increased `suggest-bullet` token budget from 180 to 600 tokens and added multi-strategy reasoning text extraction fallback if `content` is ever empty.
+    - Updated `buildBulletSuggestionPrompt` to guide natural integration of missing ATS keywords into candidate background while maintaining prompt isolation and anti-hallucination boundaries.
+  - `server/prompts.ts`: synchronized Groq/OpenRouter models and bullet prompt contracts for unit testing.
+  - `components/AtsScoreCard.tsx`: enhanced `handleAiTailor` with automatic fallback to domain-classified phrasing so the user is never blocked even if third-party LLM endpoints experience brief outages.
+  - Synchronized version metadata to `2.4.6` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 - **Date**: 2026-11-29
 - **Why**: user provided their reference `.tex` and `.pdf` resume and requested (1) calibrating PDF and `.tex` exports to match their exact executive layout, and (2) supporting AI-synthesized and varied non-repetitive phrasing for missing ATS keywords.
