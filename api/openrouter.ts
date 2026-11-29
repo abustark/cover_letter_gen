@@ -48,10 +48,10 @@ const MAX_COMPANY_NAME_LENGTH = 200;
 const MAX_CUSTOM_INSTRUCTIONS_LENGTH = 500;
 
 const MODE_TO_MODEL: Record<GenerationModeType, AllowedModel> = {
-  Standard: 'google/gemma-4-26b-a4b-it:free',
+  Standard: 'nvidia/nemotron-3.5-lightning:free',
   'Thinking Mode': 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
   'Low Latency': 'nvidia/nemotron-3.5-lightning:free',
-  'Search Grounding': 'google/gemma-4-26b-a4b-it:free',
+  'Search Grounding': 'nvidia/nemotron-3.5-lightning:free',
 };
 
 const GROQ_MODE_TO_MODEL: Record<GenerationModeType, string> = {
@@ -66,11 +66,11 @@ const GROQ_FORMATTING_MODEL = 'qwen/qwen3.8-27b';
 const GROQ_BULLET_MODEL = 'qwen/qwen3.8-27b';
 
 const FALLBACK_CANDIDATES: AllowedModel[] = [
-  'google/gemma-4-26b-a4b-it:free',
-  'google/gemma-4-31b-it:free',
   'nvidia/nemotron-3.5-lightning:free',
   'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
   'openrouter/free',
+  'google/gemma-4-26b-a4b-it:free',
+  'google/gemma-4-31b-it:free',
 ];
 
 const TONE_INSTRUCTIONS: Record<ToneType, string> = {

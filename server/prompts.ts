@@ -60,17 +60,17 @@ export interface ValidatedBulletSuggestionPayload {
 }
 
 const MODE_TO_MODEL: Record<GenerationModeType, AllowedModel> = {
-  Standard: 'google/gemma-4-26b-a4b-it:free',
+  Standard: 'nvidia/nemotron-3.5-lightning:free',
   'Thinking Mode': 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
   'Low Latency': 'nvidia/nemotron-3.5-lightning:free',
-  'Search Grounding': 'google/gemma-4-26b-a4b-it:free',
+  'Search Grounding': 'nvidia/nemotron-3.5-lightning:free',
 };
 
 export const FORMATTING_MODEL: AllowedModel =
   'nvidia/nemotron-3.5-lightning:free';
 
 export function getModelForMode(mode: GenerationModeType): AllowedModel {
-  return MODE_TO_MODEL[mode] || 'google/gemma-4-26b-a4b-it:free';
+  return MODE_TO_MODEL[mode] || 'nvidia/nemotron-3.5-lightning:free';
 }
 
 const TONE_INSTRUCTIONS: Record<ToneType, string> = {

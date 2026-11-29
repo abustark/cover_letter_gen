@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.7`** (current head is `2.4.6` — see below)
+> - **`main` → `2.4.8`** (current head is `2.4.7` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.7 - verify free models across groq and openrouter and prioritize high-availability nemotron tier
+
+- **Date**: 2026-11-29
+- **Why**: user requested verification that configured AI models are genuinely free and active; live API tests confirmed OpenRouter pricing metadata (`prompt: 0, completion: 0`) and revealed upstream rate-limiting (`429`) on shared Google Gemma pools.
+- **Changes**:
+  - Live API validation performed across all candidates: verified `nvidia/nemotron-3.5-lightning:free` ($0.00, 200 in 548ms), `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` ($0.00, 200 in 720ms), `openrouter/free` ($0.00, 200 in 1092ms), Groq `qwen/qwen3.8-27b` (free tier, 200 in 370ms), and Groq `openai/gpt-oss-120b` (free tier, 200 in 923ms).
+  - `api/openrouter.ts` & `server/prompts.ts`: prioritized `nvidia/nemotron-3.5-lightning:free` at the top of the OpenRouter fallback chain and as default for `Standard` / `Search Grounding` to eliminate latency wasted on upstream Google Gemma 429 retries.
+  - Synchronized version metadata to `2.4.7` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.6 - fix ai tailor bullet synthesis routing, model fallback chain, and token budget
 
