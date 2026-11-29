@@ -1097,7 +1097,7 @@ export function extractCleanTextFromLatex(textContent: string): string {
     .replace(/\\slash\b(?:\{\})?/gi, '/')
     .replace(/\\textbar(?:\{\})?/gi, '|')
     .replace(/\\[,;:!]/g, '')
-    .replace(/\\(?=[ \t\n])/g, ' ')
+    .replace(/(?<!\\)\\(?=[ \t\n])/g, ' ')
     .replace(/\\q?quad\b/gi, ' ');
 
   // 4. Remove color, geometry, and font preamble macros that might be in body

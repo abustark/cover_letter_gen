@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.1`** (current head is `2.5.0` — see below)
+> - **`main` → `2.5.2`** (current head is `2.5.1` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.1 - fix escaped-space regex in extractCleanTextFromLatex to pass all 64 CI tests
+
+- **Date**: 2026-11-29
+- **Why**: GitHub Actions CI #54 (`Typecheck, Test & Build`) failed on `test/resumeCleaner.test.ts` (`assert.ok(!text.includes('\\'))`).
+- **Root Cause**: In `services/resumeExportService.ts` (`extractCleanTextFromLatex`), `.replace(/\\(?=[ \t\n])/g, ' ')` matched the second backslash of a `\\ ` LaTeX line break, leaving a single orphan `\` that bypassed the subsequent `\\\\` line-break replacement.
+- **Changes**:
+  - `services/resumeExportService.ts`: updated the escaped-space regex to `/(?<!\\)\\(?=[ \t\n])/g` so `\\` line breaks remain intact until the tabular line-break step.
+  - Verified full CI gate locally: `bun run typecheck`, `bun test` (64 pass, 0 fail across 8 files), and `npm run build` all pass cleanly.
+  - Synchronized version metadata to `2.5.1` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.0 - fix typescript build errors in api/openrouter.ts and AtsScoreCard.tsx
 
