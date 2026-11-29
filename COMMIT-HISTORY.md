@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.10`** (current head is `2.4.9` — see below)
+> - **`main` → `2.5.0`** (current head is `2.4.10` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.10 - switch GoogleButton to FedCM native sign-in and harden UpdateNotification cache-busting
+
+- **Date**: 2026-11-29
+- **Why**: user reported that clicking Sign in on Android (Chrome/Edge/Brave) still opened the legacy OAuth popup window and asked whether the update-available toast had been removed.
+- **Changes**:
+  - `components/GoogleButton.tsx`: replaced `useGoogleLogin` (OAuth2 popup flow) with `<GoogleLogin use_fedcm_for_button={true} use_fedcm_for_prompt={true} ... />` with automatic light/dark theme sync (`outline` / `filled_black`), so tapping Sign in triggers Chrome's native FedCM bottom-sheet / center card instead of opening a separate popup window/tab.
+  - `vercel.json`: added explicit `Cache-Control: no-cache, no-store, must-revalidate` headers on `/version.json` and `/index.html` so edge/browser caches never hide new deployments from `UpdateNotification`.
+  - `components/UpdateNotification.tsx`: confirmed active toast rendering, added pre-reload cache refresh (`fetch(..., { cache: 'reload' })`) on `"Refresh to Update"`, and centered mobile layout (`left-4 right-4 sm:left-auto`).
+  - Synchronized version metadata to `2.4.10` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.9 - restore warm bronze-brown accent color to hero "commands attention." text
 

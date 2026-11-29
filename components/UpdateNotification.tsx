@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { RegenerateIcon, SparklesIcon } from './icons';
 
-export const CURRENT_APP_VERSION = '2.4.9';
+export const CURRENT_APP_VERSION = '2.4.10';
 
 export const UpdateNotification: React.FC = () => {
   const [newVersion, setNewVersion] = useState<string | null>(null);
@@ -51,7 +51,12 @@ export const UpdateNotification: React.FC = () => {
 
   if (!newVersion || dismissed) return null;
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
+    try {
+      await fetch(window.location.pathname || '/', { cache: 'reload' });
+    } catch {
+      // Ignore pre-reload fetch errors
+    }
     window.location.reload();
   };
 
@@ -59,7 +64,7 @@ export const UpdateNotification: React.FC = () => {
     <div
       role="alert"
       aria-live="polite"
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] sm:w-auto animate-fade-in"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 sm:max-w-sm sm:w-auto mx-auto sm:mx-0 animate-fade-in"
     >
       <div className="bg-stone-900/95 dark:bg-stone-900/95 text-stone-100 border border-amber-500/40 rounded-2xl p-4 shadow-2xl backdrop-blur-md flex flex-col gap-3 ring-1 ring-white/10">
         <div className="flex items-start justify-between gap-3">
