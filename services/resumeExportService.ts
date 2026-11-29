@@ -29,455 +29,527 @@ function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const REF_MARGIN = 36; // Reference 0.5in margin
+const REF_NAVY: [number, number, number] = [25, 45, 70];
+const REF_TEXT: [number, number, number] = [30, 30, 30];
+const REF_MUTED: [number, number, number] = [100, 100, 100];
+
+/**
+ * Balanced-brace extractor starting at `{` to safely read LaTeX arguments
+ * that contain nested formatting macros like \MakeUppercase{}, \href{}{}, \textit{}.
+ */
+function readBraceGroup(str: string, openBraceIdx: number): { content: string; nextIdx: number } | null {
+  if (str[openBraceIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openBraceIdx; i < str.length; i++) {
+    if (str[i] === '{' && str[i - 1] !== '\\') {
+      depth++;
+    } else if (str[i] === '}' && str[i - 1] !== '\\') {
+      depth--;
+      if (depth === 0) {
+        return { content: str.slice(openBraceIdx + 1, i), nextIdx: i + 1 };
+      }
+    }
+  }
+  return null;
+}
+
+function readNBraceArgs(str: string, startIdx: number, count: number): { args: string[]; nextIdx: number } | null {
+  const args: string[] = [];
+  let cursor = startIdx;
+  for (let i = 0; i < count; i++) {
+    while (cursor < str.length && /\s/.test(str[cursor])) cursor++;
+    const grp = readBraceGroup(str, cursor);
+    if (!grp) return null;
+    args.push(grp.content);
+    cursor = grp.nextIdx;
+  }
+  return { args, nextIdx: cursor };
+}
+
+function stripLatexFormattingToPlain(raw: string): string {
+  let out = raw
+    .replace(/\\%/g, '___PCT___')
+    .replace(/\\&/g, '___AMP___')
+    .replace(/\\\$/g, '___DLR___')
+    .replace(/\\#/g, '___HSH___')
+    .replace(/\\_/g, '___UND___')
+    .replace(/\\textsuperscript\{2\}/gi, '²')
+    .replace(/\\textsuperscript\{([^}]*)\}/gi, '^$1')
+    .replace(/\$R\^2\$/g, 'R²')
+    .replace(/--/g, '–')
+    .replace(/---/g, '—')
+    .replace(/~/g, ' ');
+
+  for (let p = 0; p < 6; p++) {
+    out = out
+      .replace(/\\href\{[^{}]*\}\{([^{}]*)\}/gi, '$1')
+      .replace(/\\(?:textbf|textit|textmd|textnormal|emph|underline|textsc|MakeUppercase|color(?:\[[^\]]*\])?\{[^}]*\}|fontsize\{[^}]*\}\{[^}]*\})\{([^{}]*)\}/gi, '$1')
+      .replace(/\\color\{[^}]*\}/gi, '')
+      .replace(/\\fontsize\{[^}]*\}\{[^}]*\}/gi, '')
+      .replace(/\\(?:selectfont|normalfont|mdseries|bfseries|itshape|scshape|small|large|Large|Huge)\b/gi, '');
+  }
+
+  return out
+    .replace(/\\[a-zA-Z]+(?:\*|\[[^\]]*\])?/g, ' ')
+    .replace(/[\{\}]/g, '')
+    .replace(/___PCT___/g, '%')
+    .replace(/___AMP___/g, '&')
+    .replace(/___DLR___/g, '$')
+    .replace(/___HSH___/g, '#')
+    .replace(/___UND___/g, '_')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function drawContactHeader(
+  doc: any,
+  candidateName: string,
+  contactParts: Array<{ text: string; url?: string }>,
+  yStart: number
+): number {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let y = yStart;
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(...REF_TEXT);
+  doc.text(candidateName, pageWidth / 2, y, { align: 'center' });
+  y += 16;
+
+  if (contactParts.length > 0) {
+    doc.setFont('times', 'normal');
+    doc.setFontSize(9.5);
+
+    const dotSep = '  ·  ';
+    const sepWidth = doc.getTextWidth(dotSep);
+    let totalWidth = 0;
+    for (let i = 0; i < contactParts.length; i++) {
+      totalWidth += doc.getTextWidth(contactParts[i].text);
+      if (i < contactParts.length - 1) totalWidth += sepWidth;
+    }
+
+    let curX = Math.max(REF_MARGIN, (pageWidth - totalWidth) / 2);
+    for (let i = 0; i < contactParts.length; i++) {
+      const item = contactParts[i];
+      const itemWidth = doc.getTextWidth(item.text);
+
+      if (item.url && typeof doc.textWithLink === 'function') {
+        doc.setTextColor(...REF_TEXT);
+        doc.textWithLink(item.text, curX, y, { url: item.url });
+      } else {
+        doc.setTextColor(...REF_TEXT);
+        doc.text(item.text, curX, y);
+      }
+
+      curX += itemWidth;
+
+      if (i < contactParts.length - 1) {
+        doc.setTextColor(...REF_MUTED);
+        doc.text(dotSep, curX, y);
+        curX += sepWidth;
+      }
+    }
+    y += 13;
+  }
+
+  return y;
+}
+
+function drawSectionHeading(
+  doc: any,
+  title: string,
+  rightText: string | undefined,
+  rightUrl: string | undefined,
+  yStart: number
+): number {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let y = yStart + 5;
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(11.5);
+  doc.setTextColor(...REF_NAVY);
+  doc.text(title.toUpperCase(), REF_MARGIN, y);
+
+  if (rightText) {
+    doc.setFont('times', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...REF_TEXT);
+    if (rightUrl && typeof doc.textWithLink === 'function') {
+      const rWidth = doc.getTextWidth(rightText);
+      doc.textWithLink(rightText, pageWidth - REF_MARGIN - rWidth, y, { url: rightUrl });
+    } else {
+      doc.text(rightText, pageWidth - REF_MARGIN, y, { align: 'right' });
+    }
+  }
+
+  y += 3;
+  doc.setDrawColor(...REF_NAVY);
+  doc.setLineWidth(0.9);
+  doc.line(REF_MARGIN, y, pageWidth - REF_MARGIN, y);
+  return y + 10;
+}
+
+function classifyContactPart(text: string): { text: string; url?: string } {
+  const clean = text.trim();
+  if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(clean)) {
+    return { text: clean, url: `mailto:${clean}` };
+  }
+  if (/^\+?[0-9][0-9\s\-]{7,}$/.test(clean)) {
+    return { text: clean, url: `tel:${clean.replace(/[\s\-]/g, '')}` };
+  }
+  if (/^(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com|[a-zA-Z0-9-]+\.vercel\.app|[a-zA-Z0-9-]+\.[a-z]{2,}\/)/.test(clean)) {
+    return { text: clean, url: clean.startsWith('http') ? clean : `https://${clean}` };
+  }
+  return { text: clean };
+}
+
 /**
  * Compiles a raw LaTeX (.tex) resume directly into an authentic, publication-grade
- * vector PDF matching Overleaf and Jake's Resume geometry, typography, and vector rules.
- * Runs 100% in-browser in <30ms with clickable \href hyperlink annotations.
+ * vector PDF matching the reference Charter / Slate-Navy Overleaf geometry (0.5in margins,
+ * 22pt centered name, RGB(25,45,70) section dividers, clickable \href annotations, 1-page fit).
  */
 function compileLatexSourceToPdf(doc: any, texSource: string): void {
-  const margin = 32; // Overleaf standard compact 0.45 in margin
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const printableWidth = pageWidth - margin * 2;
-  const bottomLimit = pageHeight - margin;
+  const printableWidth = pageWidth - REF_MARGIN * 2;
+  const bottomLimit = pageHeight - REF_MARGIN;
 
-  let y = margin + 2;
+  let y = REF_MARGIN + 4;
 
   const checkPageBreak = (neededHeight: number) => {
     if (y + neededHeight > bottomLimit) {
       doc.addPage();
-      y = margin + 10;
+      y = REF_MARGIN + 10;
     }
   };
 
-  // 1. Isolate Document Body
+  // 1. Isolate Document Body & Strip Comments
   let body = texSource;
   const beginDoc = body.indexOf('\\begin{document}');
   if (beginDoc !== -1) body = body.slice(beginDoc + '\\begin{document}'.length);
   const endDoc = body.indexOf('\\end{document}');
   if (endDoc !== -1) body = body.slice(0, endDoc);
-
-  // Strip comments (preserve \%)
   body = body.replace(/(?<!\\)%.*$/gm, '');
 
-  // 2. Parse Candidate Name from \begin{center} or \Huge
-  const nameMatch =
-    body.match(/\\textbf\{\s*\\Huge\s+(?:\\scshape\s+)?([^}]+)\}/i) ||
-    body.match(/\\Huge\s+(?:\\scshape\s+)?([^\\\n}]+)/i) ||
-    body.match(/\\begin\{center\}\s*\\textbf\{([^}]+)\}/i);
-
-  let candidateName = nameMatch ? nameMatch[1].trim() : 'Candidate';
-  candidateName = candidateName.replace(/\\scshape/g, '').replace(/[\{\}]/g, '').trim();
-
-  doc.setFont('times', 'bold');
-  doc.setFontSize(18);
-  doc.setTextColor(17, 17, 17);
-  doc.text(candidateName, pageWidth / 2, y, { align: 'center' });
-  y += 13.5;
-
-  // 3. Parse Contact Line with Clickable \href Links
+  // 2. Parse Candidate Name & Contact Line from \begin{center}...\end{center}
+  let candidateName = 'Candidate';
+  const contactParts: Array<{ text: string; url?: string }> = [];
   const centerMatch = body.match(/\\begin\{center\}([\s\S]*?)\\end\{center\}/i);
+
   if (centerMatch) {
     const centerContent = centerMatch[1];
-    const rawParts: Array<{ text: string; url?: string }> = [];
+    const centerLines = centerContent.split(/\\\\(?:\s*\[[^\]]*\])?/).map((l) => l.trim()).filter(Boolean);
+    if (centerLines.length > 0) {
+      candidateName = stripLatexFormattingToPlain(centerLines[0]) || 'Candidate';
+    }
+    if (centerLines.length > 1) {
+      const contactRaw = centerLines.slice(1).join(' ');
+      const segments = contactRaw
+        .split(/~?\$\s*(?:\\vert|\||\\mid|\\cdot)\s*\$~?|\|/)
+        .map((s) => s.trim())
+        .filter(Boolean);
 
-    const contactBlock = centerContent
-      .replace(/\\textbf\{[\s\S]*?\\Huge[\s\S]*?\}\s*\\\\(?:\s*\\vspace\{[^}]*\})?/i, '')
-      .replace(/\\Huge[\s\S]*?\\\\(?:\s*\\vspace\{[^}]*\})?/i, '');
-
-    const lines = contactBlock.split(/\\\\/).map((l) => l.trim()).filter(Boolean);
-    const combinedContactText = lines.join(' ').replace(/\\small/g, '');
-
-    const segments = combinedContactText
-      .split(/\$\s*(?:\\vert|\||\\mid|\\cdot)\s*\$|\|/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    for (const seg of segments) {
-      const hMatch = seg.match(/\\href\{([^}]+)\}\{([^}]+)\}/);
-      if (hMatch) {
-        rawParts.push({ text: hMatch[2].trim(), url: hMatch[1].trim() });
-      } else {
-        const plain = seg
-          .replace(/\\href\{[^}]*\}\{([^}]*)\}/g, '$1')
-          .replace(/\\[a-zA-Z]+/g, '')
-          .replace(/[\{\}]/g, '')
-          .trim();
-        if (plain) {
-          // Check if plain segment is an email or URL
-          if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(plain)) {
-            rawParts.push({ text: plain, url: `mailto:${plain}` });
-          } else if (/^(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com|[a-zA-Z0-9-]+\.vercel\.app)/.test(plain)) {
-            const fullUrl = plain.startsWith('http') ? plain : `https://${plain}`;
-            rawParts.push({ text: plain, url: fullUrl });
-          } else {
-            rawParts.push({ text: plain });
-          }
+      for (const seg of segments) {
+        const hMatch = seg.match(/\\href\{([^}]+)\}\{([^}]+)\}/);
+        if (hMatch) {
+          contactParts.push({ text: stripLatexFormattingToPlain(hMatch[2]), url: hMatch[1].trim() });
+        } else {
+          const plain = stripLatexFormattingToPlain(seg);
+          if (plain) contactParts.push(classifyContactPart(plain));
         }
       }
     }
+  } else {
+    const nameMatch = body.match(/\\textbf\{\s*\\Huge\s+(?:\\scshape\s+)?([^}]+)\}/i);
+    if (nameMatch) candidateName = stripLatexFormattingToPlain(nameMatch[1]) || 'Candidate';
+  }
 
-    if (rawParts.length > 0) {
-      doc.setFont('times', 'normal');
-      doc.setFontSize(8.8);
+  y = drawContactHeader(doc, candidateName, contactParts, y);
 
-      const dotSep = '  ·  ';
-      const sepWidth = doc.getTextWidth(dotSep);
-      let totalWidth = 0;
-      for (let i = 0; i < rawParts.length; i++) {
-        totalWidth += doc.getTextWidth(rawParts[i].text);
-        if (i < rawParts.length - 1) totalWidth += sepWidth;
-      }
-
-      let curX = Math.max(margin, (pageWidth - totalWidth) / 2);
-      for (let i = 0; i < rawParts.length; i++) {
-        const item = rawParts[i];
-        const itemWidth = doc.getTextWidth(item.text);
-
-        if (item.url && typeof doc.textWithLink === 'function') {
-          doc.setTextColor(25, 25, 25);
-          doc.textWithLink(item.text, curX, y, { url: item.url });
-        } else {
-          doc.setTextColor(40, 40, 40);
-          doc.text(item.text, curX, y);
-        }
-
-        curX += itemWidth;
-
-        if (i < rawParts.length - 1) {
-          doc.setTextColor(110, 110, 110);
-          doc.text(dotSep, curX, y);
-          curX += sepWidth;
-        }
-      }
-      y += 12;
+  // 3. Parse Sections using balanced-brace extraction (supports \MakeUppercase & nested \href)
+  const sectionStarts: Array<{ tagIdx: number; contentStart: number; rawTitle: string }> = [];
+  const secTagRegex = /\\section\*?(?:\[[^\]]*\])?\s*\{/g;
+  let tagMatch;
+  while ((tagMatch = secTagRegex.exec(body)) !== null) {
+    const openBracePos = tagMatch.index + tagMatch[0].length - 1;
+    const grp = readBraceGroup(body, openBracePos);
+    if (grp) {
+      sectionStarts.push({
+        tagIdx: tagMatch.index,
+        contentStart: grp.nextIdx,
+        rawTitle: grp.content,
+      });
+      secTagRegex.lastIndex = grp.nextIdx;
     }
   }
 
-  // 4. Parse Sections
-  const sectionRegex = /\\section\*?(?:\[[^\]]*\])?\{([^}]+)\}/g;
-  const sections: Array<{ title: string; rightText?: string; rightUrl?: string; content: string }> = [];
-  let sMatch;
-  const sectionIndices: Array<{ title: string; rightText?: string; rightUrl?: string; start: number }> = [];
-
-  while ((sMatch = sectionRegex.exec(body)) !== null) {
-    let rawTitle = sMatch[1].trim();
+  const sections = sectionStarts.map((sec, idx) => {
+    const end = idx < sectionStarts.length - 1 ? sectionStarts[idx + 1].tagIdx : body.length;
+    let leftTitle = sec.rawTitle;
     let rightText: string | undefined;
     let rightUrl: string | undefined;
 
-    if (rawTitle.includes('\\hfill')) {
-      const parts = rawTitle.split(/\\hfill/i);
-      rawTitle = parts[0].trim();
-      const rightPart = parts[1].trim();
-      const hMatch = rightPart.match(/\\href\{([^}]+)\}\{([^}]+)\}/);
+    if (sec.rawTitle.includes('\\hfill')) {
+      const parts = sec.rawTitle.split(/\\hfill/i);
+      leftTitle = parts[0];
+      const rightRaw = parts.slice(1).join(' ');
+      const hMatch = rightRaw.match(/\\href\{([^}]+)\}\{([^}]+)\}/);
       if (hMatch) {
         rightUrl = hMatch[1].trim();
-        rightText = hMatch[2].trim();
+        rightText = stripLatexFormattingToPlain(hMatch[2]);
       } else {
-        rightText = rightPart.replace(/\\[a-zA-Z]+/g, '').replace(/[\{\}]/g, '').trim();
+        rightText = stripLatexFormattingToPlain(rightRaw);
       }
     }
 
-    rawTitle = rawTitle.replace(/\\[a-zA-Z]+/g, '').replace(/[\{\}]/g, '').trim().toUpperCase();
-    sectionIndices.push({
-      title: rawTitle,
+    return {
+      title: stripLatexFormattingToPlain(leftTitle),
       rightText,
       rightUrl,
-      start: sMatch.index + sMatch[0].length,
-    });
-  }
+      content: body.slice(sec.contentStart, end),
+    };
+  });
 
-  for (let i = 0; i < sectionIndices.length; i++) {
-    const end = i < sectionIndices.length - 1 ? sectionIndices[i + 1].start - 20 : body.length;
-    sections.push({
-      title: sectionIndices[i].title,
-      rightText: sectionIndices[i].rightText,
-      rightUrl: sectionIndices[i].rightUrl,
-      content: body.slice(sectionIndices[i].start, end),
-    });
-  }
+  // Helper to extract all \resumeItem{...} or \item blocks with balanced braces
+  const extractItems = (block: string): string[] => {
+    const items: string[] = [];
+    let cursor = 0;
+    while (cursor < block.length) {
+      const rIdx = block.indexOf('\\resumeItem', cursor);
+      if (rIdx === -1) break;
+      let bracePos = rIdx + '\\resumeItem'.length;
+      while (bracePos < block.length && /\s/.test(block[bracePos])) bracePos++;
+      const grp = readBraceGroup(block, bracePos);
+      if (grp) {
+        items.push(grp.content);
+        cursor = grp.nextIdx;
+      } else {
+        cursor = bracePos + 1;
+      }
+    }
+    return items;
+  };
+
+  const renderBulletText = (rawItem: string) => {
+    const isFullItalic = /^\s*\\(?:textit|emph)\{/.test(rawItem) && /^Technologies:/i.test(stripLatexFormattingToPlain(rawItem));
+    const plain = stripLatexFormattingToPlain(rawItem);
+    if (!plain) return;
+
+    const categoryMatch = !isFullItalic ? plain.match(/^([^:]+:)\s*(.*)$/) : null;
+    if (categoryMatch && categoryMatch[1].length <= 36 && !/^https?:/i.test(categoryMatch[1])) {
+      const category = categoryMatch[1];
+      const bodyStr = categoryMatch[2];
+
+      doc.setFont('times', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(...REF_TEXT);
+
+      const indent = 11;
+      const catWidth = doc.getTextWidth(`${category} `);
+      const firstLineMax = printableWidth - indent - catWidth;
+
+      doc.setFont('times', 'normal');
+      const firstSeg = bodyStr.length > 0 ? doc.splitTextToSize(bodyStr, Math.max(60, firstLineMax)) : [''];
+      const remainingAfterFirst =
+        firstSeg.length > 1 ? bodyStr.slice(firstSeg[0].length).trim() : '';
+      const wrappedRest = remainingAfterFirst ? doc.splitTextToSize(remainingAfterFirst, printableWidth - indent) : [];
+
+      const totalLines = 1 + wrappedRest.length;
+      checkPageBreak(totalLines * 11.2 + 2);
+
+      doc.text('•', REF_MARGIN + 2, y);
+      doc.setFont('times', 'bold');
+      doc.text(category, REF_MARGIN + indent, y);
+      doc.setFont('times', 'normal');
+      if (firstSeg[0]) doc.text(firstSeg[0], REF_MARGIN + indent + catWidth, y);
+
+      for (const rLine of wrappedRest) {
+        y += 11.2;
+        doc.text(rLine, REF_MARGIN + indent, y);
+      }
+      y += 11.8;
+      return;
+    }
+
+    doc.setFont('times', isFullItalic ? 'italic' : 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...REF_TEXT);
+
+    const indent = 11;
+    const wrapped = doc.splitTextToSize(plain, printableWidth - indent);
+    checkPageBreak(wrapped.length * 11.2 + 2);
+    doc.text('•', REF_MARGIN + 2, y);
+    doc.text(wrapped, REF_MARGIN + indent, y);
+    y += wrapped.length * 11.2 + 1.2;
+  };
 
   for (const sec of sections) {
-    checkPageBreak(28);
-    y += 6;
-
-    // Section Title
-    doc.setFont('times', 'bold');
-    doc.setFontSize(10.5);
-    doc.setTextColor(17, 17, 17);
-    doc.text(sec.title, margin, y);
-
-    if (sec.rightText) {
-      doc.setFont('times', 'normal');
-      doc.setFontSize(8.8);
-      doc.setTextColor(50, 50, 50);
-      if (sec.rightUrl && typeof doc.textWithLink === 'function') {
-        const rWidth = doc.getTextWidth(sec.rightText);
-        doc.textWithLink(sec.rightText, pageWidth - margin - rWidth, y, { url: sec.rightUrl });
-      } else {
-        doc.text(sec.rightText, pageWidth - margin, y, { align: 'right' });
-      }
-    }
-
-    // Divider rule
-    y += 2.5;
-    doc.setDrawColor(30, 30, 30);
-    doc.setLineWidth(0.65);
-    doc.line(margin, y, pageWidth - margin, y);
-    y += 8.5;
-
+    checkPageBreak(30);
+    y = drawSectionHeading(doc, sec.title, sec.rightText, sec.rightUrl, y);
     const secContent = sec.content;
 
-    // Check for \resumeSubheading
-    const subheadings = secContent.split(/\\resumeSubheading/g);
-    if (subheadings.length > 1) {
-      for (let shIdx = 1; shIdx < subheadings.length; shIdx++) {
-        const shBlock = subheadings[shIdx];
-        const argsMatch = shBlock.match(/^\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}/);
-        if (argsMatch) {
-          const role = argsMatch[1].replace(/\\[a-zA-Z]+/g, '').replace(/[\{\}]/g, '').trim();
-          const dates = argsMatch[2]
-            .replace(/--/g, '–')
-            .replace(/---/g, '—')
-            .replace(/\\[a-zA-Z]+/g, '')
-            .replace(/[\{\}]/g, '')
-            .trim();
-          const company = argsMatch[3].replace(/\\[a-zA-Z]+/g, '').replace(/[\{\}]/g, '').trim();
-          const location = argsMatch[4].replace(/\\[a-zA-Z]+/g, '').replace(/[\{\}]/g, '').trim();
-
-          checkPageBreak(22);
-          // Row 1: Role (Bold) & Dates (Bold)
-          doc.setFont('times', 'bold');
-          doc.setFontSize(9.5);
-          doc.setTextColor(20, 20, 20);
-
-          const dateWidth = doc.getTextWidth(dates);
-          const maxRoleWidth = printableWidth - dateWidth - 10;
-          const roleLines = doc.splitTextToSize(role, maxRoleWidth);
-
-          doc.text(roleLines[0], margin, y);
-          doc.text(dates, pageWidth - margin, y, { align: 'right' });
-
-          if (roleLines.length > 1) {
-            for (let r = 1; r < roleLines.length; r++) {
-              y += 11.5;
-              doc.text(roleLines[r], margin, y);
-            }
-          }
-          y += 11.5;
-
-          // Row 2: Company (Italic) & Location (Italic)
-          doc.setFont('times', 'italic');
-          doc.setFontSize(9.5);
-          doc.text(company, margin, y);
-          doc.text(location, pageWidth - margin, y, { align: 'right' });
-          y += 11.5;
-        }
-
-        // Bullets
-        const itemMatches = shBlock.matchAll(/\\resumeItem\s*\{([\s\S]*?)\}/g);
-        for (const item of itemMatches) {
-          const bulletText = item[1]
-            .replace(/\\%/g, '%')
-            .replace(/\\&/g, '&')
-            .replace(/--/g, '–')
-            .replace(/---/g, '—')
-            .replace(/\\emph\{([^}]*)\}/g, '$1')
-            .replace(/\\[a-zA-Z]+/g, '')
-            .replace(/[\{\}]/g, '')
-            .trim();
-
-          doc.setFont('times', 'normal');
-          doc.setFontSize(9.5);
-          doc.setTextColor(30, 30, 30);
-
-          const indent = 9;
-          const textWidth = printableWidth - indent;
-          const wrapped = doc.splitTextToSize(bulletText, textWidth);
-
-          checkPageBreak(wrapped.length * 11.5 + 2);
-          doc.text('•', margin, y);
-          doc.text(wrapped, margin + indent, y);
-          y += wrapped.length * 11.5 + 1.2;
+    // A. \resumeSubheading sections (Experience & Education)
+    if (secContent.includes('\\resumeSubheading')) {
+      const subChunks: Array<{ args: string[]; tail: string }> = [];
+      let scan = 0;
+      const occurrences: Array<{ idx: number; args: string[]; afterArgs: number }> = [];
+      while (scan < secContent.length) {
+        const idx = secContent.indexOf('\\resumeSubheading', scan);
+        if (idx === -1) break;
+        const parsed = readNBraceArgs(secContent, idx + '\\resumeSubheading'.length, 4);
+        if (parsed) {
+          occurrences.push({ idx, args: parsed.args, afterArgs: parsed.nextIdx });
+          scan = parsed.nextIdx;
+        } else {
+          scan = idx + '\\resumeSubheading'.length;
         }
       }
-      continue;
-    }
-
-    // Check for \resumeProjectHeading
-    const projectHeadings = secContent.split(/\\resumeProjectHeading/g);
-    if (projectHeadings.length > 1) {
-      for (let pIdx = 1; pIdx < projectHeadings.length; pIdx++) {
-        const pBlock = projectHeadings[pIdx];
-        const pArgsMatch = pBlock.match(/^\s*\{([\s\S]*?)\}\s*\{([^}]*)\}/);
-        if (pArgsMatch) {
-          const rawLeft = pArgsMatch[1];
-          const year = pArgsMatch[2].replace(/--/g, '–').trim();
-
-          const titleMatch = rawLeft.match(/\\textbf\{([^}]+)\}/);
-          const projName = titleMatch ? titleMatch[1].replace(/--/g, '–').trim() : 'Project';
-          const techMatch = rawLeft.match(/\\emph\{([^}]+)\}/);
-          const projTech = techMatch ? techMatch[1].replace(/\\&/g, '&').trim() : '';
-
-          checkPageBreak(18);
-          doc.setFont('times', 'bold');
-          doc.setFontSize(9.5);
-          doc.setTextColor(20, 20, 20);
-
-          const nameWidth = doc.getTextWidth(projName);
-          doc.text(projName, margin, y);
-
-          if (projTech) {
-            doc.setFont('times', 'normal');
-            doc.text(' | ', margin + nameWidth, y);
-            const pipeWidth = doc.getTextWidth(' | ');
-
-            doc.setFont('times', 'italic');
-            doc.text(projTech, margin + nameWidth + pipeWidth, y);
-          }
-
-          doc.setFont('times', 'bold');
-          doc.text(year, pageWidth - margin, y, { align: 'right' });
-          y += 11.5;
-        }
-
-        // Bullets
-        const itemMatches = pBlock.matchAll(/\\resumeItem\s*\{([\s\S]*?)\}/g);
-        for (const item of itemMatches) {
-          const bulletRaw = item[1];
-          const techPrefixMatch =
-            bulletRaw.match(/\\emph\{Technologies:\}\s*(.*)/i) ||
-            bulletRaw.match(/(Technologies:)\s*(.*)/i);
-
-          if (techPrefixMatch) {
-            const prefix = 'Technologies: ';
-            const techBody = techPrefixMatch[2]
-              .replace(/\\&/g, '&')
-              .replace(/\\[a-zA-Z]+/g, '')
-              .replace(/[\{\}]/g, '')
-              .trim();
-
-            doc.setFont('times', 'italic');
-            doc.setFontSize(9.5);
-            doc.setTextColor(20, 20, 20);
-
-            const prefixWidth = doc.getTextWidth(`•  ${prefix}`);
-            const textWidth = printableWidth - prefixWidth;
-            const bodyLines = doc.splitTextToSize(techBody, textWidth);
-
-            checkPageBreak(bodyLines.length * 11.5 + 2);
-            doc.text('•', margin, y);
-            doc.text(prefix, margin + 9, y);
-
-            doc.setFont('times', 'normal');
-            doc.text(bodyLines[0], margin + prefixWidth, y);
-            for (let b = 1; b < bodyLines.length; b++) {
-              y += 11.5;
-              doc.text(bodyLines[b], margin + 9, y);
-            }
-            y += 11.8;
-          } else {
-            const bulletText = bulletRaw
-              .replace(/\\%/g, '%')
-              .replace(/\\&/g, '&')
-              .replace(/--/g, '–')
-              .replace(/---/g, '—')
-              .replace(/\\[a-zA-Z]+/g, '')
-              .replace(/[\{\}]/g, '')
-              .trim();
-
-            doc.setFont('times', 'normal');
-            doc.setFontSize(9.5);
-            doc.setTextColor(30, 30, 30);
-
-            const indent = 9;
-            const textWidth = printableWidth - indent;
-            const wrapped = doc.splitTextToSize(bulletText, textWidth);
-
-            checkPageBreak(wrapped.length * 11.5 + 2);
-            doc.text('•', margin, y);
-            doc.text(wrapped, margin + indent, y);
-            y += wrapped.length * 11.5 + 1.2;
-          }
-        }
+      for (let i = 0; i < occurrences.length; i++) {
+        const endTail = i < occurrences.length - 1 ? occurrences[i + 1].idx : secContent.length;
+        subChunks.push({
+          args: occurrences[i].args,
+          tail: secContent.slice(occurrences[i].afterArgs, endTail),
+        });
       }
-      continue;
-    }
 
-    // Check for Technical Skills
-    const skillItems = Array.from(secContent.matchAll(/\\textbf\{([^}]+)\}\s*\{?:\s*([^\n\\]+)/g));
-    if (skillItems.length > 0) {
-      for (const sk of skillItems) {
-        const category =
-          sk[1].replace(/\\&/g, '&').replace(/\\[a-zA-Z]+/g, '').replace(/[\{\}]/g, '').trim() + ': ';
-        const items = sk[2]
-          .replace(/\\&/g, '&')
-          .replace(/\\\\/g, '')
-          .replace(/\\[a-zA-Z]+/g, '')
-          .replace(/[\{\}]/g, '')
-          .trim();
+      for (let scIdx = 0; scIdx < subChunks.length; scIdx++) {
+        const { args, tail } = subChunks[scIdx];
+        const rawRole = args[0];
+        const dates = stripLatexFormattingToPlain(args[1]);
+        const company = stripLatexFormattingToPlain(args[2]);
+        const location = stripLatexFormattingToPlain(args[3]);
 
+        // Handle inline \textmd{\textit{(promoted ...)}} inside role cleanly
+        const promoMatch = rawRole.match(/\\textmd\s*\{\s*\\textit\s*\{([^}]+)\}\s*\}/i);
+        const mainRole = stripLatexFormattingToPlain(promoMatch ? rawRole.slice(0, promoMatch.index) : rawRole);
+        const promoNote = promoMatch ? ` ${promoMatch[1].trim()}` : '';
+
+        checkPageBreak(24);
         doc.setFont('times', 'bold');
-        doc.setFontSize(9.5);
-        doc.setTextColor(20, 20, 20);
+        doc.setFontSize(9.8);
+        doc.setTextColor(...REF_TEXT);
+        doc.text(mainRole, REF_MARGIN, y);
 
-        const prefixWidth = doc.getTextWidth(`•  ${category}`);
-        const textWidth = printableWidth - prefixWidth;
-        const bodyLines = doc.splitTextToSize(items, textWidth);
-
-        checkPageBreak(bodyLines.length * 11.5 + 2);
-        doc.text('•', margin, y);
-        doc.text(category, margin + 9, y);
+        if (promoNote) {
+          const roleW = doc.getTextWidth(mainRole);
+          doc.setFont('times', 'italic');
+          doc.text(promoNote, REF_MARGIN + roleW, y);
+        }
 
         doc.setFont('times', 'normal');
-        doc.text(bodyLines[0], margin + prefixWidth, y);
-        for (let b = 1; b < bodyLines.length; b++) {
-          y += 11.5;
-          doc.text(bodyLines[b], margin + 9, y);
-        }
+        doc.text(dates, pageWidth - REF_MARGIN, y, { align: 'right' });
+        y += 11.4;
+
+        doc.setFont('times', 'italic');
+        doc.setFontSize(9.5);
+        doc.text(company, REF_MARGIN, y);
+        doc.text(location, pageWidth - REF_MARGIN, y, { align: 'right' });
         y += 11.8;
+
+        const bullets = extractItems(tail);
+        for (const b of bullets) renderBulletText(b);
+        if (bullets.length === 0 && scIdx < subChunks.length - 1) y += 3;
       }
       continue;
     }
 
-    // Plain Paragraph (e.g. Professional Summary)
-    const cleanParagraph = secContent
-      .replace(/\\%/g, '%')
-      .replace(/\\&/g, '&')
-      .replace(/\$R\^2\$/g, 'R²')
-      .replace(/\\[a-zA-Z]+/g, '')
-      .replace(/[\{\}]/g, '')
-      .trim();
+    // B. \resumeProjectHeading sections (Projects)
+    if (secContent.includes('\\resumeProjectHeading')) {
+      const projChunks: Array<{ args: string[]; tail: string }> = [];
+      let scan = 0;
+      const occurrences: Array<{ idx: number; args: string[]; afterArgs: number }> = [];
+      while (scan < secContent.length) {
+        const idx = secContent.indexOf('\\resumeProjectHeading', scan);
+        if (idx === -1) break;
+        const parsed = readNBraceArgs(secContent, idx + '\\resumeProjectHeading'.length, 2);
+        if (parsed) {
+          occurrences.push({ idx, args: parsed.args, afterArgs: parsed.nextIdx });
+          scan = parsed.nextIdx;
+        } else {
+          scan = idx + '\\resumeProjectHeading'.length;
+        }
+      }
+      for (let i = 0; i < occurrences.length; i++) {
+        const endTail = i < occurrences.length - 1 ? occurrences[i + 1].idx : secContent.length;
+        projChunks.push({
+          args: occurrences[i].args,
+          tail: secContent.slice(occurrences[i].afterArgs, endTail),
+        });
+      }
 
+      for (const { args, tail } of projChunks) {
+        const rawLeft = args[0];
+        const year = stripLatexFormattingToPlain(args[1]);
+        const hrefMatch = rawLeft.match(/\\href\{([^}]+)\}\{([^}]+)\}/);
+        const projUrl = hrefMatch ? hrefMatch[1].trim() : undefined;
+        const projTitle = stripLatexFormattingToPlain(hrefMatch ? hrefMatch[2] : rawLeft) || 'Project';
+
+        checkPageBreak(18);
+        doc.setFont('times', 'bold');
+        doc.setFontSize(9.8);
+        doc.setTextColor(...REF_TEXT);
+
+        if (projUrl && typeof doc.textWithLink === 'function') {
+          doc.textWithLink(projTitle, REF_MARGIN, y, { url: projUrl });
+        } else {
+          doc.text(projTitle, REF_MARGIN, y);
+        }
+
+        doc.setFont('times', 'italic');
+        doc.setFontSize(9.5);
+        doc.text(year, pageWidth - REF_MARGIN, y, { align: 'right' });
+        y += 11.4;
+
+        const bullets = extractItems(tail);
+        for (const b of bullets) renderBulletText(b);
+      }
+      continue;
+    }
+
+    // C. \item list (Technical Skills or plain itemize)
+    if (secContent.includes('\\item')) {
+      const rawItems = secContent
+        .split(/\\item(?:\s*\[[^\]]*\])?\s+/)
+        .slice(1)
+        .map((s) => s.replace(/\\end\{itemize\}[\s\S]*$/i, '').trim())
+        .filter(Boolean);
+
+      for (const sk of rawItems) renderBulletText(sk);
+      continue;
+    }
+
+    // D. Plain Paragraph (Summary)
+    const cleanParagraph = stripLatexFormattingToPlain(secContent);
     if (cleanParagraph) {
       doc.setFont('times', 'normal');
       doc.setFontSize(9.5);
-      doc.setTextColor(30, 30, 30);
+      doc.setTextColor(...REF_TEXT);
 
       const wrapped = doc.splitTextToSize(cleanParagraph, printableWidth);
-      checkPageBreak(wrapped.length * 11.5 + 3);
-      doc.text(wrapped, margin, y);
-      y += wrapped.length * 11.5 + 3;
+      checkPageBreak(wrapped.length * 11.2 + 3);
+      doc.text(wrapped, REF_MARGIN, y);
+      y += wrapped.length * 11.2 + 3;
     }
   }
 }
 
 /**
- * Compiles plain resume text into an authentic Overleaf-styled vector PDF
+ * Compiles plain resume text into a vector PDF calibrated to the exact Charter / Slate-Navy
+ * reference layout (0.5in margins, 22pt centered name, RGB(25,45,70) section headers & 0.9pt rules).
  */
 function compilePlainTextToPdf(doc: any, resumeText: string): void {
-  const margin = 32;
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const printableWidth = pageWidth - margin * 2;
-  const bottomLimit = pageHeight - margin;
+  const printableWidth = pageWidth - REF_MARGIN * 2;
+  const bottomLimit = pageHeight - REF_MARGIN;
 
-  let y = margin + 2;
+  let y = REF_MARGIN + 4;
 
   const checkPageBreak = (neededHeight: number) => {
     if (y + neededHeight > bottomLimit) {
       doc.addPage();
-      y = margin + 10;
+      y = REF_MARGIN + 10;
     }
   };
 
@@ -507,14 +579,7 @@ function compilePlainTextToPdf(doc: any, resumeText: string): void {
   const isFirstLineHeader = standardSections.some((s) => firstLine.toUpperCase().startsWith(s));
 
   if (!isFirstLineHeader) {
-    doc.setFont('times', 'bold');
-    doc.setFontSize(18);
-    doc.setTextColor(17, 17, 17);
-    doc.text(firstLine, pageWidth / 2, y, { align: 'center' });
-    y += 13.5;
     lineIdx = 1;
-
-    // Collect all contact lines before the first section header
     const contactParts: Array<{ text: string; url?: string }> = [];
     while (lineIdx < rawLines.length) {
       const nextLine = rawLines[lineIdx];
@@ -522,54 +587,11 @@ function compilePlainTextToPdf(doc: any, resumeText: string): void {
       if (isNextSection) break;
 
       const parts = nextLine.split(/[|·•]/).map((p) => p.trim()).filter(Boolean);
-      for (const p of parts) {
-        if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(p)) {
-          contactParts.push({ text: p, url: `mailto:${p}` });
-        } else if (/^(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com|[a-zA-Z0-9-]+\.vercel\.app)/.test(p)) {
-          const fullUrl = p.startsWith('http') ? p : `https://${p}`;
-          contactParts.push({ text: p, url: fullUrl });
-        } else {
-          contactParts.push({ text: p });
-        }
-      }
+      for (const p of parts) contactParts.push(classifyContactPart(p));
       lineIdx++;
     }
 
-    if (contactParts.length > 0) {
-      doc.setFont('times', 'normal');
-      doc.setFontSize(8.8);
-
-      const dotSep = '  ·  ';
-      const sepWidth = doc.getTextWidth(dotSep);
-      let totalWidth = 0;
-      for (let i = 0; i < contactParts.length; i++) {
-        totalWidth += doc.getTextWidth(contactParts[i].text);
-        if (i < contactParts.length - 1) totalWidth += sepWidth;
-      }
-
-      let curX = Math.max(margin, (pageWidth - totalWidth) / 2);
-      for (let i = 0; i < contactParts.length; i++) {
-        const item = contactParts[i];
-        const itemWidth = doc.getTextWidth(item.text);
-
-        if (item.url && typeof doc.textWithLink === 'function') {
-          doc.setTextColor(25, 25, 25);
-          doc.textWithLink(item.text, curX, y, { url: item.url });
-        } else {
-          doc.setTextColor(40, 40, 40);
-          doc.text(item.text, curX, y);
-        }
-
-        curX += itemWidth;
-
-        if (i < contactParts.length - 1) {
-          doc.setTextColor(110, 110, 110);
-          doc.text(dotSep, curX, y);
-          curX += sepWidth;
-        }
-      }
-      y += 12;
-    }
+    y = drawContactHeader(doc, firstLine, contactParts, y);
   }
 
   for (; lineIdx < rawLines.length; lineIdx++) {
@@ -577,7 +599,8 @@ function compilePlainTextToPdf(doc: any, resumeText: string): void {
 
     // 2. Section Header
     let cleanHeaderTitle: string | null = null;
-    let rightHeaderText: string | null = null;
+    let rightHeaderText: string | undefined;
+    let rightHeaderUrl: string | undefined;
 
     if (line.includes('|')) {
       const parts = line.split('|').map((p) => p.trim());
@@ -585,6 +608,9 @@ function compilePlainTextToPdf(doc: any, resumeText: string): void {
       if (standardSections.includes(possibleSection)) {
         cleanHeaderTitle = possibleSection;
         rightHeaderText = parts.slice(1).join(' | ');
+        if (rightHeaderText.includes('github.com')) {
+          rightHeaderUrl = rightHeaderText.startsWith('http') ? rightHeaderText : `https://${rightHeaderText}`;
+        }
       }
     } else {
       const possibleSection = line.replace(/^[-–—\s]+|[-–—\s]+$/g, '').toUpperCase();
@@ -594,33 +620,8 @@ function compilePlainTextToPdf(doc: any, resumeText: string): void {
     }
 
     if (cleanHeaderTitle) {
-      checkPageBreak(28);
-      y += 6;
-
-      doc.setFont('times', 'bold');
-      doc.setFontSize(10.5);
-      doc.setTextColor(17, 17, 17);
-      doc.text(cleanHeaderTitle, margin, y);
-
-      if (rightHeaderText) {
-        doc.setFont('times', 'normal');
-        doc.setFontSize(8.8);
-        doc.setTextColor(60, 60, 60);
-
-        if (rightHeaderText.includes('github.com') && typeof doc.textWithLink === 'function') {
-          const rUrl = rightHeaderText.startsWith('http') ? rightHeaderText : `https://${rightHeaderText}`;
-          const rWidth = doc.getTextWidth(rightHeaderText);
-          doc.textWithLink(rightHeaderText, pageWidth - margin - rWidth, y, { url: rUrl });
-        } else {
-          doc.text(rightHeaderText, pageWidth - margin, y, { align: 'right' });
-        }
-      }
-
-      y += 2.5;
-      doc.setDrawColor(30, 30, 30);
-      doc.setLineWidth(0.65);
-      doc.line(margin, y, pageWidth - margin, y);
-      y += 8.5;
+      checkPageBreak(30);
+      y = drawSectionHeading(doc, cleanHeaderTitle, rightHeaderText, rightHeaderUrl, y);
       continue;
     }
 
@@ -632,25 +633,29 @@ function compilePlainTextToPdf(doc: any, resumeText: string): void {
         const leftText = parts[0];
         const rightText = parts.slice(1).join(' | ');
 
-        const isItalicSubheading =
+        const isCompanyOrLocationRow =
           /^(?:Amazon|The American College|Thiagarajar College|Google|Meta|Microsoft|Freelance)\b/i.test(leftText) ||
           /(?:India|CA|USA|NY|Remote|Chennai|Madurai)\b/i.test(rightText);
 
-        doc.setFont('times', isItalicSubheading ? 'italic' : 'bold');
-        doc.setFontSize(9.5);
-        doc.setTextColor(20, 20, 20);
+        const isDateOrYear = /\b(?:19|20)\d{2}\b|Present|Current/i.test(rightText);
+
+        doc.setFont('times', isCompanyOrLocationRow ? 'italic' : 'bold');
+        doc.setFontSize(isCompanyOrLocationRow ? 9.5 : 9.8);
+        doc.setTextColor(...REF_TEXT);
 
         const rightWidth = doc.getTextWidth(rightText);
         const maxLeftWidth = printableWidth - rightWidth - 10;
         const leftLines = doc.splitTextToSize(leftText, maxLeftWidth);
 
-        doc.text(leftLines[0], margin, y);
-        doc.text(rightText, pageWidth - margin, y, { align: 'right' });
+        doc.text(leftLines[0], REF_MARGIN, y);
+        doc.setFont('times', isCompanyOrLocationRow || (isDateOrYear && /^\d{4}$/.test(rightText)) ? 'italic' : 'normal');
+        doc.text(rightText, pageWidth - REF_MARGIN, y, { align: 'right' });
 
         if (leftLines.length > 1) {
+          doc.setFont('times', isCompanyOrLocationRow ? 'italic' : 'bold');
           for (let l = 1; l < leftLines.length; l++) {
-            y += 11.5;
-            doc.text(leftLines[l], margin, y);
+            y += 11.4;
+            doc.text(leftLines[l], REF_MARGIN, y);
           }
         }
 
@@ -663,67 +668,61 @@ function compilePlainTextToPdf(doc: any, resumeText: string): void {
     const isBullet = /^[•\-*▪]\s+/.test(line);
     if (isBullet) {
       const bulletContent = line.replace(/^[•\-*▪]\s+/, '').trim();
-      const categoryMatch = bulletContent.match(/^([^:]+:)\s*(.*)$/);
+      const isTechBullet = /^Technologies:/i.test(bulletContent);
+      const categoryMatch = !isTechBullet ? bulletContent.match(/^([^:]+:)\s*(.*)$/) : null;
 
-      if (categoryMatch) {
+      if (categoryMatch && categoryMatch[1].length <= 36) {
         const categoryPrefix = categoryMatch[1];
         const categoryBody = categoryMatch[2];
-        const isTechPrefix = /^Technologies:/i.test(categoryPrefix);
+        const indent = 11;
 
-        doc.setFont('times', isTechPrefix ? 'italic' : 'bold');
+        doc.setFont('times', 'bold');
         doc.setFontSize(9.5);
-        doc.setTextColor(20, 20, 20);
+        doc.setTextColor(...REF_TEXT);
 
-        const bulletSymbol = '•';
-        const prefixWidth = doc.getTextWidth(`•  ${categoryPrefix} `);
-        const textWidth = printableWidth - prefixWidth;
-        const bodyLines = doc.splitTextToSize(categoryBody, textWidth);
-
-        checkPageBreak(Math.max(1, bodyLines.length) * 11.5 + 2);
-
-        doc.text(bulletSymbol, margin, y);
-        doc.text(categoryPrefix, margin + 9, y);
-
+        const catWidth = doc.getTextWidth(`${categoryPrefix} `);
         doc.setFont('times', 'normal');
-        doc.setFontSize(9.5);
-        doc.setTextColor(30, 30, 30);
+        const firstSeg = categoryBody ? doc.splitTextToSize(categoryBody, Math.max(60, printableWidth - indent - catWidth)) : [''];
+        const remaining = firstSeg.length > 1 ? categoryBody.slice(firstSeg[0].length).trim() : '';
+        const wrappedRest = remaining ? doc.splitTextToSize(remaining, printableWidth - indent) : [];
 
-        if (bodyLines.length > 0) {
-          doc.text(bodyLines[0], margin + prefixWidth, y);
-          for (let bIdx = 1; bIdx < bodyLines.length; bIdx++) {
-            y += 11.5;
-            doc.text(bodyLines[bIdx], margin + 9, y);
-          }
+        checkPageBreak((1 + wrappedRest.length) * 11.2 + 2);
+        doc.text('•', REF_MARGIN + 2, y);
+        doc.setFont('times', 'bold');
+        doc.text(categoryPrefix, REF_MARGIN + indent, y);
+        doc.setFont('times', 'normal');
+        if (firstSeg[0]) doc.text(firstSeg[0], REF_MARGIN + indent + catWidth, y);
+
+        for (const rLine of wrappedRest) {
+          y += 11.2;
+          doc.text(rLine, REF_MARGIN + indent, y);
         }
         y += 11.8;
         continue;
-      } else {
-        doc.setFont('times', 'normal');
-        doc.setFontSize(9.5);
-        doc.setTextColor(30, 30, 30);
-
-        const indent = 9;
-        const textWidth = printableWidth - indent;
-        const wrapped = doc.splitTextToSize(bulletContent, textWidth);
-
-        checkPageBreak(wrapped.length * 11.5 + 2);
-
-        doc.text('•', margin, y);
-        doc.text(wrapped, margin + indent, y);
-        y += wrapped.length * 11.5 + 1.2;
-        continue;
       }
+
+      doc.setFont('times', isTechBullet ? 'italic' : 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(...REF_TEXT);
+
+      const indent = 11;
+      const wrapped = doc.splitTextToSize(bulletContent, printableWidth - indent);
+      checkPageBreak(wrapped.length * 11.2 + 2);
+      doc.text('•', REF_MARGIN + 2, y);
+      doc.text(wrapped, REF_MARGIN + indent, y);
+      y += wrapped.length * 11.2 + 1.2;
+      continue;
     }
 
     // 5. Body Paragraph (Summary)
     doc.setFont('times', 'normal');
     doc.setFontSize(9.5);
-    doc.setTextColor(30, 30, 30);
+    doc.setTextColor(...REF_TEXT);
 
     const wrapped = doc.splitTextToSize(line, printableWidth);
-    checkPageBreak(wrapped.length * 11.5 + 3);
-    doc.text(wrapped, margin, y);
-    y += wrapped.length * 11.5 + 3;
+    checkPageBreak(wrapped.length * 11.2 + 3);
+    doc.text(wrapped, REF_MARGIN, y);
+    y += wrapped.length * 11.2 + 3;
   }
 }
 
@@ -840,76 +839,214 @@ export function removePhraseFromLatexSource(latexSource: string, phrase: string)
 }
 
 /**
- * Generates an ATS-compliant LaTeX resume document from plain text
+ * Generates an ATS-compliant LaTeX resume document matching the reference Charter / Slate-Navy
+ * Overleaf format (0.5in margins, 22pt centered header, RGB(25,45,70) rules, \resumeSubheading,
+ * \resumeProjectHeading, and tight \resumeItem lists).
  */
 export function generateLatexFromResumeText(resumeText: string): string {
-  const lines = resumeText.split(/\r?\n/);
-  let bodyTex = '';
+  const escTex = (s: string) => s.replace(/[&%$#_{}~^\\]/g, '\\$&').replace(/–/g, '--').replace(/—/g, '---');
+  const lines = resumeText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+  const standardSections = [
+    'PROFESSIONAL SUMMARY',
+    'SUMMARY',
+    'TECHNICAL SKILLS',
+    'SKILLS',
+    'PROFESSIONAL EXPERIENCE',
+    'EXPERIENCE',
+    'WORK EXPERIENCE',
+    'PROJECTS',
+    'KEY PROJECTS',
+    'EDUCATION',
+    'CERTIFICATIONS',
+    'AWARDS',
+    'PUBLICATIONS',
+  ];
+
+  let idx = 0;
+  let candidateName = 'Candidate Name';
+  const contactTokens: string[] = [];
+
+  if (lines.length > 0 && !standardSections.some((s) => lines[0].toUpperCase().startsWith(s))) {
+    candidateName = lines[0];
+    idx = 1;
+    while (idx < lines.length && !standardSections.some((s) => lines[idx].toUpperCase().startsWith(s))) {
+      contactTokens.push(...lines[idx].split(/[|·•]/).map((p) => p.trim()).filter(Boolean));
+      idx++;
+    }
+  }
+
+  const formattedContacts = contactTokens
+    .map((tok) => {
+      if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(tok)) {
+        return `\\href{mailto:${tok}}{${escTex(tok)}}`;
+      }
+      if (/^\+?[0-9][0-9\s\-]{7,}$/.test(tok)) {
+        return `\\href{tel:${tok.replace(/[\s\-]/g, '')}}{${escTex(tok)}}`;
+      }
+      if (/^(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com|[a-zA-Z0-9-]+\.[a-z]{2,})/.test(tok)) {
+        const href = tok.startsWith('http') ? tok : `https://${tok}`;
+        return `\\href{${href}}{${escTex(tok)}}`;
+      }
+      return escTex(tok);
+    })
+    .join(' ~$\\cdot$~ ');
+
+  let bodyTex = `% ------ HEADER ------\n\\begin{center}\n    {\\fontsize{22}{24}\\selectfont \\bfseries \\color{darkgray} ${escTex(candidateName)}} \\\\[4pt]\n`;
+  if (formattedContacts) {
+    bodyTex += `    \\small \\color{darkgray}\n    ${formattedContacts}\n`;
+  }
+  bodyTex += `\\end{center}\n\\vspace{-9pt}\n\n`;
 
   let inItemize = false;
+  let currentSection = '';
 
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed) {
-      if (inItemize) {
-        bodyTex += '\\end{itemize}\n\n';
-        inItemize = false;
-      }
-      continue;
-    }
-
-    // Check for section header
-    if (/^(?:---?\s*)?([A-Z\s]{3,30})(?:\s*---?)?$/.test(trimmed)) {
-      if (inItemize) {
-        bodyTex += '\\end{itemize}\n\n';
-        inItemize = false;
-      }
-      const title = trimmed.replace(/[-]/g, '').trim();
-      bodyTex += `\\section*{${title}}\n\\hrule\n\\vspace{4pt}\n`;
-      continue;
-    }
-
-    // Check for bullet
-    if (/^[-•*▪]\s+/.test(trimmed)) {
-      if (!inItemize) {
-        bodyTex += '\\begin{itemize}[leftmargin=18pt, itemsep=2pt, parsep=0pt]\n';
-        inItemize = true;
-      }
-      const itemText = trimmed.replace(/^[-•*▪]\s+/, '').replace(/[&%$#_{}~^\\]/g, '\\$&');
-      bodyTex += `  \\item ${itemText}\n`;
-      continue;
-    }
-
+  const closeList = () => {
     if (inItemize) {
       bodyTex += '\\end{itemize}\n\n';
       inItemize = false;
     }
+  };
 
-    const safeText = trimmed.replace(/[&%$#_{}~^\\]/g, '\\$&');
-    bodyTex += `${safeText}\\par\\vspace{3pt}\n`;
+  for (; idx < lines.length; idx++) {
+    const trimmed = lines[idx];
+
+    // Check Section Header (with optional | right link)
+    let secTitle: string | null = null;
+    let secRight: string | null = null;
+    if (trimmed.includes('|')) {
+      const parts = trimmed.split('|').map((p) => p.trim());
+      const upper = parts[0].replace(/^[-–—\s]+|[-–—\s]+$/g, '').toUpperCase();
+      if (standardSections.includes(upper)) {
+        secTitle = upper;
+        secRight = parts.slice(1).join(' | ');
+      }
+    } else {
+      const upper = trimmed.replace(/^[-–—\s]+|[-–—\s]+$/g, '').toUpperCase();
+      if (standardSections.includes(upper)) {
+        secTitle = upper;
+      }
+    }
+
+    if (secTitle) {
+      closeList();
+      currentSection = secTitle;
+      const rightAddon = secRight
+        ? `\\hfill\\normalfont\\mdseries\\fontsize{9}{11}\\selectfont\\color{darkgray}${
+            secRight.includes('.') ? `\\href{https://${secRight.replace(/^https?:\/\//, '')}}{${escTex(secRight)}}` : escTex(secRight)
+          }`
+        : '';
+      bodyTex += `\\section*{\\MakeUppercase{${escTex(secTitle)}}${rightAddon}}\n`;
+      continue;
+    }
+
+    // Dual-column subheadings
+    if (trimmed.includes('|') && !/^[•\-*▪]\s+/.test(trimmed)) {
+      closeList();
+      const parts = trimmed.split('|').map((p) => p.trim());
+      const left1 = parts[0];
+      const right1 = parts.slice(1).join(' | ');
+
+      // Check if next line is Company | Location for 4-arg \resumeSubheading
+      const nextLine = lines[idx + 1];
+      if (
+        nextLine &&
+        nextLine.includes('|') &&
+        !/^[•\-*▪]\s+/.test(nextLine) &&
+        !standardSections.some((s) => nextLine.toUpperCase().startsWith(s)) &&
+        !currentSection.includes('PROJECT')
+      ) {
+        const subParts = nextLine.split('|').map((p) => p.trim());
+        bodyTex += `\\resumeSubheading{${escTex(left1)}}{${escTex(right1)}}{${escTex(subParts[0])}}{${escTex(subParts.slice(1).join(' | '))}}\n`;
+        idx++;
+        continue;
+      }
+
+      if (currentSection.includes('PROJECT')) {
+        bodyTex += `\\resumeProjectHeading{${escTex(left1)}}{${escTex(right1)}}\n`;
+        continue;
+      }
+
+      bodyTex += `\\small\\textbf{${escTex(left1)}} \\hfill \\small ${escTex(right1)} \\\\\n`;
+      continue;
+    }
+
+    // Bullets
+    if (/^[•\-*▪]\s+/.test(trimmed)) {
+      const content = trimmed.replace(/^[•\-*▪]\s+/, '').trim();
+      if (!inItemize) {
+        const opts = currentSection.includes('SKILL')
+          ? '[leftmargin=13pt, itemsep=0.5pt, parsep=0pt, topsep=0pt]'
+          : '';
+        bodyTex += `\\begin{itemize}${opts}\n`;
+        inItemize = true;
+      }
+      if (/^Technologies:/i.test(content)) {
+        bodyTex += `    \\resumeItem{\\textit{${escTex(content)}}}\n`;
+      } else {
+        const catMatch = content.match(/^([^:]{2,34}:)\s*(.*)$/);
+        if (catMatch && currentSection.includes('SKILL')) {
+          bodyTex += `    \\small\\item \\textbf{${escTex(catMatch[1])}} ${escTex(catMatch[2])}\n`;
+        } else {
+          bodyTex += `    \\resumeItem{${escTex(content)}}\n`;
+        }
+      }
+      continue;
+    }
+
+    // Plain prose paragraph (Summary)
+    closeList();
+    bodyTex += `\\small\n${escTex(trimmed)}\n\n`;
   }
 
-  if (inItemize) {
-    bodyTex += '\\end{itemize}\n\n';
-  }
+  closeList();
 
-  return `\\documentclass[10.5pt,a4paper]{article}
-\\usepackage[margin=0.75in]{geometry}
+  return `\\documentclass[10pt,a4paper]{article}
+
+\\usepackage[margin=0.5in]{geometry}
+\\usepackage[T1]{fontenc}
+\\usepackage{charter}
+\\usepackage{titlesec}
 \\usepackage{enumitem}
 \\usepackage{hyperref}
-\\usepackage[utf8]{inputenc}
-\\usepackage{titlesec}
+\\usepackage{xcolor}
+
+\\definecolor{darkgray}{RGB}{30,30,30}
+\\definecolor{rule}{RGB}{25,45,70}
+\\definecolor{accent}{RGB}{25,45,70}
 
 \\pagestyle{empty}
 \\setlength{\\parindent}{0pt}
+\\setlength{\\topskip}{0pt}
+\\setlength{\\parskip}{0pt}
+\\linespread{1.0}
+\\tolerance=1000
+\\emergencystretch=3em
+\\hyphenpenalty=10000
+\\exhyphenpenalty=10000
+\\renewcommand{\\small}{\\fontsize{10}{12.2}\\selectfont}
 
-\\titleformat{\\section}{\\large\\bfseries\\uppercase}{}{0em}{}[\\titlerule]
-\\titlespacing*{\\section}{0pt}{10pt}{4pt}
+\\titleformat{\\section}{\\bfseries\\fontsize{11.5}{14}\\selectfont\\color{accent}}{}{0pt}{}[{\\vspace{1pt}\\color{rule}\\hrule height 0.9pt}]
+\\titlespacing{\\section}{0pt}{5pt}{3pt}
+
+\\setlist[itemize]{leftmargin=13pt, itemsep=0.3pt, parsep=0pt, topsep=0pt, partopsep=0pt}
+
+\\newcommand{\\resumeItem}[1]{\\item{\\small #1}}
+
+\\newcommand{\\resumeSubheading}[4]{
+    \\small\\textbf{#1} \\hfill \\small #2 \\\\
+    \\small\\textit{#3} \\hfill \\small\\textit{#4} \\\\[-11pt]
+}
+
+\\newcommand{\\resumeProjectHeading}[2]{
+    \\small\\textbf{#1} \\hfill \\small\\textit{#2} \\\\[-11pt]
+}
+
+\\hypersetup{colorlinks=true, linkcolor=darkgray, urlcolor=darkgray}
 
 \\begin{document}
 
 ${bodyTex}
-
 \\end{document}
 `;
 }
@@ -978,6 +1115,8 @@ export function extractCleanTextFromLatex(textContent: string): string {
   body = body
     .replace(/\$\s*(?:\\vert|\||\\mid|\\cdot|\\bullet|\\textbullet|\\diamond|\\ast|\\circ)\s*\$/g, ' · ')
     .replace(/\\(?:vert|cdot|bullet|textbullet)\b(?:\{\})?/g, ' · ')
+    .replace(/\\textsuperscript\{2\}/gi, '²')
+    .replace(/\\textsuperscript\{([^}]*)\}/gi, '^$1')
     .replace(/\\times\b/g, '×')
     .replace(/\\approx\b/g, '~')
     .replace(/\\geq?\b/g, '>=')
@@ -992,8 +1131,8 @@ export function extractCleanTextFromLatex(textContent: string): string {
     body = body
       .replace(/\\href\{[^{}]*\}\{([^{}]*)\}/gi, '$1')
       .replace(/\\url\{([^{}]*)\}/gi, '$1')
-      .replace(/\\(?:textbf|textit|textnormal|emph|underline|textsc|textmd|textsf|textrm|texttt|mbox|small|footnotesize|tiny|large|Large|Huge)\{([^{}]*)\}/gi, '$1')
-      .replace(/\{\\(?:bfseries|itshape|em|scshape|sf|rm|tt|small|footnotesize|tiny|large|Large|Huge)\s+([^{}]*)\}/gi, '$1');
+      .replace(/\\(?:textbf|textit|textmd|textnormal|emph|underline|textsc|textsf|textrm|texttt|MakeUppercase|mbox|small|footnotesize|tiny|large|Large|Huge)\{([^{}]*)\}/gi, '$1')
+      .replace(/\{\\(?:bfseries|itshape|mdseries|normalfont|em|scshape|sf|rm|tt|small|footnotesize|tiny|large|Large|Huge)\s+([^{}]*)\}/gi, '$1');
   }
 
   // 7. Section headings: extract cleanly without inserting artificial --- or —

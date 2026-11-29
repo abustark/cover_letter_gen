@@ -6,8 +6,10 @@ import {
   ALLOWED_TONES,
   buildCoverLetterPrompts,
   buildResumeFormattingPrompt,
+  buildBulletSuggestionPrompt,
   validateGenerationPayload,
   validateFormatPayload,
+  validateBulletSuggestionPayload,
   MAX_RESUME_LENGTH,
   MAX_JOB_DESCRIPTION_LENGTH,
 } from '../server/prompts';
@@ -79,6 +81,20 @@ describe('AI API Proxy & Prompt Architecture', () => {
           }),
         /Invalid tone/
       );
+    });
+
+    it('validates suggest-bullet payload and wraps untrusted data in XML tags', () => {
+      const validated = validateBulletSuggestionPayload({
+        keyword: 'FastAPI',
+        resume: 'Python engineer building REST APIs.',
+        jobDescription: 'Looking for FastAPI microservice developer.',
+      });
+      assert.equal(validated.keyword, 'FastAPI');
+
+      const built = buildBulletSuggestionPrompt(validated);
+      assert.ok(built.userPrompt.includes('<target_keyword>FastAPI</target_keyword>'));
+      assert.ok(built.userPrompt.includes('<candidate_resume>'));
+      assert.ok(built.systemPrompt.includes('STRICT FACTUAL GROUNDING'));
     });
 
     it('rejects excessively large resume or job description inputs', () => {

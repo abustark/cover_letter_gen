@@ -7,11 +7,22 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.5`** (current head is `2.4.4` — see below)
+> - **`main` → `2.4.6`** (current head is `2.4.5` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.5 - calibrate pdf/latex exporters to reference format and add ai + varied ats keyword phrasing
+
+- **Date**: 2026-11-29
+- **Why**: user provided their reference `.tex` and `.pdf` resume and requested (1) calibrating PDF and `.tex` exports to match their exact executive layout, and (2) supporting AI-synthesized and varied non-repetitive phrasing for missing ATS keywords.
+- **Changes**:
+  - `services/resumeExportService.ts`: calibrated `compileLatexSourceToPdf`, `compilePlainTextToPdf`, and `generateLatexFromResumeText` to the exact reference Charter / Slate-Navy template (`0.5in`/36pt margins, `22pt` centered name, deep navy `RGB(25,45,70)` headers + `0.9pt` rules, balanced-brace parsing fixing `\MakeUppercase` & clickable `\resumeProjectHeading{\href{...}{...}}`, regular dates / italic company+location rows, full-italic `Technologies:` lines, `R²` superscript support).
+  - `api/openrouter.ts` & `server/prompts.ts` & `services/geminiService.ts`: added fast XML-isolated `suggest-bullet` endpoint & client helper (`suggestKeywordBullet`) using Groq LPU / OpenRouter free tier with strict factual grounding.
+  - `components/AtsScoreCard.tsx`: replaced static 2-line template with a domain-classified multi-variant phrase bank (`Cycle Style`), fast `AI Tailor` synthesis button, and inline editable textarea before injection.
+  - `test/openrouter.test.ts`: added unit tests for `validateBulletSuggestionPayload` and `buildBulletSuggestionPrompt`.
+  - Synchronized version metadata to `2.4.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.4 - polish latex text extraction to eliminate spacing gaps, nested href artifacts, and stray escapes
 

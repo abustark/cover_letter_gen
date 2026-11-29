@@ -246,3 +246,51 @@ export const formatResumeText = async (rawText: string, token: string): Promise<
 
   return content;
 };
+
+/**
+ * Synthesize one tailored, factually grounded resume bullet for a missing ATS keyword.
+ */
+export const suggestKeywordBullet = async (
+  keyword: string,
+  resume: string,
+  jobDescription: string,
+  token: string
+): Promise<string> => {
+  if (!keyword.trim() || !resume.trim()) {
+    throw new Error('Keyword and resume text are required.');
+  }
+  if (!token) {
+    throw new Error('Please sign in with Google to use AI bullet synthesis.');
+  }
+
+  const response = await fetch('/api/openrouter', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      type: 'suggest-bullet',
+      keyword: keyword.trim(),
+      resume,
+      jobDescription,
+    }),
+  });
+
+  const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error('Session expired. Please sign in again.');
+    }
+    if (response.status === 429) {
+      throw new Error(data?.error || 'Rate limit reached. Try cycling local styles.');
+    }
+    throw new Error(data?.error || `AI suggestion failed (${response.status}).`);
+  }
+
+  const raw = (data?.text || '').trim().replace(/^[-•*]\s+/, '').replace(/^["']|["']$/g, '').trim();
+  if (!raw) {
+    throw new Error('Empty AI suggestion returned.');
+  }
+  return raw.endsWith('.') ? raw : `${raw}.`;
+};

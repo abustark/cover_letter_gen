@@ -1,6 +1,73 @@
 import React, { useState, useEffect } from 'react';
 import { analyzeAtsSync, AtsAnalysisResult } from '../services/atsEngine';
-import { SparklesIcon, CopyIcon, CheckIcon, ChevronDownIcon } from './icons';
+import { suggestKeywordBullet } from '../services/geminiService';
+import { useAuth } from '../services/auth';
+import { SparklesIcon, CopyIcon, CheckIcon, ChevronDownIcon, RegenerateIcon, SpinnerIcon } from './icons';
+
+function buildVariedPhrasingOptions(kw: string): string[] {
+  const lower = kw.toLowerCase();
+
+  if (/(tableau|power bi|excel|looker|analytics|reporting|dashboard|kpi|metrics|bi|visualization)/.test(lower)) {
+    return [
+      `Built interactive ${kw} reporting views to track quality trends, throughput, and operational KPIs across recurring cycles.`,
+      `Synthesized stakeholder metrics using ${kw}, turning raw pipeline outputs into clear decision-ready dashboards.`,
+      `Automated recurring performance summaries with ${kw} to surface data anomalies and guide workflow improvements.`,
+      `Partnered with cross-functional leads to standardize ${kw} reporting definitions and improve visibility into delivery targets.`,
+    ];
+  }
+
+  if (/(sql|postgres|mysql|mongo|nosql|bigquery|snowflake|database|query|etl|warehouse|pipeline)/.test(lower)) {
+    return [
+      `Queried and validated structured datasets with ${kw} to reconcile schema outputs and support downstream processing.`,
+      `Optimized ${kw} queries and data validation checks to accelerate comparison workflows and maintain high data integrity.`,
+      `Designed reliable ${kw} data-extraction routines to prepare clean, analysis-ready inputs for production pipelines.`,
+      `Audited multi-source records using ${kw}, resolving edge-case discrepancies prior to stage handoff.`,
+    ];
+  }
+
+  if (/(python|pandas|numpy|scikit|ml|ai|llm|prompt|nlp|model|pytorch|tensorflow|eval|regression)/.test(lower)) {
+    return [
+      `Applied ${kw} in structured evaluation and modeling workflows, improving output consistency and validation rigor.`,
+      `Integrated ${kw} techniques into annotation and model-assessment pipelines to identify failure modes early.`,
+      `Developed reproducible ${kw} workflows with strict validation checks to safeguard data quality and generalization.`,
+      `Leveraged ${kw} to benchmark model outputs and refine evaluation criteria against target quality bars.`,
+    ];
+  }
+
+  if (/(aws|gcp|azure|docker|kubernetes|k8s|ci\/cd|github|vercel|terraform|linux|cloud|deploy)/.test(lower)) {
+    return [
+      `Streamlined release workflows using ${kw}, improving deployment reliability and environment parity across builds.`,
+      `Configured ${kw} automation to enforce repeatable validation checks on every code and pipeline update.`,
+      `Maintained production services backed by ${kw} tooling, minimizing manual release steps and turnaround friction.`,
+      `Standardized build and operational workflows with ${kw} to support dependable, low-overhead delivery.`,
+    ];
+  }
+
+  if (/(test|pytest|vitest|jest|qa|playwright|cypress|unit|integration|validation)/.test(lower)) {
+    return [
+      `Expanded automated ${kw} coverage around critical parsing and API paths to catch regressions before release.`,
+      `Implemented repeatable ${kw} checks validating input edge cases, schema contracts, and boundary conditions.`,
+      `Embedded ${kw} verification into regular development workflows to uphold release stability and defect prevention.`,
+      `Executed root-cause triage supported by ${kw} suites, systematically closing recurring quality gaps.`,
+    ];
+  }
+
+  if (/(react|next|typescript|javascript|tailwind|html|css|ui|ux|frontend|api|rest|fastapi|node|express)/.test(lower)) {
+    return [
+      `Engineered responsive, modular workflows using ${kw}, improving usability, turnaround time, and maintainability.`,
+      `Implemented clean ${kw} components backed by strict input validation and predictable state management.`,
+      `Collaborated with engineering stakeholders to ship ${kw} enhancements that reduced operator friction and error rates.`,
+      `Built and documented ${kw} interfaces connecting backend data pipelines cleanly with end-user workflows.`,
+    ];
+  }
+
+  return [
+    `Applied ${kw} across day-to-day production workflows, contributing directly to measurable quality and throughput gains.`,
+    `Integrated ${kw} practices into team deliverables to strengthen consistency, traceability, and execution speed.`,
+    `Demonstrated hands-on proficiency with ${kw} while collaborating across technical and operational stakeholders.`,
+    `Leveraged ${kw} to standardize repeatable processes and support verifiable project outcomes.`,
+  ];
+}
 
 interface AtsScoreCardProps {
   resumeText: string;
@@ -13,22 +80,60 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
   jobText,
   onInjectPhrase,
 }) => {
+  const { isAuthenticated, getValidToken } = useAuth();
   const [analysis, setAnalysis] = useState<AtsAnalysisResult | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [selectedKeyword, setSelectedKeyword] = useState<string | null>(null);
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [editablePhrase, setEditablePhrase] = useState('');
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [copiedKeyword, setCopiedKeyword] = useState<string | null>(null);
   const [injectedKeyword, setInjectedKeyword] = useState<string | null>(null);
 
-  const getSuggestedPhrasing = (kw: string) => {
-    const isUpper = kw.toUpperCase() === kw || kw.includes('/') || kw.includes('.');
-    if (isUpper) {
-      return `Architected and maintained production workflows utilizing ${kw}, ensuring high reliability, performance, and seamless system integration.`;
+  const selectKeyword = (kw: string | null) => {
+    setSelectedKeyword(kw);
+    setAiError(null);
+    if (kw) {
+      const options = buildVariedPhrasingOptions(kw);
+      setPhraseIndex(0);
+      setEditablePhrase(options[0]);
+    } else {
+      setEditablePhrase('');
     }
-    return `Spearheaded hands-on implementation with ${kw}, aligning technical architecture with mission-critical operational benchmarks.`;
+  };
+
+  const handleCyclePhrasing = () => {
+    if (!selectedKeyword) return;
+    const options = buildVariedPhrasingOptions(selectedKeyword);
+    const nextIdx = (phraseIndex + 1) % options.length;
+    setPhraseIndex(nextIdx);
+    setEditablePhrase(options[nextIdx]);
+    setAiError(null);
+  };
+
+  const handleAiTailor = async () => {
+    if (!selectedKeyword) return;
+    const token = getValidToken();
+    if (!isAuthenticated || !token) {
+      setAiError('Sign in with Google to tailor with AI, or cycle varied styles offline.');
+      return;
+    }
+
+    setIsGeneratingAi(true);
+    setAiError(null);
+    try {
+      const generated = await suggestKeywordBullet(selectedKeyword, resumeText, jobText, token);
+      setEditablePhrase(generated);
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Could not tailor bullet right now.');
+    } finally {
+      setIsGeneratingAi(false);
+    }
   };
 
   const handleCopyPhrase = async (kw: string) => {
-    const phrase = getSuggestedPhrasing(kw);
+    const phrase = editablePhrase.trim() || buildVariedPhrasingOptions(kw)[0];
     try {
       await navigator.clipboard.writeText(phrase);
       setCopiedKeyword(kw);
@@ -40,12 +145,13 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
 
   const handleInjectPhrase = (kw: string) => {
     if (!onInjectPhrase) return;
-    const phrase = getSuggestedPhrasing(kw);
+    const phrase = editablePhrase.trim() || buildVariedPhrasingOptions(kw)[0];
+    if (!phrase) return;
     onInjectPhrase(kw, phrase);
     setInjectedKeyword(kw);
     setTimeout(() => {
       setInjectedKeyword(null);
-      setSelectedKeyword(null);
+      selectKeyword(null);
     }, 1200);
   };
 
@@ -179,8 +285,8 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                       <button
                         key={kw}
                         type="button"
-                        onClick={() => setSelectedKeyword(isSelected ? null : kw)}
-                        title="Click to inspect suggested STAR phrasing"
+                        onClick={() => selectKeyword(isSelected ? null : kw)}
+                        title="Click to tailor or inject bullet phrasing"
                         className={`px-2 py-0.5 rounded-md font-mono text-[11px] transition-all cursor-pointer flex items-center gap-1 select-none ${
                           isSelected
                             ? 'bg-amber-600 text-stone-950 font-bold ring-2 ring-amber-500/50 shadow-xs scale-105'
@@ -203,7 +309,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                       </span>
                       <button
                         type="button"
-                        onClick={() => setSelectedKeyword(null)}
+                        onClick={() => selectKeyword(null)}
                         className="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 text-xs px-1.5 py-0.5 rounded transition-colors"
                         aria-label="Close phrasing suggestion"
                       >
@@ -211,50 +317,88 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                       </button>
                     </div>
 
-                    <p className="text-[11.5px] sm:text-[12px] text-stone-700 dark:text-stone-300 italic leading-relaxed bg-white/70 dark:bg-stone-900/60 p-2.5 sm:p-3 rounded-lg border border-amber-200/60 dark:border-amber-800/50">
-                      "{getSuggestedPhrasing(selectedKeyword)}"
-                    </p>
+                    <textarea
+                      rows={2}
+                      value={editablePhrase}
+                      onChange={(e) => setEditablePhrase(e.target.value)}
+                      disabled={isGeneratingAi}
+                      className="w-full text-[11.5px] sm:text-[12px] text-stone-800 dark:text-stone-200 leading-relaxed bg-white/85 dark:bg-stone-900/75 p-2.5 sm:p-3 rounded-lg border border-amber-200/70 dark:border-amber-800/60 focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-none"
+                    />
 
-                    <div className="flex items-center justify-end gap-2 pt-0.5 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => handleCopyPhrase(selectedKeyword)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs"
-                        title="Copy phrasing to clipboard"
-                      >
-                        {copiedKeyword === selectedKeyword ? (
-                          <>
-                            <CheckIcon className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <CopyIcon className="w-3 h-3 text-stone-500" />
-                            <span>Copy</span>
-                          </>
-                        )}
-                      </button>
+                    {aiError && (
+                      <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">{aiError}</p>
+                    )}
 
-                      {onInjectPhrase && (
+                    <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <button
                           type="button"
-                          onClick={() => handleInjectPhrase(selectedKeyword)}
-                          disabled={Boolean(injectedKeyword)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-950 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all shadow-xs disabled:opacity-80 cursor-pointer"
+                          onClick={handleCyclePhrasing}
+                          disabled={isGeneratingAi}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer"
+                          title="Cycle through varied phrasing styles"
                         >
-                          {injectedKeyword === selectedKeyword ? (
+                          <RegenerateIcon className="w-3 h-3 text-stone-500" />
+                          <span>Cycle Style</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleAiTailor}
+                          disabled={isGeneratingAi}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-amber-900 dark:text-amber-200 bg-amber-100/90 dark:bg-amber-900/40 hover:bg-amber-200/80 dark:hover:bg-amber-900/60 border border-amber-300/70 dark:border-amber-700/60 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer"
+                          title="Synthesize a custom bullet tailored to your resume using AI"
+                        >
+                          {isGeneratingAi ? (
+                            <SpinnerIcon className="w-3 h-3 animate-spin text-amber-700 dark:text-amber-300" />
+                          ) : (
+                            <SparklesIcon className="w-3 h-3 text-amber-700 dark:text-amber-300" />
+                          )}
+                          <span>{isGeneratingAi ? 'Tailoring…' : 'AI Tailor'}</span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyPhrase(selectedKeyword)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer"
+                          title="Copy phrasing to clipboard"
+                        >
+                          {copiedKeyword === selectedKeyword ? (
                             <>
-                              <CheckIcon className="w-3.5 h-3.5 text-stone-950" />
-                              <span>Injected into Resume!</span>
+                              <CheckIcon className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                              <span>Copied</span>
                             </>
                           ) : (
                             <>
-                              <SparklesIcon className="w-3.5 h-3.5 text-stone-950" />
-                              <span>Auto-Inject into Resume</span>
+                              <CopyIcon className="w-3 h-3 text-stone-500" />
+                              <span>Copy</span>
                             </>
                           )}
                         </button>
-                      )}
+
+                        {onInjectPhrase && (
+                          <button
+                            type="button"
+                            onClick={() => handleInjectPhrase(selectedKeyword)}
+                            disabled={Boolean(injectedKeyword) || isGeneratingAi || !editablePhrase.trim()}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-950 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all shadow-xs disabled:opacity-80 cursor-pointer"
+                          >
+                            {injectedKeyword === selectedKeyword ? (
+                              <>
+                                <CheckIcon className="w-3.5 h-3.5 text-stone-950" />
+                                <span>Injected into Resume!</span>
+                              </>
+                            ) : (
+                              <>
+                                <SparklesIcon className="w-3.5 h-3.5 text-stone-950" />
+                                <span>Auto-Inject into Resume</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
