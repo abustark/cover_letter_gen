@@ -955,7 +955,13 @@ export function extractCleanTextFromLatex(textContent: string): string {
     .replace(/\\#/g, '___HSH___')
     .replace(/\\_/g, '___UND___')
     .replace(/\\\{/g, '___LBR___')
-    .replace(/\\\}/g, '___RBR___');
+    .replace(/\\\}/g, '___RBR___')
+    .replace(/\\textbackslash(?:\{\})?/gi, ' ')
+    .replace(/\\slash\b(?:\{\})?/gi, '/')
+    .replace(/\\textbar(?:\{\})?/gi, '|')
+    .replace(/\\[,;:!]/g, '')
+    .replace(/\\(?=[ \t\n])/g, ' ')
+    .replace(/\\q?quad\b/gi, ' ');
 
   // 4. Remove color, geometry, and font preamble macros that might be in body
   body = body
@@ -968,27 +974,29 @@ export function extractCleanTextFromLatex(textContent: string): string {
     .replace(/\\fontsize\{[^}]*\}\{[^}]*\}/gi, '')
     .replace(/\\selectfont/gi, '');
 
-  // 5. Clean math-mode delimiters ($|$, $\vert$, $\cdot$, $\bullet$) to clean dots
+  // 5. Clean math-mode delimiters & math symbols (escaped \$ is already safely stored as ___DLR___)
   body = body
-    .replace(/\$\s*(?:\\vert|\||\\mid|\\cdot|\\bullet)\s*\$/g, ' · ')
-    .replace(/\\(?:vert|cdot|bullet)\b/g, ' · ')
+    .replace(/\$\s*(?:\\vert|\||\\mid|\\cdot|\\bullet|\\textbullet|\\diamond|\\ast|\\circ)\s*\$/g, ' · ')
+    .replace(/\\(?:vert|cdot|bullet|textbullet)\b(?:\{\})?/g, ' · ')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\approx\b/g, '~')
+    .replace(/\\geq?\b/g, '>=')
+    .replace(/\\leq?\b/g, '<=')
     .replace(/\$\s*\|\s*\$/g, ' · ')
     .replace(/\$\s*\$/g, ' · ')
-    .replace(/(?<!\d)\$(?!\d)/g, ' '); // remove orphan math delimiters while protecting actual money like $100
+    .replace(/\$/g, ' ');
 
-  // 6. Hyperlinks: \href{url}{text} -> text, \url{url} -> url
-  body = body.replace(/\\href\{[^}]*\}\{([^}]*)\}/gi, '$1');
-  body = body.replace(/\\url\{([^}]*)\}/gi, '$1');
-
-  // 7. Multi-pass unwrap of font and text formatting macros to eliminate nested braces
-  // This allows macros like \resumeSubheading and \resumeProjectHeading to match cleanly
-  for (let pass = 0; pass < 5; pass++) {
+  // 6. Multi-pass unwrap of hyperlinks (\href, \url) and nested font/text formatting macros
+  // Running \href inside the loop ensures nested wrappers like \href{url}{\underline{label}} unwrap cleanly
+  for (let pass = 0; pass < 8; pass++) {
     body = body
+      .replace(/\\href\{[^{}]*\}\{([^{}]*)\}/gi, '$1')
+      .replace(/\\url\{([^{}]*)\}/gi, '$1')
       .replace(/\\(?:textbf|textit|textnormal|emph|underline|textsc|textmd|textsf|textrm|texttt|mbox|small|footnotesize|tiny|large|Large|Huge)\{([^{}]*)\}/gi, '$1')
       .replace(/\{\\(?:bfseries|itshape|em|scshape|sf|rm|tt|small|footnotesize|tiny|large|Large|Huge)\s+([^{}]*)\}/gi, '$1');
   }
 
-  // 8. Section headings: extract cleanly without inserting artificial --- or —
+  // 7. Section headings: extract cleanly without inserting artificial --- or —
   body = body.replace(/\\(?:cv)?section\*?(?:\[[^\]]*\])?\{([^}]+)\}/gi, (_match, inner) => {
     if (inner.includes('\\hfill')) {
       const parts = inner.split(/\\hfill/i).map((p: string) => p.trim());
@@ -998,17 +1006,17 @@ export function extractCleanTextFromLatex(textContent: string): string {
   });
   body = body.replace(/\\(?:cv)?subsection\*?(?:\[[^\]]*\])?\{([^}]+)\}/gi, '\n$1\n');
 
-  // 9. Multi-argument resume macros (Jake's Resume, Overleaf, ModernCV)
+  // 8. Multi-argument resume macros (Jake's Resume, Overleaf, ModernCV)
   body = body.replace(/\\resumeSubheading\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}/gi, '\n$1 | $2\n$3 | $4\n');
   body = body.replace(/\\resumeProjectHeading\s*\{([^}]*)\}\s*\{([^}]*)\}/gi, '\n$1 | $2\n');
   body = body.replace(/\\cventry\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}/gi, '\n$2 | $3 | $1 | $4\n$6\n');
-  body = body.replace(/\\resumeItem\s*\{([^}]*)\}/gi, '\n• $1\n');
+  body = body.replace(/\\resumeItem\s*\{([^}]*)\}/gi, '\n• $1');
 
-  // 10. Items and Technical skills list format: \item \textbf{Category}{: items}
+  // 9. Items and Technical skills list format: \item \textbf{Category}{: items}
   body = body.replace(/\{:\s*([^\}]*)\}/g, ': $1');
   body = body.replace(/\\item(?:\s*\[[^\]]*\])?\s*/gi, '\n• ');
 
-  // 11. Environments and spacing commands
+  // 10. Environments and spacing commands
   body = body
     .replace(/\\begin\{[^}]+\}(?:\[[^\]]*\])?/gi, '')
     .replace(/\\end\{[^}]+\}/gi, '')
@@ -1018,16 +1026,16 @@ export function extractCleanTextFromLatex(textContent: string): string {
     .replace(/\\vspace\*?\{[^}]*\}/gi, '\n')
     .replace(/\\hspace\*?\{[^}]*\}/gi, ' ');
 
-  // 12. Strip remaining backslash command names without eating braces
+  // 11. Strip remaining backslash command names without eating braces
   body = body.replace(/\\[a-zA-Z]+(?:\*|\[[^\]]*\])?/g, ' ');
 
-  // 13. Tabular line breaks and separators
+  // 12. Tabular line breaks and separators
   body = body
     .replace(/\\\\(?:\s*\[[^\]]*\])?/g, '\n')
     .replace(/&/g, ' ')
     .replace(/\|/g, ' | ');
 
-  // 14. Restore protected literal characters and ligatures
+  // 13. Restore protected literal characters and ligatures
   body = body
     .replace(/___AMP___/g, '&')
     .replace(/___PCT___/g, '%')
@@ -1041,19 +1049,21 @@ export function extractCleanTextFromLatex(textContent: string): string {
     .replace(/``|''/g, '"')
     .replace(/`|'/g, "'")
     .replace(/~/g, ' ')
-    .replace(/\\textbackslash/g, '\\')
-    .replace(/[\{\}]/g, ''); // strip orphan curly braces
+    .replace(/[\{\}]/g, '') // strip orphan curly braces
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+·[ \t]+/g, ' · ')
+    .replace(/(?:\s*·\s*){2,}/g, ' · ');
 
-  // 15. Standardize bullet characters to •
+  // 14. Standardize bullet characters to •
   body = body.replace(/^[ \t]*[·●▪▫◦■‣\-*]\s+/gm, '• ');
 
-  // 16. Pass through cleanCrampedResumeText to normalize whitespace and headers
+  // 15. Pass through cleanCrampedResumeText to normalize whitespace and headers
   const cleaned = cleanCrampedResumeText(body);
 
-  // 17. Clean up top contact header: ensure all details (location, phone, email, links)
-  // before the first section header are joined into a single clean line with ' · '
-  const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines.length <= 1) return cleaned;
+  // 16. Clean up top contact header while preserving bullet/section line spacing below it
+  const rawLines = cleaned.split(/\r?\n/).map((l) => l.trim());
+  const nonEmptyLines = rawLines.filter(Boolean);
+  if (nonEmptyLines.length <= 1) return cleaned;
 
   const standardSections = [
     'PROFESSIONAL SUMMARY',
@@ -1069,29 +1079,37 @@ export function extractCleanTextFromLatex(textContent: string): string {
     'CERTIFICATIONS',
   ];
 
-  const firstLine = lines[0];
+  const firstLineIdx = rawLines.findIndex((l) => l.length > 0);
+  const firstLine = firstLineIdx !== -1 ? rawLines[firstSectionIndexSafe(firstLineIdx)] : '';
   const isFirstLineHeader = standardSections.some((s) => firstLine.toUpperCase().startsWith(s));
   if (isFirstLineHeader) return cleaned;
 
   let firstSectionIdx = -1;
-  for (let i = 1; i < lines.length; i++) {
-    if (standardSections.some((s) => lines[i].toUpperCase().startsWith(s))) {
+  for (let i = firstLineIdx + 1; i < rawLines.length; i++) {
+    if (rawLines[i] && standardSections.some((s) => rawLines[i].toUpperCase().startsWith(s))) {
       firstSectionIdx = i;
       break;
     }
   }
 
-  if (firstSectionIdx > 1) {
+  if (firstSectionIdx > firstLineIdx + 1) {
     const contactParts: string[] = [];
-    for (let i = 1; i < firstSectionIdx; i++) {
-      const parts = lines[i].split(/[|·•]/).map((p) => p.trim()).filter(Boolean);
+    for (let i = firstLineIdx + 1; i < firstSectionIdx; i++) {
+      if (!rawLines[i]) continue;
+      const parts = rawLines[i].split(/[|·•]/).map((p) => p.trim()).filter(Boolean);
       contactParts.push(...parts);
     }
     const singleContactLine = contactParts.join(' · ');
-    return [firstLine, singleContactLine, ...lines.slice(firstSectionIdx)].join('\n\n');
+    const headerBlock = singleContactLine ? `${firstLine}\n${singleContactLine}` : firstLine;
+    const remainder = rawLines.slice(firstSectionIdx).join('\n');
+    return `${headerBlock}\n\n${remainder}`.replace(/\n{3,}/g, '\n\n').trim();
   }
 
   return cleaned;
+}
+
+function firstSectionIndexSafe(idx: number): number {
+  return Math.max(0, idx);
 }
 
 /**

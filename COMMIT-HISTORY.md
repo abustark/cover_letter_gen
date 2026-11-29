@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.4`** (current head is `2.4.3` — see below)
+> - **`main` → `2.4.5`** (current head is `2.4.4` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.4 - polish latex text extraction to eliminate spacing gaps, nested href artifacts, and stray escapes
+
+- **Date**: 2026-11-29
+- **Why**: user checked `.tex` upload formatting in the resume textbox and asked whether stray spaces and special characters (`$`, `%`, `&`, backslashes) were cleanly stripped; code review uncovered double-newline padding after every line in the final contact assembly, single-pass `\href` failing on `\underline` labels, and unstripped spacing escapes (`\,`, `\ `).
+- **Changes**:
+  - `services/resumeExportService.ts`: preserved single-line bullet spacing below the consolidated contact header, moved `\href`/`\url` inside the 8-pass unwrap loop, normalized single-char LaTeX spacing escapes (`\,`, `\;`, `\:`, `\ `), `\slash`, `\textbackslash`, and math-mode delimiters while keeping literal `\&`, `\%`, `\$` protected.
+  - `test/resumeCleaner.test.ts`: added `extractCleanTextFromLatex` test verifying removal of `RGB`, `$|$`, nested `\href{\underline}`, `\%` / `\$` preservation, and tight bullet spacing.
+  - Synchronized version metadata to `2.4.4` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.3 - fix inline uppercase resume header parsing, add atomic/instruction tests, and sync all docs
 
