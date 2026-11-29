@@ -202,7 +202,7 @@ const App: React.FC = () => {
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-stone-900 dark:text-stone-50 leading-[1.14]">
             Craft a cover letter that{' '}
-            <em className="font-serif italic font-normal text-stone-900 dark:text-stone-100">
+            <em className="font-serif italic font-normal text-accent-700 dark:text-accent-400">
               commands attention.
             </em>
           </h1>
@@ -280,7 +280,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.4.8
+              CoverCraft Studio v2.4.9
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

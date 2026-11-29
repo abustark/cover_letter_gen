@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.4.9`** (current head is `2.4.8` — see below)
+> - **`main` → `2.4.10`** (current head is `2.4.9` — see below)
 
 ---
 
 ## Commit History
+
+### 2.4.9 - restore warm bronze-brown accent color to hero "commands attention." text
+
+- **Date**: 2026-11-29
+- **Why**: user requested restoring the warm brownish accent color to the `"commands attention."` hero headline phrase below the header.
+- **Changes**:
+  - `App.tsx`: updated `<em className="font-serif italic font-normal text-accent-700 dark:text-accent-400">commands attention.</em>` using the repository's warm bronze/cognac `--color-accent` tokens (`#875d33` light / `#cfae77` dark).
+  - Synchronized version metadata to `2.4.9` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.4.8 - add google one tap and chrome fedcm native sign-in prompt
 
