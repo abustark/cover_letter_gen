@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.5`** (current head is `2.5.4` — see below)
+> - **`main` → `2.5.6`** (current head is `2.5.5` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.5 - add HANDOFF.md summarizing recent work and current project standing
+
+- **Date**: 2026-12-06
+- **Why**: user requested a concise handoff file (`HANDOFF.md`) for migrating to another AI agent or harness, documenting the past week's work (`v2.4.1`–`v2.5.4`), active provider setup, and mandatory repository rules.
+- **Changes**:
+  - `HANDOFF.md`: created agent/harness migration handoff guide in repo root.
+  - Synchronized version metadata to `2.5.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.4 - lock GoogleButton GIS theme to filled_black to prevent font shift on theme toggle
 
