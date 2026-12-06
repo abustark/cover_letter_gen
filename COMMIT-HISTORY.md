@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.8`** (current head is `2.5.7` — see below)
+> - **`main` → `2.5.9`** (current head is `2.5.8` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.8 - compress social preview to 100KB JPEG (og-image.jpg) for WhatsApp compatibility
+
+- **Date**: 2026-12-06
+- **Why**: user reported WhatsApp only displayed a text-based link preview without the image.
+- **Root Cause**: the `1200x630` lossless `public/og-image.png` was `1.11 MB` (`1,111,127` bytes), exceeding WhatsApp's ~300–600 KB thumbnail limit, causing WhatsApp's link preview crawler to drop the image.
+- **Changes**:
+  - `public/og-image.jpg` (and `artifacts/og-image-v2.5.8.jpg`): exported as a `1200x630` quality-88 JPEG (`102,861` bytes / ~100 KB), well below WhatsApp's threshold, and removed the oversized `public/og-image.png`.
+  - `index.html`: updated `og:image`, `og:image:secure_url`, `og:image:type` (`image/jpeg`), `twitter:image`, and `apple-touch-icon` to `https://coverltr.vercel.app/og-image.jpg?v=2.5.8`.
+  - Synchronized version metadata to `2.5.8` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.7 - update og-image.png and social meta tags for WhatsApp, X, LinkedIn, and Instagram
 
