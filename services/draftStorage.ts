@@ -85,17 +85,19 @@ export function persistDrafts(drafts: Draft[]): { success: boolean; error?: stri
         err.name === 'QuotaExceededError' ||
         err.name === 'NS_ERROR_DOM_QUOTA_REACHED');
 
-    if (isQuotaError && drafts.length > 5) {
-      // Auto-prune the oldest 3 drafts to recover space
-      try {
-        const pruned = drafts.slice(0, drafts.length - 3);
-        localStorage.setItem(DRAFTS_STORAGE_KEY_V2, JSON.stringify(pruned));
-        return {
-          success: true,
-          error: 'Browser storage was nearly full. The oldest drafts were removed to save your latest draft.',
-        };
-      } catch {
-        // Still failed
+    if (isQuotaError && drafts.length > 1) {
+      // Auto-prune oldest drafts incrementally until storage succeeds
+      for (let keep = drafts.length - 1; keep >= 1; keep--) {
+        try {
+          const pruned = drafts.slice(0, keep);
+          localStorage.setItem(DRAFTS_STORAGE_KEY_V2, JSON.stringify(pruned));
+          return {
+            success: true,
+            error: 'Browser storage was nearly full. Older drafts were removed to save your latest draft.',
+          };
+        } catch {
+          // Try keeping fewer drafts
+        }
       }
     }
 
@@ -113,6 +115,20 @@ export function persistDrafts(drafts: Draft[]): { success: boolean; error?: stri
 export function saveDraftItem(newDraft: Draft): { success: boolean; drafts: Draft[]; error?: string } {
   const existing = loadSavedDrafts();
   const updated = [newDraft, ...existing.filter((d) => d.id !== newDraft.id)].slice(0, MAX_DRAFTS_COUNT);
+  const result = persistDrafts(updated);
+  return {
+    success: result.success,
+    drafts: result.success ? loadSavedDrafts() : existing,
+    error: result.error,
+  };
+}
+
+/**
+ * Atomically read current drafts from localStorage, remove one draft by ID, and persist.
+ */
+export function deleteDraftItem(draftId: string): { success: boolean; drafts: Draft[]; error?: string } {
+  const existing = loadSavedDrafts();
+  const updated = existing.filter((d) => d.id !== draftId);
   const result = persistDrafts(updated);
   return {
     success: result.success,

@@ -6,7 +6,7 @@ import { ModeSelector } from './components/ModeSelector';
 import { DraftsSection } from './components/DraftsSection';
 import { generateCoverLetter } from './services/geminiService';
 import { useAuth } from './services/auth';
-import { loadSavedDrafts, persistDrafts, saveDraftItem, clearAllDrafts, DRAFTS_STORAGE_KEY_V2 } from './services/draftStorage';
+import { loadSavedDrafts, persistDrafts, saveDraftItem, deleteDraftItem, clearAllDrafts, DRAFTS_STORAGE_KEY_V2 } from './services/draftStorage';
 import { GenerationMode, JobDescriptionInputType, Theme, Draft, Tone } from './types';
 import { SparklesIcon } from './components/icons';
 import { UpdateNotification } from './components/UpdateNotification';
@@ -91,14 +91,16 @@ const App: React.FC = () => {
       setStorageNotice(result.error || null);
       return true;
     }
-    setError(result.error || 'Could not save draft.');
+    setStorageNotice(result.error || 'Could not save draft to local browser storage.');
     return false;
   };
 
   const handleDeleteDraft = (draftId: string) => {
-    const updatedDrafts = drafts.filter((draft) => draft.id !== draftId);
-    setDrafts(updatedDrafts);
-    persistDrafts(updatedDrafts);
+    const result = deleteDraftItem(draftId);
+    setDrafts(result.drafts);
+    if (result.error) {
+      setStorageNotice(result.error);
+    }
   };
 
   const handleClearAllDrafts = () => {
@@ -270,7 +272,11 @@ const App: React.FC = () => {
           onLoad={handleLoadDraft}
           onDelete={handleDeleteDraft}
           onClearAll={handleClearAllDrafts}
-          onImportDrafts={(imported) => setDrafts(imported)}
+          onImportDrafts={(imported) => {
+            const result = persistDrafts(imported);
+            setDrafts(result.success ? loadSavedDrafts() : imported);
+            if (result.error) setStorageNotice(result.error);
+          }}
         />
       </main>
 
@@ -280,7 +286,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.5.5
+              CoverCraft Studio v2.5.6
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

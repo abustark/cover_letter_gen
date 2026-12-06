@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.6`** (current head is `2.5.5` — see below)
+> - **`main` → `2.5.7`** (current head is `2.5.6` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.6 - harden multi-draft localStorage import, atomic delete, and quota pruning
+
+- **Date**: 2026-12-06
+- **Why**: user reported multi-draft offline persistence issues; audit uncovered unpersisted JSON imports, non-atomic draft deletion, and quota recovery skipping pruning when 5 or fewer drafts existed.
+- **Changes**:
+  - `services/draftStorage.ts`: added atomic `deleteDraftItem(draftId)` reading current `localStorage` before filtering/persisting, and updated `persistDrafts()` quota recovery to incrementally prune oldest drafts whenever `drafts.length > 1`.
+  - `App.tsx`: persisted imported drafts in `onImportDrafts`, switched `handleDeleteDraft` to `deleteDraftItem`, and routed save storage errors to `storageNotice` instead of `error` so the active cover letter never gets hidden.
+  - Synchronized version metadata to `2.5.6` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.5 - add HANDOFF.md summarizing recent work and current project standing
 
