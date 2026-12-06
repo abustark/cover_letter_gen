@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.7`** (current head is `2.5.6` — see below)
+> - **`main` → `2.5.8`** (current head is `2.5.7` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.7 - update og-image.png and social meta tags for WhatsApp, X, LinkedIn, and Instagram
+
+- **Date**: 2026-12-06
+- **Why**: user requested updating OpenGraph/Twitter social preview images and meta tags so WhatsApp, X/Twitter, LinkedIn, and Instagram show CoverCraft Studio's current obsidian/bronze editorial branding instead of the legacy v1 purple preview.
+- **Changes**:
+  - `public/og-image.png` (and `artifacts/og-image-v2.5.7.png`): replaced legacy purple preview with a crisp `1200x630` dark-obsidian & warm-bronze editorial preview featuring the dual-tone `CC` squircle, `"Craft a cover letter that commands attention."` headline, and feature pills.
+  - `index.html`: updated `title`, `description`, `og:*` (`og:image:secure_url`, `og:image:width`, `og:image:height`, `og:image:type`, `og:image:alt`, `og:locale`), `twitter:*`, `theme-color`, `apple-touch-icon`, and cache-busted `?v=2.5.7` image URLs so social crawlers refresh immediately.
+  - Verified full gates (`bun run typecheck`, `bun test`, `npm run build`) pass cleanly.
+  - Synchronized version metadata to `2.5.7` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.6 - harden multi-draft localStorage import, atomic delete, and quota pruning
 
