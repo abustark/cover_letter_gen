@@ -19,7 +19,7 @@ CoverCraft turns two unstructured documents — a resume (PDF, DOCX, or LaTeX `.
 | | |
 |---|---|
 | **Four generation modes & Live SSE Streaming** | Balanced, Thinking (deep reasoning for senior roles), Low Latency, From URL — with word-by-word Server-Sent Events (SSE) token streaming and clean capability-focused UI labels |
-| **Multi-provider fast AI routing** | Groq LPU free-tier primary gateway (`openai/gpt-oss-120b`, `llama-3.1-8b-instant`, `llama-3.3-70b-versatile`) with fast OpenRouter `:free` fallback, 18s timeouts, and automatic failover |
+| **Multi-provider fast AI routing** | Groq LPU free-tier primary gateway (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`) with fast OpenRouter `:free` fallback (`nvidia/nemotron-3.5-lightning:free`), 18s timeouts, and automatic failover |
 | **Four tones & Custom Instructions** | Professional, Enthusiastic, Confident, Creative — plus optional custom instructions (up to 500 chars) isolated inside server-enforced XML fences |
 | **Bespoke CC Monogram & Favicon** | High-prestige `Playfair Display` serif dual-tone monogram badge on an obsidian squircle with warm amber border, mirrored in `public/favicon.svg` and `favicon.svg` |
 | **Editorial Accent Hierarchy** | Neutral dark gray (`#131518` / `zinc-900`) & warm alabaster (`#faf9f5`) themes, antique bronze inputs (`Input 01`, `Input 02`), emerald live manuscript (`Output 03`), slate archive (`Archive 04`), and Playfair Display typography |
@@ -61,7 +61,7 @@ Browser (React SPA)
                       ┌──────────────────┴──────────────────┐
                       ▼                                     ▼
           Groq LPU Primary Gateway             OpenRouter :free Fallback Chain
-       (gpt-oss-120b, Llama 3.3/3.1)          (Gemma 4, Nemotron 3 Nano, Qwen 3.8)
+       (gpt-oss-120b, qwen3.8-27b)        (Nemotron 3.5/3 Nano, openrouter/free)
                       │                                     │
                       └──────────────────┬──────────────────┘
                                          ▼
@@ -79,12 +79,12 @@ Browser (React SPA)
 
 | Mode | Primary (Groq LPU, when `GROQ_API_KEY` set) | Fallback (OpenRouter `:free`) | Purpose |
 |---|---|---|---|
-| **Balanced (Standard)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `google/gemma-4-26b-a4b-it:free` | Fast, balanced eloquence and precision |
+| **Balanced (Standard)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `nvidia/nemotron-3.5-lightning:free` | Fast, balanced eloquence and precision |
 | **Deep reasoning (Thinking)** | `openai/gpt-oss-120b` (`reasoning_effort: medium`) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Low-latency MoE reasoning for senior & executive roles |
-| **Quick draft (Low Latency)** | `llama-3.1-8b-instant` | `nvidia/nemotron-3.5-lightning:free` | Instant rapid-iteration drafting |
-| **From URL** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `google/gemma-4-26b-a4b-it:free` | Digesting scraped web job postings |
-| **Resume formatting** | `llama-3.1-8b-instant` | `nvidia/nemotron-3.5-lightning:free` | Structured section cleanup utility |
-| **Chain Fallbacks** | `llama-3.3-70b-versatile` | `qwen/qwen3.8-27b:free`, `google/gemma-4-31b-it:free`, `openrouter/free` | Resilient automatic failover across free pools |
+| **Quick draft (Low Latency)** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Instant rapid-iteration drafting |
+| **From URL** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `nvidia/nemotron-3.5-lightning:free` | Digesting scraped web job postings |
+| **Resume formatting & AI Tailor** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Structured section cleanup & ATS keyword bullet synthesis |
+| **Chain Fallbacks** | `openai/gpt-oss-120b`, `qwen/qwen3.8-27b` | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, `google/gemma-4-26b-a4b-it:free` | Resilient automatic failover across free pools |
 
 ---
 

@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.5.8** (Production release, December 2026) |
+| Current Version | **v2.5.9** (Production release, December 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -38,8 +38,8 @@
 | **Styling Engine** | Tailwind CSS | `^4.3.3` | Utility styling with CSS theme tokens (`index.css`) |
 | **Tailwind Vite Plugin** | @tailwindcss/vite | `^4.3.3` | Native lightning-fast Tailwind v4 compiler integration |
 | **Type System** | TypeScript | `~5.8.2` | Strict compile-time typing (`node ./node_modules/typescript/bin/tsc --noEmit` gate) |
-| **AI Gateway (Primary)** | Groq LPU OpenAI-Compatible API | REST `/openai/v1/chat/completions` | Primary ultra-fast inference (`GROQ_API_KEY`) routing `openai/gpt-oss-120b`, `llama-3.1-8b-instant`, and `llama-3.3-70b-versatile` with SSE streaming |
-| **AI Gateway (Fallback)** | OpenRouter Chat API | REST `/v1/chat/completions` | Automatic zero-cost fallback pool (`google/gemma-4-26b-a4b-it:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `nvidia/nemotron-3.5-lightning:free`, `qwen/qwen3.8-27b:free`, `google/gemma-4-31b-it:free`, `openrouter/free`) with 18s `AbortController` timeouts |
+| **AI Gateway (Primary)** | Groq LPU OpenAI-Compatible API | REST `/openai/v1/chat/completions` | Primary ultra-fast inference (`GROQ_API_KEY`) routing `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` with SSE streaming |
+| **AI Gateway (Fallback)** | OpenRouter Chat API | REST `/v1/chat/completions` | Automatic zero-cost fallback pool (`nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, `google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free`) with 18s `AbortController` timeouts |
 | **Streaming Protocol** | Server-Sent Events (SSE) | Native `text/event-stream` | Word-by-word live synthesis streamed from `/api/openrouter` to `OutputSection` (`stream: true`) |
 | **Auth (Client)** | @react-oauth/google | `^0.13.5` | Google Identity Provider wrapping native button & `useGoogleLogin` popup |
 | **Auth (Server)** | Node `crypto` & JWKS | Built-in | RSA-SHA256 signature verification via Google JWKS + strict-audience `tokeninfo` fallback |
@@ -317,15 +317,15 @@ Protects upstream inference budgets and serverless compute from abuse:
 
 | Generation Mode | Groq LPU Primary (`GROQ_API_KEY`) | OpenRouter `:free` Fallback (`OPENROUTER_API_KEY`) | Architecture Role |
 |---|---|---|---|
-| **Balanced Engine (Standard)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `google/gemma-4-26b-a4b-it:free` | High-speed balanced prose and factual precision for general & senior roles |
+| **Balanced Engine (Standard)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `nvidia/nemotron-3.5-lightning:free` | High-speed balanced prose and factual precision for general & senior roles |
 | **Deep Reasoning Mode (Thinking)** | `openai/gpt-oss-120b` (`reasoning_effort: medium`) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Fast MoE reasoning for senior, principal, and cross-functional leadership roles |
-| **Quick Draft (Low Latency)** | `llama-3.1-8b-instant` | `nvidia/nemotron-3.5-lightning:free` | Instant rapid-iteration drafting |
-| **URL Reader Engine (Search Grounding)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `google/gemma-4-26b-a4b-it:free` | Digesting full scraped job posting web pages |
-| **Resume Formatting Utility** | `llama-3.1-8b-instant` | `nvidia/nemotron-3.5-lightning:free` | Organizes messy raw resume text into clean, structured sections |
+| **Quick Draft (Low Latency)** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Instant rapid-iteration drafting |
+| **URL Reader Engine (Search Grounding)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `nvidia/nemotron-3.5-lightning:free` | Digesting full scraped job posting web pages |
+| **Resume Formatting & AI Tailor** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Organizes messy raw resume text and synthesizes ATS keyword bullets |
 
 ### 6.1 Multi-Tier Resilient Fallback Chain & SSE Streaming
-- When `GROQ_API_KEY` is configured on the server, `/api/openrouter` routes to Groq LPU first (`openai/gpt-oss-120b` / `llama-3.1-8b-instant` ➔ `llama-3.3-70b-versatile`) for ~1–4s responses.
-- If Groq is unconfigured, times out at 18s (`AbortController`), or hits upstream rate limits (HTTP 429/5xx), the handler seamlessly fails over across the OpenRouter `:free` chain: `google/gemma-4-26b-a4b-it:free` ➔ `qwen/qwen3.8-27b:free` ➔ `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` ➔ `google/gemma-4-31b-it:free` ➔ `openrouter/free`.
+- When `GROQ_API_KEY` is configured on the server, `/api/openrouter` routes to Groq LPU first (`openai/gpt-oss-120b` / `qwen/qwen3.8-27b`) for ~1–4s responses.
+- If Groq is unconfigured, times out at 18s (`AbortController`), or hits upstream rate limits (HTTP 429/5xx), the handler seamlessly fails over across the OpenRouter `:free` chain: `nvidia/nemotron-3.5-lightning:free` ➔ `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` ➔ `openrouter/free` ➔ `google/gemma-4-26b-a4b-it:free` ➔ `google/gemma-4-31b-it:free`.
 - Supports both Server-Sent Events (`stream: true` emitting `meta`, `delta`, and `done` frames) and standard JSON responses.
 
 ---
@@ -362,7 +362,7 @@ cover_letter_gen/
 │   └── sandbox-browser/           # Playwright visual check reference kit
 ├── public/
 │   ├── favicon.svg                # Vector dual-tone CC monogram browser tab favicon
-│   ├── og-image.png               # Social preview banner
+│   ├── og-image.jpg               # 1200x630 (~100 KB) social preview banner for WhatsApp/X/LinkedIn/IG
 │   └── version.json               # Deployed app version metadata for client polling
 ├── scripts/
 │   └── inspect-ui.cjs             # Playwright automated E2E & 0-overflow inspection
@@ -471,7 +471,7 @@ cd crates/pdf_engine && wasm-pack build --target web --release
 ## 10. Ready-Made Portfolio & Resume Bullets (Strictly Verified Facts)
 
 ### Resume Bullets (Technical & Quantified)
-- **Engineered a full-stack AI document generation studio** (React 19, Bun 1.4, Vite 6, Tailwind v4, TypeScript) deployed on Vercel with dual-gateway Groq (`openai/gpt-oss-120b`, `llama-3.1-8b-instant`) and OpenRouter `:free` routing plus live Server-Sent Events (SSE) token streaming.
+- **Engineered a full-stack AI document generation studio** (React 19, Bun 1.4, Vite 6, Tailwind v4, TypeScript) deployed on Vercel with dual-gateway Groq (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`) and OpenRouter `:free` routing plus live Server-Sent Events (SSE) token streaming.
 - **Architected a client-side WebAssembly (WASM) ATS keyword matching & metric density engine in Rust** (`crates/ats_engine`), analyzing resume and cover letter alignment against job specifications in <1 ms with 100% in-browser privacy and zero cloud uploads.
 - **Built an in-browser Overleaf LaTeX AST vector PDF compiler & editorial PDF WASM engine** (`services/resumeExportService.ts`, `crates/pdf_engine`), compiling `.tex` resumes in <30 ms with clickable `\href` annotations, 32pt margins, dual-column subheadings, and guaranteed 1-page fit.
 - **Engineered a high-performance native Rust SSRF scraper engine** (`crates/fetch_url`) utilizing `tokio` and pure-Rust `rustls` to safely fetch remote job postings with DNS verification, RFC 1918 / cloud-metadata IP blocking, bounded 3-hop redirects, and 2 MB streaming byte caps.
@@ -479,7 +479,7 @@ cd crates/pdf_engine && wasm-pack build --target web --release
 - **Hardened prompt-injection resilience and eliminated hallucinations** by wrapping untrusted inputs and custom instructions in XML delimiters, enforcing single-source-of-truth grounding rules, capping tokens & timeouts (18s), pinning temperature at 0.7, and providing an interactive 5-point post-generation factuality audit.
 - **Designed layout-aware resume extraction and two-pass heuristic structuring** (`pdfjs-dist`, `mammoth`, `services/resumeCleaner.ts`) that tracks Y coordinates and preserves section headers, bullet points, and contact lines with 0 server uploads.
 - **Engineered 100% self-contained serverless functions, atomic multi-draft local persistence, & update polling** (`api/*.ts`, `saveDraftItem`, `UpdateNotification.tsx`), preventing stale React state / multi-tab overwrites and Vercel bundler failures (`FUNCTION_INVOCATION_FAILED`).
-- **Built an automated Bun test suite (62 tests across 8 suites)** covering cryptographic auth, SSRF network filters, prompt assembly, two-pass heuristic parsing, ATS keyword alignment, PDF rendering, and atomic storage schema migrations, integrated into GitHub Actions CI.
+- **Built an automated Bun test suite (64 tests across 8 suites)** covering cryptographic auth, SSRF network filters, prompt assembly, two-pass heuristic parsing, ATS keyword alignment, PDF rendering, and atomic storage schema migrations, integrated into GitHub Actions CI.
 
 ### 10.1 Portfolio Card Blocks (abufolio)
 

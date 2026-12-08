@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.9`** (current head is `2.5.8` — see below)
+> - **`main` → `2.5.10`** (current head is `2.5.9` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.9 - sync README.md, PROJECT-INFO.md, and HANDOFF.md with final model routing and assets
+
+- **Date**: 2026-12-08
+- **Why**: final documentation audit before project handoff/completion uncovered stale Groq model names (`llama-3.1-8b-instant`, `llama-3.3-70b-versatile`) and old `og-image.png` references in `README.md` and `PROJECT-INFO.md`, plus `v2.5.6`–`v2.5.8` summaries missing from `HANDOFF.md`.
+- **Changes**:
+  - `README.md` & `PROJECT-INFO.md`: updated Groq/OpenRouter model routing tables (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `nvidia/nemotron-3.5-lightning:free`), test suite count (`64 tests across 8 suites`), and `public/og-image.jpg` asset reference.
+  - `HANDOFF.md`: updated to `v2.5.9`, including `v2.5.6`–`v2.5.8` persistence/OG updates and `v2.5.7` 64/64 CI pass status.
+  - Synchronized version metadata to `2.5.9` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.8 - compress social preview to 100KB JPEG (og-image.jpg) for WhatsApp compatibility
 

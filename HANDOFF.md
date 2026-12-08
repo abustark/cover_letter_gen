@@ -1,6 +1,6 @@
 # CoverCraft — Agent & Harness Handoff
 
-> **Last Updated:** 2026-12-06 | **Current Version:** `v2.5.5` | **Head Branch:** `main` (`origin/main`)  
+> **Last Updated:** 2026-12-08 | **Current Version:** `v2.5.9` | **Head Branch:** `main` (`origin/main`)  
 > **Live Site:** https://coverltr.vercel.app/ | **Repo:** https://github.com/abustark/cover_letter_gen
 
 ---
@@ -8,7 +8,7 @@
 ## 1. Current Standing
 
 - **Production Status:** Deployed on Vercel with a clean working tree.
-- **Verification Gates:** Last full local CI pass (`bun run typecheck`, `bun test` — 64/64 tests across 8 files, `npm run build`) passed at `v2.5.1` (`d866cce`). Subsequent UI/auth/CSS polish commits (`v2.5.2`–`v2.5.5`) have not had `bun test` re-run yet.
+- **Verification Gates:** Last full local CI pass (`bun run typecheck`, `bun test` — 64/64 tests across 8 files, `npm run build`) passed cleanly at `v2.5.7` (`92ea41f`). Subsequent changes (`v2.5.8` JPEG OG image compression & `v2.5.9` docs synchronization) touched only static assets/markdown/meta tags.
 - **Active AI Providers (Server-Only, `api/openrouter.ts`):**
   - **Primary (Groq LPU):** `qwen/qwen3.8-27b` (fast formatting/bullet synthesis) & `openai/gpt-oss-120b` (cover letters).
   - **Fallback (OpenRouter `:free`):** `nvidia/nemotron-3.5-lightning:free` (prioritized with `reasoning: { effort: 'none' }` for sub-second non-reasoning output), `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, and Gemma free fallbacks.
@@ -16,7 +16,7 @@
 
 ---
 
-## 2. Summary of Work Completed (`v2.4.1` → `v2.5.4`)
+## 2. Summary of Work Completed (`v2.4.1` → `v2.5.9`)
 
 ### Resume Parsing, Export & ATS Intelligence
 - **LaTeX & Text Extraction (`services/resumeExportService.ts`, `services/resumeCleaner.ts`):**
@@ -29,7 +29,8 @@
   - Resolved TypeScript build errors in `api/openrouter.ts` and `AtsScoreCard.tsx` (`v2.5.0`).
 
 ### Authentication, Persistence & UI Polish
-- **Offline Multi-Draft Persistence (`services/draftStorage.ts`):** Fixed sequential draft saving so multiple drafts persist atomically across saves and tabs (`v2.4.2`).
+- **Offline Multi-Draft Persistence (`services/draftStorage.ts`, `App.tsx`):** Fixed sequential draft saving (`v2.4.2`), added atomic `deleteDraftItem()`, incremental `QuotaExceededError` pruning, and persisted JSON draft imports (`v2.5.6`).
+- **Social Previews & Meta Tags (`public/og-image.jpg`, `index.html`):** Replaced legacy v1 preview with a `1200x630` (~100 KB) dark-obsidian & warm-bronze JPEG banner and updated OpenGraph/Twitter meta tags for WhatsApp, LinkedIn, X/Twitter, and Instagram (`v2.5.7`, `v2.5.8`).
 - **Google One Tap & FedCM (`services/auth.tsx`, `components/GoogleButton.tsx`):**
   - Enabled `useGoogleOneTapLogin` with `use_fedcm_for_prompt: true` and switched `GoogleButton` to `<GoogleLogin use_fedcm_for_button={true} />` so desktop/Android Chrome uses native FedCM account choosers instead of legacy popups (`v2.4.8`, `v2.4.10`).
   - Fixed the white iframe backdrop in dark mode (`style={{ colorScheme: 'light' }}` + `rounded-full overflow-hidden`, `v2.5.2`) and locked `theme="filled_black"` so toggling Light/Dark never re-renders the Google iframe or shifts the `"Sign in with Google"` font (`v2.5.4`).
