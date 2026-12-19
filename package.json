@@ -8,17 +8,21 @@
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "build": "node ./node_modules/typescript/bin/tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "bun test"
+    "test": "bun test",
+    "check:api": "node scripts/bundle-api.mjs",
+    "check:models": "node scripts/check-models.mjs",
+    "build:wasm": "wasm-pack build crates/ats_engine --target web --out-dir ../../public/wasm --no-typescript"
   },
   "dependencies": {
-    "@google/genai": "^1.28.0",
     "@react-oauth/google": "^0.13.5",
     "docx": "^9.7.1",
     "jspdf": "^2.5.2",
+    "jszip": "^3.10.2",
     "mammoth": "^1.12.0",
     "pdfjs-dist": "^4.4.168",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

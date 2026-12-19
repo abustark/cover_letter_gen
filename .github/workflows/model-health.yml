@@ -1,0 +1,27 @@
+name: AI Model Health Probe
+
+on:
+  schedule:
+    # Run daily at 04:30 UTC
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: Verify Groq & OpenRouter Models
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Probe configured free-tier AI models
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node scripts/check-models.mjs

@@ -34,5 +34,30 @@ jobs:
       - name: Run automated test suite
         run: bun test
 
+      - name: Verify self-contained API endpoints
+        run: bun run check:api
+
       - name: Production build
         run: bun run build
+
+  wasm:
+    name: Build Rust WASM ATS Engine
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init-wasm-pack.sh -sSf | sh
+
+      - name: Run Rust crate unit tests
+        run: cargo test --manifest-path crates/ats_engine/Cargo.toml
+
+      - name: Compile ATS engine to WebAssembly
+        run: wasm-pack build crates/ats_engine --target web --out-dir ../../public/wasm --no-typescript

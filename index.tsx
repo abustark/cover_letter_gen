@@ -18,3 +18,12 @@ root.render(
     </AuthProvider>
   </React.StrictMode>
 );
+
+// Register lightweight offline shell service worker in production builds
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Ignore registration failures in restricted webviews/incognito
+    });
+  });
+}

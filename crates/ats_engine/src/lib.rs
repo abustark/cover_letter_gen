@@ -206,11 +206,11 @@ pub fn analyze_ats(resume_text: &str, job_text: &str) -> AtsAnalysisResult {
     }
 }
 
-/// WebAssembly entry point callable directly from JavaScript / TypeScript
+/// WebAssembly entry point returning JSON string for zero-extra-dependency JS/TS interop
 #[wasm_bindgen]
-pub fn analyze_resume_and_job_wasm(resume_text: &str, job_text: &str) -> Result<JsValue, JsValue> {
+pub fn analyze_resume_and_job_wasm(resume_text: &str, job_text: &str) -> Result<String, JsValue> {
     let result = analyze_ats(resume_text, job_text);
-    serde_wasm_bindgen::to_value(&result)
+    serde_json::to_string(&result)
         .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
 }
 

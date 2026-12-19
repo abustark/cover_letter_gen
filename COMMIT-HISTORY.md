@@ -7,11 +7,24 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.5.10`** (current head is `2.5.9` — see below)
+> - **`main` → `2.6.0`** (current head is `2.5.10` — see below)
 
 ---
 
 ## Commit History
+
+### 2.5.10 - full-stack studio upgrade: ATS v2, verifier, editor/diff, CRM, vault, analytics, BYOK, PWA, Zod, CI
+
+- **Date**: 2026-12-19
+- **Why**: owner requested implementing the entire brainstormed easy-to-hard roadmap across frontend, backend, data, stack, and CI/DX.
+- **Changes**:
+  - **Hygiene, CI & Build**: removed unused `@google/genai`, added `zod` and `jszip`, split heavy Vite vendor chunks (`pdf`, `docx`, `jspdf`, `jszip`), added scheduled daily AI model health probe (`.github/workflows/model-health.yml`, `scripts/check-models.mjs`), API self-containment validator (`scripts/bundle-api.mjs`), and Rust WASM CI build job (`crates/ats_engine/src/lib.rs` JSON interop fix + `.github/workflows/ci.yml`).
+  - **ATS v2 & Language Parsers**: upgraded `services/atsEngine.ts` with 2–3 word phrase extraction, canonical synonym map, and section-weighted scoring; added `services/semanticMatcher.ts` (offline TF-IDF + char 4-gram cosine similarity + persona ranking) and `services/latexAst.ts` (balanced character-level LaTeX tokenizer & AST renderer).
+  - **Backend AI & Validation**: added `server/schemas.ts` (Zod v4 schemas), `server/logger.ts` (privacy-safe JSON telemetry + optional Axiom hook), and extended self-contained `api/openrouter.ts` with 3-angle `suggest-bullet` (`multi: true`), `rewrite`, `interview-prep`, `outreach`, BYOK headers, and structured telemetry.
+  - **Frontend Studio Upgrades**: updated `components/OutputSection.tsx` (Preview/Edit/Compare Diff tabs, inline AI rewrite toolbar, automated `factualityVerifier.ts` claim cross-checks, LinkedIn DM / Cold Email / Why Us / Thank-You outreach tabs, AI Interview Coach + mock scratchpad, one-click Application Packet `.zip` via `services/packetExportService.ts`, `aria-live` accessibility); updated `components/AtsScoreCard.tsx` (semantic fit chip + 3-angle AI Tailor); added `Cmd/Ctrl+Enter` and `Cmd/Ctrl+S` shortcuts in `App.tsx`.
+  - **Data, Vault, Analytics, Sync, BYOK & PWA**: added `services/appDb.ts` (IndexedDB + `localStorage` fallback + CSV export), `components/TrackerSection.tsx`, `components/AnalyticsPanel.tsx`, `components/ResumeVaultModal.tsx`, `components/ByokModal.tsx` (`services/byok.ts`), `services/cloudSync.ts` + `docs/supabase-schema.sql`, `docs/microservices/README.md`, and offline PWA shell (`public/manifest.webmanifest`, `public/sw.js`).
+  - **Tests**: added `test/v2510Features.test.ts` covering all new modules.
+  - Synchronized version metadata to `2.5.10` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.9 - sync README.md, PROJECT-INFO.md, and HANDOFF.md with final model routing and assets
 

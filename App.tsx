@@ -4,10 +4,31 @@ import { InputSection } from './components/InputSection';
 import { OutputSection } from './components/OutputSection';
 import { ModeSelector } from './components/ModeSelector';
 import { DraftsSection } from './components/DraftsSection';
+import { TrackerSection } from './components/TrackerSection';
+import { ResumeVaultModal } from './components/ResumeVaultModal';
+import { ByokModal } from './components/ByokModal';
 import { generateCoverLetter } from './services/geminiService';
 import { useAuth } from './services/auth';
 import { loadSavedDrafts, persistDrafts, saveDraftItem, deleteDraftItem, clearAllDrafts, DRAFTS_STORAGE_KEY_V2 } from './services/draftStorage';
-import { GenerationMode, JobDescriptionInputType, Theme, Draft, Tone } from './types';
+import {
+  deleteApplication,
+  deletePersona,
+  listApplications,
+  listPersonas,
+  saveApplication,
+  savePersona,
+} from './services/appDb';
+import { loadByokConfig } from './services/byok';
+import { analyzeAtsSync } from './services/atsEngine';
+import {
+  ApplicationRecord,
+  GenerationMode,
+  JobDescriptionInputType,
+  ResumePersona,
+  Theme,
+  Draft,
+  Tone,
+} from './types';
 import { SparklesIcon } from './components/icons';
 import { UpdateNotification } from './components/UpdateNotification';
 
@@ -25,6 +46,7 @@ const App: React.FC = () => {
 
   // Outputs & State
   const [coverLetter, setCoverLetter] = useState('');
+  const [previousCoverLetter, setPreviousCoverLetter] = useState<string | null>(null);
   const [generationMeta, setGenerationMeta] = useState<{
     provider?: string;
     model?: string;
@@ -35,14 +57,24 @@ const App: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<GenerationMode>(GenerationMode.Standard);
 
-  // Theme & Drafts State
+  // Theme, Drafts, IndexedDB CRM & Resume Vault State
   const [theme, setTheme] = useState<Theme>(
     () => (localStorage.getItem('theme') as Theme) || 'dark'
   );
   const [drafts, setDrafts] = useState<Draft[]>(() => loadSavedDrafts());
   const [storageNotice, setStorageNotice] = useState<string | null>(null);
+  const [applications, setApplications] = useState<ApplicationRecord[]>([]);
+  const [personas, setPersonas] = useState<ResumePersona[]>([]);
+  const [isVaultOpen, setIsVaultOpen] = useState(false);
+  const [isByokOpen, setIsByokOpen] = useState(false);
+  const [byokActive, setByokActive] = useState(() => Boolean(loadByokConfig()?.apiKey));
 
-  const { isAuthenticated, getValidToken } = useAuth();
+  const { user, isAuthenticated, getValidToken } = useAuth();
+
+  useEffect(() => {
+    listApplications().then(setApplications).catch(() => {});
+    listPersonas().then(setPersonas).catch(() => {});
+  }, []);
 
   // Theme effect
   useEffect(() => {
@@ -139,7 +171,10 @@ const App: React.FC = () => {
 
     setIsLoading(true);
     setError(null);
-    setCoverLetter('');
+    setCoverLetter((prev) => {
+      if (prev.trim()) setPreviousCoverLetter(prev);
+      return '';
+    });
     setGenerationMeta(null);
     setLoadedDraftCompanyName(null);
     setStorageNotice(null);
@@ -190,6 +225,23 @@ const App: React.FC = () => {
     }
   }, [resume, jobDescription, jobUrl, jobInputType, mode, tone, companyName, customInstructions, isAuthenticated, getValidToken]);
 
+  // Global keyboard shortcuts: Cmd/Ctrl+Enter to generate, Cmd/Ctrl+S to save draft
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      if (e.key === 'Enter' && !isLoading) {
+        e.preventDefault();
+        handleGenerate();
+      } else if (e.key.toLowerCase() === 's' && coverLetter.trim()) {
+        e.preventDefault();
+        handleSaveDraft();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleGenerate, isLoading, coverLetter]);
+
   return (
     <div className="min-h-[100dvh] font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300 bg-ambient relative">
       <Header theme={theme} setTheme={setTheme} />
@@ -197,9 +249,40 @@ const App: React.FC = () => {
       <main className="container mx-auto px-4 md:px-6 py-10 max-w-5xl pb-28">
         {/* Hero Section */}
         <div className="mb-10 text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-stone-100/90 dark:bg-stone-800/90 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80 mb-4 shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse" />
-            <span>Editorial Studio · Factually Grounded</span>
+          <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-stone-100/90 dark:bg-stone-800/90 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse" />
+              <span>Editorial Studio · Factually Grounded</span>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsVaultOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/80 dark:bg-zinc-900/80 text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-zinc-700 hover:border-amber-400 transition-colors shadow-2xs"
+                title="Manage multiple tailored base resumes"
+              >
+                <span>Resume Vault</span>
+                {personas.length > 0 && (
+                  <span className="font-mono text-[10px] px-1.5 rounded-full bg-stone-200 dark:bg-zinc-800">
+                    {personas.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsByokOpen(true)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors shadow-2xs ${
+                  byokActive
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-800'
+                    : 'bg-white/80 dark:bg-zinc-900/80 text-stone-600 dark:text-stone-300 border-stone-200/80 dark:border-zinc-700 hover:border-amber-400'
+                }`}
+                title="Optional: supply your own Groq or OpenRouter API key"
+              >
+                <span>{byokActive ? '● BYOK Active' : 'BYOK Key'}</span>
+              </button>
+            </div>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-stone-900 dark:text-stone-50 leading-[1.14]">
@@ -255,6 +338,8 @@ const App: React.FC = () => {
         {/* Document Preview & Export Section */}
         <OutputSection
           coverLetter={coverLetter}
+          previousCoverLetter={previousCoverLetter}
+          onUpdateCoverLetter={(next) => setCoverLetter(next)}
           isLoading={isLoading}
           error={error}
           onRegenerate={handleGenerate}
@@ -263,6 +348,7 @@ const App: React.FC = () => {
           companyName={loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName}
           resumeText={resume}
           jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : jobUrl}
+          tone={tone}
           generationMeta={generationMeta}
         />
 
@@ -278,6 +364,40 @@ const App: React.FC = () => {
             if (result.error) setStorageNotice(result.error);
           }}
         />
+
+        {/* IndexedDB Job Application Tracker & Personal Analytics */}
+        <TrackerSection
+          applications={applications}
+          personas={personas}
+          userSub={user?.sub}
+          onSave={async (rec) => {
+            const next = await saveApplication(rec);
+            setApplications(next);
+          }}
+          onDelete={async (id) => {
+            const next = await deleteApplication(id);
+            setApplications(next);
+          }}
+          onRestoreCloud={async (data) => {
+            for (const a of data.applications) await saveApplication(a);
+            for (const p of data.personas) await savePersona(p);
+            setApplications(await listApplications());
+            setPersonas(await listPersonas());
+          }}
+          currentContext={{
+            companyName: loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName,
+            jobUrl: jobInputType === JobDescriptionInputType.Url ? jobUrl : '',
+            coverLetter,
+            atsScore:
+              resume.trim() && jobDescription.trim()
+                ? analyzeAtsSync(resume, jobDescription).score
+                : undefined,
+            missingKeywords:
+              resume.trim() && jobDescription.trim()
+                ? analyzeAtsSync(resume, jobDescription).missing_keywords
+                : undefined,
+          }}
+        />
       </main>
 
       {/* Footer */}
@@ -286,7 +406,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.5.9
+              CoverCraft Studio v2.5.10
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>
@@ -312,6 +432,27 @@ const App: React.FC = () => {
       </footer>
 
       <UpdateNotification />
+
+      <ResumeVaultModal
+        isOpen={isVaultOpen}
+        onClose={() => setIsVaultOpen(false)}
+        personas={personas}
+        currentResume={resume}
+        jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : jobUrl}
+        onSavePersona={async (p) => {
+          setPersonas(await savePersona(p));
+        }}
+        onDeletePersona={async (id) => {
+          setPersonas(await deletePersona(id));
+        }}
+        onLoadPersona={(p) => setResume(p.content)}
+      />
+
+      <ByokModal
+        isOpen={isByokOpen}
+        onClose={() => setIsByokOpen(false)}
+        onChange={(active) => setByokActive(active)}
+      />
     </div>
   );
 };

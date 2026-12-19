@@ -1,0 +1,24 @@
+{
+  "name": "CoverCraft — AI Cover Letter & ATS Studio",
+  "short_name": "CoverCraft",
+  "description": "Factually grounded AI cover letters, real-time ATS keyword intelligence, and executive PDF/LaTeX exports.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#131518",
+  "theme_color": "#131518",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/og-image.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg"
+    }
+  ]
+}

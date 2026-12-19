@@ -135,10 +135,15 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
+      chunkSizeWarningLimit: 650,
       rollupOptions: {
         output: {
           manualChunks: {
             react: ['react', 'react-dom'],
+            pdf: ['pdfjs-dist'],
+            docx: ['docx', 'mammoth'],
+            jspdf: ['jspdf'],
+            jszip: ['jszip'],
           },
         },
       },

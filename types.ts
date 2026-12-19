@@ -20,3 +20,56 @@ export interface Draft {
   coverLetter: string;
   createdAt: string;
 }
+
+export type ApplicationStatus = 'Saved' | 'Applied' | 'Interview' | 'Offer' | 'Rejected';
+
+export interface ApplicationRecord {
+  id: string;
+  companyName: string;
+  roleTitle: string;
+  jobUrl?: string;
+  status: ApplicationStatus;
+  atsScoreBefore?: number;
+  atsScoreAfter?: number;
+  missingKeywords?: string[];
+  personaId?: string;
+  personaName?: string;
+  coverLetter?: string;
+  followUpDate?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ResumePersona {
+  id: string;
+  name: string;
+  roleFocus: string;
+  content: string;
+  updatedAt: string;
+}
+
+export type OutreachFormat =
+  | 'cover-letter'
+  | 'linkedin-dm'
+  | 'cold-email'
+  | 'short-answer'
+  | 'thank-you';
+
+export type RewriteAction = 'shorten' | 'punchier' | 'quantify' | 'formal' | 'warm';
+
+export type BulletAngle = 'Impact & Metrics' | 'Technical Depth' | 'Leadership & Ownership';
+
+export interface BulletAngleSuggestion {
+  angle: BulletAngle;
+  text: string;
+}
+
+export type ByokProvider = 'groq' | 'openrouter';
+
+export interface ByokConfig {
+  provider: ByokProvider;
+  apiKey: string;
+  model?: string;
+  persist: boolean;
+}

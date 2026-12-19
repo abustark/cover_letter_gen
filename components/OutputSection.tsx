@@ -12,11 +12,23 @@ import {
 } from './icons';
 import { IconButton } from './UI';
 import { downloadEditorialPdf } from '../services/pdfExportService';
-import { generateInterviewQuestions } from '../services/interviewPrepService';
+import { generateInterviewQuestions, InterviewQuestion } from '../services/interviewPrepService';
 import { analyzeAtsSync } from '../services/atsEngine';
+import { verifyCoverLetterFactuality } from '../services/factualityVerifier';
+import { computeWordDiff } from '../services/diffService';
+import { downloadApplicationPacketZip } from '../services/packetExportService';
+import {
+  generateAiInterviewQuestions,
+  generateOutreachDraft,
+  rewriteSelectedText,
+} from '../services/geminiService';
+import { useAuth } from '../services/auth';
+import { OutreachFormat, RewriteAction, Tone } from '../types';
 
 interface OutputSectionProps {
   coverLetter: string;
+  previousCoverLetter?: string | null;
+  onUpdateCoverLetter?: (next: string) => void;
   isLoading: boolean;
   error: string | null;
   onRegenerate: () => void;
@@ -25,6 +37,7 @@ interface OutputSectionProps {
   companyName: string;
   resumeText?: string;
   jobText?: string;
+  tone?: Tone;
   generationMeta?: { provider?: string; model?: string; durationMs?: number } | null;
 }
 
@@ -60,6 +73,8 @@ const renderWithLinks = (text: string) => {
 
 export const OutputSection: React.FC<OutputSectionProps> = ({
   coverLetter,
+  previousCoverLetter,
+  onUpdateCoverLetter,
   onRegenerate,
   onSave,
   onClose,
@@ -68,8 +83,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   error,
   resumeText,
   jobText,
+  tone = 'Professional',
   generationMeta,
 }) => {
+  const { isAuthenticated, getValidToken } = useAuth();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -77,11 +94,119 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const [isInterviewPrepOpen, setIsInterviewPrepOpen] = useState(false);
   const [activeQuestionId, setActiveQuestionId] = useState<string>('q1');
   const [copiedAllPrep, setCopiedAllPrep] = useState(false);
+  const [viewMode, setViewMode] = useState<'preview' | 'edit' | 'diff'>('preview');
+  const [activeFormat, setActiveFormat] = useState<OutreachFormat>('cover-letter');
+  const [outreachCache, setOutreachCache] = useState<Record<string, string>>({});
+  const [outreachLoading, setOutreachLoading] = useState(false);
+  const [rewriteBusy, setRewriteBusy] = useState(false);
+  const [rewriteNotice, setRewriteNotice] = useState<string | null>(null);
+  const [aiQuestions, setAiQuestions] = useState<InterviewQuestion[] | null>(null);
+  const [aiPrepLoading, setAiPrepLoading] = useState(false);
+  const [aiPrepError, setAiPrepError] = useState<string | null>(null);
+  const [mockNotes, setMockNotes] = useState<Record<string, string>>({});
+  const [zipBusy, setZipBusy] = useState(false);
 
-  const interviewQuestions = useMemo(() => {
+  const staticQuestions = useMemo(() => {
     if (!resumeText?.trim() && !jobText?.trim()) return [];
     return generateInterviewQuestions(resumeText || '', jobText || '', companyName);
   }, [resumeText, jobText, companyName]);
+
+  const interviewQuestions = aiQuestions && aiQuestions.length > 0 ? aiQuestions : staticQuestions;
+
+  const factuality = useMemo(() => {
+    if (isLoading || !coverLetter?.trim() || !resumeText?.trim()) return null;
+    return verifyCoverLetterFactuality(coverLetter, resumeText, jobText || '');
+  }, [isLoading, coverLetter, resumeText, jobText]);
+
+  const diffTokens = useMemo(() => {
+    if (!previousCoverLetter || !coverLetter) return [];
+    return computeWordDiff(previousCoverLetter, coverLetter);
+  }, [previousCoverLetter, coverLetter]);
+
+  const handleAiCoach = async () => {
+    const token = getValidToken();
+    if (!isAuthenticated || !token || !resumeText?.trim() || !jobText?.trim()) {
+      setAiPrepError('Sign in with Google and provide resume + job description for AI coaching.');
+      return;
+    }
+    setAiPrepLoading(true);
+    setAiPrepError(null);
+    try {
+      const qs = await generateAiInterviewQuestions(resumeText, jobText, companyName, token);
+      setAiQuestions(qs);
+      if (qs[0]?.id) setActiveQuestionId(qs[0].id);
+    } catch (err) {
+      setAiPrepError(err instanceof Error ? err.message : 'AI coach unavailable right now.');
+    } finally {
+      setAiPrepLoading(false);
+    }
+  };
+
+  const handleSwitchFormat = async (fmt: OutreachFormat) => {
+    setActiveFormat(fmt);
+    if (fmt === 'cover-letter' || outreachCache[fmt]) return;
+    const token = getValidToken();
+    if (!isAuthenticated || !token || !resumeText?.trim() || !jobText?.trim()) {
+      setRewriteNotice('Sign in with Google with resume + job description to generate outreach formats.');
+      return;
+    }
+    setOutreachLoading(true);
+    setRewriteNotice(null);
+    try {
+      const text = await generateOutreachDraft(fmt, resumeText, jobText, companyName, tone as Tone, token);
+      setOutreachCache((prev) => ({ ...prev, [fmt]: text }));
+    } catch (err) {
+      setRewriteNotice(err instanceof Error ? err.message : 'Could not generate this format.');
+    } finally {
+      setOutreachLoading(false);
+    }
+  };
+
+  const handleRewriteAction = async (action: RewriteAction) => {
+    if (!onUpdateCoverLetter || !coverLetter.trim()) return;
+    const token = getValidToken();
+    if (!isAuthenticated || !token) {
+      setRewriteNotice('Sign in with Google to use AI inline rewrites.');
+      return;
+    }
+    const ta = document.getElementById('cover-letter-inline-editor') as HTMLTextAreaElement | null;
+    const selStart = ta?.selectionStart ?? 0;
+    const selEnd = ta?.selectionEnd ?? 0;
+    const hasSelection = selEnd > selStart;
+    const targetText = hasSelection ? coverLetter.slice(selStart, selEnd) : coverLetter;
+
+    setRewriteBusy(true);
+    setRewriteNotice(null);
+    try {
+      const rewritten = await rewriteSelectedText(targetText, action, resumeText || '', token);
+      if (hasSelection) {
+        onUpdateCoverLetter(coverLetter.slice(0, selStart) + rewritten + coverLetter.slice(selEnd));
+      } else {
+        onUpdateCoverLetter(rewritten);
+      }
+      setRewriteNotice(`Applied "${action}" rewrite.`);
+    } catch (err) {
+      setRewriteNotice(err instanceof Error ? err.message : 'Rewrite failed.');
+    } finally {
+      setRewriteBusy(false);
+    }
+  };
+
+  const handleDownloadPacketZip = async () => {
+    if (!coverLetter) return;
+    setZipBusy(true);
+    try {
+      await downloadApplicationPacketZip({
+        companyName,
+        coverLetter,
+        resumeText,
+        jobText,
+        interviewQuestions,
+      });
+    } finally {
+      setZipBusy(false);
+    }
+  };
 
   const coverLetterMatch = useMemo(() => {
     if (isLoading || !coverLetter?.trim() || !jobText?.trim()) return null;
@@ -272,6 +397,16 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               <FileIcon className="w-4 h-4 text-stone-600 dark:text-stone-300" />
             </IconButton>
 
+            <button
+              type="button"
+              onClick={handleDownloadPacketZip}
+              disabled={zipBusy}
+              title="Download Application Packet ZIP (Cover Letter PDF + Resume PDF + Interview Cheat Sheet)"
+              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors"
+            >
+              <span>{zipBusy ? '…' : 'ZIP'}</span>
+            </button>
+
             <IconButton label="Regenerate" onClick={onRegenerate}>
               <RegenerateIcon className="w-4 h-4 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100" />
             </IconButton>
@@ -352,6 +487,36 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   </label>
                 ))}
               </div>
+
+              {factuality && factuality.claims.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-stone-200/60 dark:border-stone-800/60 space-y-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-600 dark:text-stone-300">
+                      Automated Claim Cross-Check
+                    </span>
+                    <span className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400">
+                      {factuality.confidenceScore}% grounded ({factuality.verifiedCount} verified
+                      {factuality.reviewCount > 0 ? `, ${factuality.reviewCount} review` : ''})
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {factuality.claims.map((c, idx) => (
+                      <span
+                        key={idx}
+                        title={c.sourceHint}
+                        className={`px-2 py-0.5 rounded-md text-[10.5px] font-mono border ${
+                          c.status === 'verified'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60'
+                            : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300/70 dark:border-amber-700/60'
+                        }`}
+                      >
+                        {c.status === 'verified' ? '✓ ' : '⚠ '}
+                        {c.claim}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -460,11 +625,38 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                           </p>
                         </div>
                       </div>
+                      <textarea
+                        rows={2}
+                        value={mockNotes[q.id] || ''}
+                        onChange={(e) =>
+                          setMockNotes((prev) => ({ ...prev, [q.id]: e.target.value }))
+                        }
+                        placeholder="Practice your spoken answer here…"
+                        className="w-full text-[11.5px] p-2 rounded-lg bg-white dark:bg-stone-950/60 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500/30 resize-none"
+                      />
                     </div>
                   )}
                 </div>
               );
             })}
+            <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+              <button
+                type="button"
+                onClick={handleAiCoach}
+                disabled={aiPrepLoading}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-60 transition-colors"
+              >
+                {aiPrepLoading ? (
+                  <SpinnerIcon className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <SparklesIcon className="w-3.5 h-3.5" />
+                )}
+                <span>{aiQuestions ? 'Refresh AI Coach Q&A' : 'Upgrade with AI Coach'}</span>
+              </button>
+              {aiPrepError && (
+                <span className="text-[11px] text-amber-800 dark:text-amber-300">{aiPrepError}</span>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -526,15 +718,160 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
             </div>
           )}
 
-          {/* Rendered Letter (supports live SSE streaming) */}
+          {/* Rendered Letter (supports live SSE streaming, Edit, Diff & Outreach formats) */}
           {!error && Boolean(coverLetter) && (
-            <div className="p-4 sm:p-12 overflow-y-auto">
-              <article className="doc-surface px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
-                {renderWithLinks(coverLetter)}
-                {isLoading && (
-                  <span className="inline-block w-2 h-4 ml-1 align-middle bg-amber-600 dark:bg-amber-400 animate-pulse rounded-xs" />
-                )}
-              </article>
+            <div className="p-4 sm:p-12 overflow-y-auto space-y-4">
+              {/* Format & View Mode Toolbar */}
+              {!isLoading && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-stone-200/70 dark:border-stone-800/70">
+                  <div className="flex flex-wrap gap-1">
+                    {(
+                      [
+                        ['cover-letter', 'Cover Letter'],
+                        ['linkedin-dm', 'LinkedIn DM'],
+                        ['cold-email', 'Cold Email'],
+                        ['short-answer', 'Why Us?'],
+                        ['thank-you', 'Thank-You'],
+                      ] as Array<[OutreachFormat, string]>
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleSwitchFormat(id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                          activeFormat === id
+                            ? 'bg-amber-500 text-stone-950 shadow-2xs'
+                            : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200/80 dark:hover:bg-stone-700'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeFormat === 'cover-letter' && (
+                    <div className="flex items-center gap-1 bg-stone-100 dark:bg-stone-800 p-0.5 rounded-lg self-start sm:self-auto">
+                      {(['preview', 'edit', 'diff'] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          disabled={m === 'diff' && !previousCoverLetter}
+                          onClick={() => setViewMode(m)}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize transition-colors disabled:opacity-40 ${
+                            viewMode === m
+                              ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xs'
+                              : 'text-stone-500 dark:text-stone-400'
+                          }`}
+                        >
+                          {m === 'diff' ? 'Compare' : m}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeFormat === 'cover-letter' && viewMode === 'edit' && !isLoading && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] mr-1">
+                    AI Rewrite Selection:
+                  </span>
+                  {(['shorten', 'punchier', 'quantify', 'formal', 'warm'] as RewriteAction[]).map(
+                    (act) => (
+                      <button
+                        key={act}
+                        type="button"
+                        disabled={rewriteBusy}
+                        onClick={() => handleRewriteAction(act)}
+                        className="px-2 py-1 rounded-md font-semibold capitalize bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
+                      >
+                        {act}
+                      </button>
+                    )
+                  )}
+                  {rewriteBusy && <SpinnerIcon className="w-3.5 h-3.5 animate-spin text-amber-600" />}
+                </div>
+              )}
+
+              {rewriteNotice && (
+                <div className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">
+                  {rewriteNotice}
+                </div>
+              )}
+
+              <div aria-live="polite" className="sr-only">
+                {!isLoading && coverLetter ? 'Cover letter generation complete.' : ''}
+              </div>
+
+              {activeFormat !== 'cover-letter' ? (
+                <article className="doc-surface px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-7 text-[14.5px] whitespace-pre-wrap font-sans bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
+                  {outreachLoading ? (
+                    <span className="inline-flex items-center gap-2 text-stone-500 text-xs">
+                      <SpinnerIcon className="w-4 h-4 animate-spin" />
+                      Generating {activeFormat.replace('-', ' ')}…
+                    </span>
+                  ) : (
+                    outreachCache[activeFormat] || 'Click the format tab to synthesize tailored copy.'
+                  )}
+                </article>
+              ) : viewMode === 'edit' && onUpdateCoverLetter ? (
+                <textarea
+                  id="cover-letter-inline-editor"
+                  rows={18}
+                  value={coverLetter}
+                  onChange={(e) => onUpdateCoverLetter(e.target.value)}
+                  className="doc-surface block w-full px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] font-serif bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-amber-300/80 dark:border-amber-700/60 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                />
+              ) : viewMode === 'diff' && previousCoverLetter ? (
+                <article className="doc-surface px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] whitespace-pre-wrap font-serif bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80 space-y-3">
+                  <div className="flex items-center justify-between text-[11px] font-sans pb-2 border-b border-stone-200 dark:border-stone-800">
+                    <span className="text-stone-500">
+                      <span className="text-rose-600 dark:text-rose-400 font-semibold">Removed</span> ·{' '}
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Added</span>
+                    </span>
+                    {onUpdateCoverLetter && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUpdateCoverLetter(previousCoverLetter);
+                          setViewMode('preview');
+                        }}
+                        className="px-2.5 py-1 rounded-md bg-stone-200 dark:bg-stone-800 font-semibold hover:bg-stone-300 dark:hover:bg-stone-700"
+                      >
+                        Restore Previous
+                      </button>
+                    )}
+                  </div>
+                  <div>
+                    {diffTokens.map((tok, idx) =>
+                      tok.type === 'added' ? (
+                        <ins
+                          key={idx}
+                          className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 no-underline rounded-xs px-0.5"
+                        >
+                          {tok.value}
+                        </ins>
+                      ) : tok.type === 'removed' ? (
+                        <del
+                          key={idx}
+                          className="bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 rounded-xs px-0.5"
+                        >
+                          {tok.value}
+                        </del>
+                      ) : (
+                        <span key={idx}>{tok.value}</span>
+                      )
+                    )}
+                  </div>
+                </article>
+              ) : (
+                <article className="doc-surface px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
+                  {renderWithLinks(coverLetter)}
+                  {isLoading && (
+                    <span className="inline-block w-2 h-4 ml-1 align-middle bg-amber-600 dark:bg-amber-400 animate-pulse rounded-xs" />
+                  )}
+                </article>
+              )}
             </div>
           )}
         </div>

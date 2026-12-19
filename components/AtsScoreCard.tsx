@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { analyzeAtsSync, AtsAnalysisResult } from '../services/atsEngine';
-import { suggestKeywordBullet } from '../services/geminiService';
+import { suggestKeywordBullet, suggestKeywordBullets3Angles } from '../services/geminiService';
+import { BulletAngleSuggestion } from '../types';
 import { useAuth } from '../services/auth';
 import { SparklesIcon, CopyIcon, CheckIcon, ChevronDownIcon, RegenerateIcon, SpinnerIcon } from './icons';
 
@@ -88,12 +89,14 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
   const [editablePhrase, setEditablePhrase] = useState('');
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [angleOptions, setAngleOptions] = useState<BulletAngleSuggestion[]>([]);
   const [copiedKeyword, setCopiedKeyword] = useState<string | null>(null);
   const [injectedKeyword, setInjectedKeyword] = useState<string | null>(null);
 
   const selectKeyword = (kw: string | null) => {
     setSelectedKeyword(kw);
     setAiError(null);
+    setAngleOptions([]);
     if (kw) {
       const options = buildVariedPhrasingOptions(kw);
       setPhraseIndex(0);
@@ -132,6 +135,26 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
       setEditablePhrase(options[nextIdx]);
       const errMsg = err instanceof Error ? err.message : 'Could not tailor bullet right now.';
       setAiError(`${errMsg} (Applied domain-tailored style above — click to cycle or retry).`);
+    } finally {
+      setIsGeneratingAi(false);
+    }
+  };
+
+  const handleMultiAngles = async () => {
+    if (!selectedKeyword) return;
+    const token = getValidToken();
+    if (!isAuthenticated || !token) {
+      setAiError('Sign in with Google to generate 3 AI bullet angles.');
+      return;
+    }
+    setIsGeneratingAi(true);
+    setAiError(null);
+    try {
+      const angles = await suggestKeywordBullets3Angles(selectedKeyword, resumeText, jobText, token);
+      setAngleOptions(angles);
+      if (angles[0]?.text) setEditablePhrase(angles[0].text);
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Could not generate 3 angles right now.');
     } finally {
       setIsGeneratingAi(false);
     }
@@ -249,6 +272,12 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
             <SparklesIcon className="w-3 h-3 text-amber-500" />
             {analysis.quantifiable_metrics_count} quantifiable metrics
           </span>
+
+          {typeof analysis.semantic_score === 'number' && analysis.semantic_score > 0 && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/60 font-mono text-[10.5px] sm:text-[11px] text-sky-800 dark:text-sky-300">
+              Semantic fit: {analysis.semantic_score}%
+            </span>
+          )}
         </div>
 
         {/* Expandable keyword breakdown */}
@@ -334,6 +363,28 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                       <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">{aiError}</p>
                     )}
 
+                    {angleOptions.length > 0 && (
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {angleOptions.map((opt) => (
+                          <button
+                            key={opt.angle}
+                            type="button"
+                            onClick={() => setEditablePhrase(opt.text)}
+                            className={`text-left p-2 rounded-lg border text-[11px] leading-snug transition-colors ${
+                              editablePhrase === opt.text
+                                ? 'border-amber-500 bg-amber-100/70 dark:bg-amber-900/40 text-stone-900 dark:text-stone-100'
+                                : 'border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 text-stone-600 dark:text-stone-300 hover:border-amber-400'
+                            }`}
+                          >
+                            <span className="block text-[9.5px] font-mono uppercase tracking-wider font-bold text-amber-800 dark:text-amber-300 mb-0.5">
+                              {opt.angle}
+                            </span>
+                            {opt.text}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <button
@@ -360,6 +411,16 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                             <SparklesIcon className="w-3 h-3 text-amber-700 dark:text-amber-300" />
                           )}
                           <span>{isGeneratingAi ? 'Tailoring…' : 'AI Tailor'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleMultiAngles}
+                          disabled={isGeneratingAi}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800/70 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer"
+                          title="Generate 3 bullet angles (Impact, Technical, Leadership)"
+                        >
+                          <span>3 Angles</span>
                         </button>
                       </div>
 

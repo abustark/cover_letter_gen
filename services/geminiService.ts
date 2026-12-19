@@ -1,4 +1,13 @@
-import { GenerationMode, JobDescriptionInputType, Tone } from '../types';
+import {
+  BulletAngleSuggestion,
+  GenerationMode,
+  JobDescriptionInputType,
+  OutreachFormat,
+  RewriteAction,
+  Tone,
+} from '../types';
+import { buildByokHeaders } from './byok';
+import type { InterviewQuestion } from './interviewPrepService';
 
 export interface GenerationResult {
   text: string;
@@ -100,6 +109,7 @@ export const generateCoverLetter = async (
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
+      ...buildByokHeaders(),
     },
     body: JSON.stringify({
       type: 'generate',
@@ -268,6 +278,7 @@ export const suggestKeywordBullet = async (
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
+      ...buildByokHeaders(),
     },
     body: JSON.stringify({
       type: 'suggest-bullet',
@@ -293,4 +304,168 @@ export const suggestKeywordBullet = async (
     throw new Error('Empty AI suggestion returned.');
   }
   return raw.endsWith('.') ? raw : `${raw}.`;
+};
+
+function stripJsonFence(raw: string): string {
+  return raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/i, '').trim();
+}
+
+/**
+ * Generate 3 distinct resume bullet angles (Impact & Metrics, Technical Depth, Leadership)
+ * in a single fast request for a missing ATS keyword.
+ */
+export const suggestKeywordBullets3Angles = async (
+  keyword: string,
+  resume: string,
+  jobDescription: string,
+  token: string
+): Promise<BulletAngleSuggestion[]> => {
+  if (!keyword.trim() || !resume.trim()) {
+    throw new Error('Keyword and resume text are required.');
+  }
+  if (!token) {
+    throw new Error('Please sign in with Google to use AI bullet synthesis.');
+  }
+
+  const response = await fetch('/api/openrouter', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...buildByokHeaders(),
+    },
+    body: JSON.stringify({
+      type: 'suggest-bullet',
+      keyword: keyword.trim(),
+      resume,
+      jobDescription,
+      multi: true,
+    }),
+  });
+
+  const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
+  if (!response.ok || !data?.text) {
+    throw new Error(data?.error || `AI multi-angle suggestion failed (${response.status}).`);
+  }
+
+  const parsed = JSON.parse(stripJsonFence(data.text)) as Array<{ angle?: string; text?: string }>;
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('Invalid multi-angle response format.');
+  }
+  const allowed: BulletAngleSuggestion['angle'][] = [
+    'Impact & Metrics',
+    'Technical Depth',
+    'Leadership & Ownership',
+  ];
+  return parsed.slice(0, 3).map((item, idx) => {
+    const clean = (item.text || '').trim().replace(/^[-•*]\s+/, '').replace(/^["']|["']$/g, '').trim();
+    return {
+      angle: (allowed.includes(item.angle as any) ? item.angle : allowed[idx]) as BulletAngleSuggestion['angle'],
+      text: clean.endsWith('.') ? clean : `${clean}.`,
+    };
+  });
+};
+
+/**
+ * Rewrite a highlighted passage in-place (shorten, punchier, quantify, formal, warm).
+ */
+export const rewriteSelectedText = async (
+  selection: string,
+  action: RewriteAction,
+  resume: string,
+  token: string
+): Promise<string> => {
+  if (!selection.trim()) throw new Error('Select text to rewrite.');
+  if (!token) throw new Error('Please sign in with Google to use AI rewrite.');
+
+  const response = await fetch('/api/openrouter', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...buildByokHeaders(),
+    },
+    body: JSON.stringify({ type: 'rewrite', selection: selection.trim(), action, resume }),
+  });
+
+  const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
+  if (!response.ok || !data?.text?.trim()) {
+    throw new Error(data?.error || `Rewrite failed (${response.status}).`);
+  }
+  return data.text.trim();
+};
+
+/**
+ * Generate 5 AI-powered interview questions with STAR talking points grounded in resume & JD.
+ */
+export const generateAiInterviewQuestions = async (
+  resume: string,
+  jobDescription: string,
+  companyName: string,
+  token: string
+): Promise<InterviewQuestion[]> => {
+  if (!token) throw new Error('Please sign in with Google to run AI Interview Coach.');
+
+  const response = await fetch('/api/openrouter', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...buildByokHeaders(),
+    },
+    body: JSON.stringify({
+      type: 'interview-prep',
+      resume,
+      jobDescription,
+      companyName: companyName?.trim() || undefined,
+    }),
+  });
+
+  const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
+  if (!response.ok || !data?.text) {
+    throw new Error(data?.error || `AI Interview Coach failed (${response.status}).`);
+  }
+
+  const parsed = JSON.parse(stripJsonFence(data.text)) as InterviewQuestion[];
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('Could not parse AI interview questions.');
+  }
+  return parsed.slice(0, 5);
+};
+
+/**
+ * Generate companion outreach formats (LinkedIn DM, Cold Email, Short Answer, Thank-You Email).
+ */
+export const generateOutreachDraft = async (
+  format: Exclude<OutreachFormat, 'cover-letter'>,
+  resume: string,
+  jobDescription: string,
+  companyName: string,
+  tone: Tone,
+  token: string
+): Promise<string> => {
+  if (!token) throw new Error('Please sign in with Google to generate outreach copy.');
+
+  const response = await fetch('/api/openrouter', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...buildByokHeaders(),
+    },
+    body: JSON.stringify({
+      type: 'outreach',
+      format,
+      resume,
+      jobDescription,
+      companyName: companyName?.trim() || undefined,
+      tone,
+    }),
+  });
+
+  const data = (await response.json().catch(() => null)) as OpenRouterApiResponse | null;
+  if (!response.ok || !data?.text?.trim()) {
+    throw new Error(data?.error || `Outreach generation failed (${response.status}).`);
+  }
+  return data.text.trim();
 };
