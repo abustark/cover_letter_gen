@@ -10,6 +10,7 @@
 
 import JSZip from 'jszip';
 import { generateEditorialPdfBlob } from './pdfExportService';
+import { generateAtsResumePdfBlob } from './resumeExportService';
 import { generateInterviewQuestions, InterviewQuestion } from './interviewPrepService';
 
 export async function downloadApplicationPacketZip(options: {
@@ -37,7 +38,6 @@ export async function downloadApplicationPacketZip(options: {
   // 2. Tailored Resume PDF (if provided)
   if (options.resumeText?.trim()) {
     try {
-      const { generateAtsResumePdfBlob } = await import('./resumeExportService');
       const resumePdf = await generateAtsResumePdfBlob({
         resumeText: options.resumeText,
         latexSource: options.originalLatex,

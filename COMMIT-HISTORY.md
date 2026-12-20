@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.1`** (current head is `2.6.0` — see below)
+> - **`main` → `2.6.2`** (current head is `2.6.1` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.1 - split docx/mammoth vendor chunks and clean resumeExportService import warning
+
+- **Date**: 2026-12-20
+- **Why**: resolve the two non-blocking Vite/Rollup build notices reported during `v2.6.0` verification (`docx` + `mammoth` combined at 849 kB, and mixed static/dynamic import of `services/resumeExportService.ts`).
+- **Changes**:
+  - `vite.config.ts`: split `docx` and `mammoth` into separate `manualChunks` so upload parsing and `.docx` export download independently with smaller chunks.
+  - `services/packetExportService.ts`: switched `generateAtsResumePdfBlob` to a static import matching `components/InputSection.tsx`.
+  - Synchronized version metadata to `2.6.1` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.0 - align responsive mobile and desktop UI across all new v2.5.10 features
 

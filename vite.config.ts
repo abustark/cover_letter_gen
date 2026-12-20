@@ -141,7 +141,8 @@ export default defineConfig(({ mode }) => {
           manualChunks: {
             react: ['react', 'react-dom'],
             pdf: ['pdfjs-dist'],
-            docx: ['docx', 'mammoth'],
+            docx: ['docx'],
+            mammoth: ['mammoth'],
             jspdf: ['jspdf'],
             jszip: ['jszip'],
           },
