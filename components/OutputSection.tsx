@@ -41,6 +41,40 @@ interface OutputSectionProps {
   splitPane?: boolean;
 }
 
+const OUTREACH_META: Record<
+  Exclude<OutreachFormat, 'cover-letter'>,
+  { label: string; subtitle: string; badge: string }
+> = {
+  'linkedin-dm': {
+    label: 'LinkedIn DM',
+    subtitle: 'Short recruiter connection note',
+    badge: '≤ 300 chars',
+  },
+  'cold-email': {
+    label: 'Cold Email',
+    subtitle: 'Direct hiring-manager outreach',
+    badge: 'Subject + Body',
+  },
+  'short-answer': {
+    label: 'Why Us?',
+    subtitle: 'Application form paragraph',
+    badge: '100–140 words',
+  },
+  'thank-you': {
+    label: 'Thank-You Email',
+    subtitle: 'Post-interview follow-up note',
+    badge: 'Subject + Body',
+  },
+};
+
+function parseEmailSubjectAndBody(raw: string): { subject: string | null; body: string } {
+  const match = raw.match(/^\s*Subject:\s*(.+?)(?:\r?\n\s*\r?\n|\r?\n)([\s\S]*)$/i);
+  if (match) {
+    return { subject: match[1].trim(), body: match[2].trim() };
+  }
+  return { subject: null, body: raw.trim() };
+}
+
 const CHECKLIST_ITEMS = [
   { id: 'company_role', label: 'Target employer and exact job title are verified' },
   { id: 'claims_match', label: 'All career accomplishments strictly match your resume' },
@@ -107,6 +141,12 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const [mockNotes, setMockNotes] = useState<Record<string, string>>({});
   const [zipBusy, setZipBusy] = useState(false);
   const [isFocusMode, setIsFocusMode] = useState(false);
+  const [copiedSubject, setCopiedSubject] = useState(false);
+
+  // Clear cached outreach drafts when the target job, company, or resume changes
+  useEffect(() => {
+    setOutreachCache({});
+  }, [resumeText, jobText, companyName]);
 
   const wordCount = useMemo(
     () => (coverLetter?.trim() ? coverLetter.trim().split(/\s+/).length : 0),
@@ -167,9 +207,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
     }
   };
 
-  const handleSwitchFormat = async (fmt: OutreachFormat) => {
+  const handleSwitchFormat = async (fmt: OutreachFormat, forceRefresh = false) => {
     setActiveFormat(fmt);
-    if (fmt === 'cover-letter' || outreachCache[fmt]) return;
+    setCopiedSubject(false);
+    if (fmt === 'cover-letter' || (!forceRefresh && outreachCache[fmt])) return;
     const token = getValidToken();
     if (!isAuthenticated || !token || !resumeText?.trim() || !jobText?.trim()) {
       setRewriteNotice('Sign in with Google with resume + job description to generate outreach formats.');
@@ -184,6 +225,16 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
       setRewriteNotice(err instanceof Error ? err.message : 'Could not generate this format.');
     } finally {
       setOutreachLoading(false);
+    }
+  };
+
+  const handleCopySubject = async (subject: string) => {
+    try {
+      await navigator.clipboard.writeText(subject);
+      setCopiedSubject(true);
+      setTimeout(() => setCopiedSubject(false), 1800);
+    } catch {
+      // Clipboard unavailable
     }
   };
 
@@ -333,37 +384,155 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
     : 'Tailored Cover Letter';
 
   const manuscriptBody =
-    activeFormat !== 'cover-letter' ? (
-      <article className="doc-surface px-4 sm:px-10 py-5 sm:py-10 text-stone-900 dark:text-stone-100 leading-7 text-[14.5px] whitespace-pre-wrap font-sans bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80 space-y-3">
-        {outreachLoading ? (
-          <span className="inline-flex items-center gap-2 text-stone-500 text-xs">
-            <SpinnerIcon className="w-4 h-4 animate-spin" />
-            Generating {activeFormat.replace('-', ' ')}…
-          </span>
-        ) : outreachCache[activeFormat] ? (
-          <>
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70 dark:border-stone-800 text-[11px]">
-              <span className="font-mono uppercase tracking-wider text-stone-400 tabular-nums">
-                {activeFormat === 'linkedin-dm'
-                  ? `${outreachCache[activeFormat].length} / 300 chars`
-                  : activeFormat.replace('-', ' ')}
-              </span>
+    activeFormat !== 'cover-letter' ? (() => {
+      const meta = OUTREACH_META[activeFormat];
+      const rawDraft = outreachCache[activeFormat] || '';
+      const isEmailFormat = activeFormat === 'cold-email' || activeFormat === 'thank-you';
+      const parsedEmail = isEmailFormat && rawDraft ? parseEmailSubjectAndBody(rawDraft) : null;
+      const charCount = rawDraft.length;
+      const isOverLinkedinLimit = activeFormat === 'linkedin-dm' && charCount > 300;
+      const wordCountOutreach = rawDraft.trim() ? rawDraft.trim().split(/\s+/).length : 0;
+
+      return (
+        <article className="doc-surface overflow-hidden bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-2xl shadow-xs border border-stone-200/85 dark:border-stone-800/85">
+          {/* Bespoke Outreach Card Header */}
+          <div className="px-4 sm:px-6 py-4 bg-stone-50/90 dark:bg-zinc-900/80 border-b border-stone-200/80 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                <span className="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50">
+                  {meta.label}
+                </span>
+                <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70">
+                  {meta.badge}
+                </span>
+              </div>
+              <p className="text-[11.5px] text-stone-500 dark:text-stone-400">
+                {meta.subtitle}
+                {companyName?.trim() ? ` · ${companyName.trim()}` : ''}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800 font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700"
+                disabled={outreachLoading}
+                onClick={() => handleSwitchFormat(activeFormat, true)}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200/90 dark:border-stone-700 hover:border-stone-400 dark:hover:border-stone-500 disabled:opacity-50 transition-colors"
               >
-                {copied ? <CheckIcon className="w-3 h-3 text-emerald-500" /> : <CopyIcon className="w-3 h-3" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
+                <RegenerateIcon className={`w-3.5 h-3.5 ${outreachLoading ? 'animate-spin' : ''}`} />
+                <span>{rawDraft ? 'Regenerate' : 'Generate'}</span>
               </button>
+
+              {rawDraft && !outreachLoading && (
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white transition-colors"
+                >
+                  {copied ? (
+                    <CheckIcon className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
+                  ) : (
+                    <CopyIcon className="w-3.5 h-3.5" />
+                  )}
+                  <span>{copied ? 'Copied!' : 'Copy'}</span>
+                </button>
+              )}
             </div>
-            <div>{outreachCache[activeFormat]}</div>
-          </>
-        ) : (
-          'Click the format tab to synthesize tailored copy.'
-        )}
-      </article>
-    ) : viewMode === 'edit' && onUpdateCoverLetter ? (
+          </div>
+
+          {/* Card Body */}
+          <div className="p-4 sm:p-7 space-y-4">
+            {outreachLoading ? (
+              <div className="space-y-3 py-2" aria-label={`Generating ${meta.label}`}>
+                <div className="inline-flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1">
+                  <SpinnerIcon className="w-3.5 h-3.5 animate-spin text-amber-600 dark:text-amber-400" />
+                  <span>Drafting tailored {meta.label}…</span>
+                </div>
+                <div className="h-3 w-40 rounded-full skeleton-shimmer" />
+                <div className="h-2.5 w-full rounded-full skeleton-shimmer" />
+                <div className="h-2.5 w-[92%] rounded-full skeleton-shimmer" />
+                <div className="h-2.5 w-[78%] rounded-full skeleton-shimmer" />
+              </div>
+            ) : rawDraft ? (
+              <>
+                {/* LinkedIn DM live character meter */}
+                {activeFormat === 'linkedin-dm' && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                      <span
+                        className={
+                          isOverLinkedinLimit
+                            ? 'text-amber-700 dark:text-amber-400 font-semibold'
+                            : 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                        }
+                      >
+                        {charCount} / 300 characters
+                      </span>
+                      <span className="text-stone-400 dark:text-stone-500">
+                        {isOverLinkedinLimit ? 'Slightly long — tap Regenerate' : 'Fits connection note'}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-stone-200/80 dark:bg-stone-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          isOverLinkedinLimit ? 'bg-amber-500' : 'bg-emerald-500'
+                        }`}
+                        style={{ width: `${Math.min(100, Math.round((charCount / 300) * 100))}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Subject line bar for emails */}
+                {parsedEmail?.subject && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-stone-100/85 dark:bg-zinc-800/70 border border-stone-200/80 dark:border-zinc-700/70">
+                    <div className="min-w-0">
+                      <span className="block text-[9.5px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500 mb-0.5">
+                        Subject Line
+                      </span>
+                      <p className="text-xs sm:text-[13px] font-semibold text-stone-900 dark:text-stone-100 break-words">
+                        {parsedEmail.subject}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopySubject(parsedEmail.subject!)}
+                      className="inline-flex items-center justify-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-zinc-900 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 flex-shrink-0 self-start sm:self-center"
+                    >
+                      {copiedSubject ? (
+                        <CheckIcon className="w-3 h-3 text-emerald-500" />
+                      ) : (
+                        <CopyIcon className="w-3 h-3" />
+                      )}
+                      <span>{copiedSubject ? 'Copied' : 'Copy Subject'}</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="text-stone-900 dark:text-stone-100 leading-7 sm:leading-8 text-[14.5px] sm:text-[15.5px] whitespace-pre-wrap font-sans">
+                  {parsedEmail ? parsedEmail.body : rawDraft}
+                </div>
+
+                {!isEmailFormat && activeFormat !== 'linkedin-dm' && wordCountOutreach > 0 && (
+                  <div className="pt-2 border-t border-stone-200/60 dark:border-stone-800/60 text-[11px] font-mono tabular-nums text-stone-400 dark:text-stone-500">
+                    {wordCountOutreach} words · Ready to paste
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="py-6 text-center space-y-2">
+                <p className="text-xs sm:text-sm font-medium text-stone-600 dark:text-stone-300">
+                  No {meta.label} draft yet.
+                </p>
+                <p className="text-[11.5px] text-stone-400 dark:text-stone-500">
+                  Tap <strong>Generate</strong> above to synthesize verified copy for this format.
+                </p>
+              </div>
+            )}
+          </div>
+        </article>
+      );
+    })() : viewMode === 'edit' && onUpdateCoverLetter ? (
       <textarea
         id={isFocusMode ? 'cover-letter-focus-editor' : 'cover-letter-inline-editor'}
         rows={isFocusMode ? 22 : 18}
@@ -733,23 +902,35 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopyAllPrep}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-950 dark:text-amber-100 bg-amber-200/90 dark:bg-amber-900/60 hover:bg-amber-300 dark:hover:bg-amber-800/80 dark:hover:text-amber-50 border border-amber-300 dark:border-amber-700 transition-colors shadow-2xs self-start sm:self-auto"
-            >
-              {copiedAllPrep ? (
-                <>
-                  <CheckIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                  <span>Copied All Questions!</span>
-                </>
-              ) : (
-                <>
-                  <CopyIcon className="w-3.5 h-3.5 text-amber-800 dark:text-amber-300" />
-                  <span>Copy All Q&A</span>
-                </>
-              )}
-            </button>
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyAllPrep}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-950 dark:text-amber-100 bg-amber-200/90 dark:bg-amber-900/60 hover:bg-amber-300 dark:hover:bg-amber-800/80 dark:hover:text-amber-50 border border-amber-300 dark:border-amber-700 transition-colors shadow-2xs whitespace-nowrap"
+              >
+                {copiedAllPrep ? (
+                  <>
+                    <CheckIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
+                    <span>Copied All!</span>
+                  </>
+                ) : (
+                  <>
+                    <CopyIcon className="w-3.5 h-3.5 text-amber-800 dark:text-amber-300 flex-shrink-0" />
+                    <span>Copy All Q&A</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsInterviewPrepOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white/90 dark:bg-stone-900/80 hover:bg-stone-100 dark:hover:bg-stone-800 border border-amber-300/70 dark:border-amber-800/70 transition-colors shadow-2xs whitespace-nowrap"
+                title="Collapse interview readiness card"
+              >
+                <CloseIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>Hide Prep</span>
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -828,12 +1009,12 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 </div>
               );
             })}
-            <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-amber-200/60 dark:border-amber-900/50">
               <button
                 type="button"
                 onClick={handleAiCoach}
                 disabled={aiPrepLoading}
-                className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-60 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] w-full sm:w-auto px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-60 transition-colors"
               >
                 {aiPrepLoading ? (
                   <SpinnerIcon className="w-3.5 h-3.5 animate-spin" />
@@ -842,9 +1023,19 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 )}
                 <span>{aiQuestions ? 'Refresh AI Coach Q&A' : 'Upgrade with AI Coach'}</span>
               </button>
-              {aiPrepError && (
-                <span className="text-[11px] text-amber-800 dark:text-amber-300">{aiPrepError}</span>
-              )}
+
+              <div className="flex items-center justify-between sm:justify-end gap-3">
+                {aiPrepError && (
+                  <span className="text-[11px] text-amber-800 dark:text-amber-300">{aiPrepError}</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsInterviewPrepOpen(false)}
+                  className="text-xs font-semibold text-amber-900/80 dark:text-amber-300/90 hover:text-stone-900 dark:hover:text-stone-100 px-2.5 py-1.5 rounded-lg hover:bg-amber-200/50 dark:hover:bg-amber-900/40 transition-colors whitespace-nowrap ml-auto"
+                >
+                  Collapse Prep ↑
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -929,51 +1120,65 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
             <div className="p-4 sm:p-8 md:p-11 overflow-y-auto space-y-4 sm:space-y-5">
               {/* Format & View Mode Toolbar */}
               {!isLoading && (
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-stone-200/70 dark:border-stone-800/70">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    {(
-                      [
-                        ['cover-letter', 'Cover Letter'],
-                        ['linkedin-dm', 'LinkedIn DM'],
-                        ['cold-email', 'Cold Email'],
-                        ['short-answer', 'Why Us?'],
-                        ['thank-you', 'Thank-You'],
-                      ] as Array<[OutreachFormat, string]>
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => handleSwitchFormat(id)}
-                        className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
-                          activeFormat === id
-                            ? 'bg-amber-500 text-stone-950 shadow-2xs'
-                            : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700/60 hover:bg-stone-200/80 dark:hover:bg-stone-700'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {activeFormat === 'cover-letter' && (
-                    <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 w-full sm:w-auto bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/60 dark:border-stone-700/60 flex-shrink-0">
-                      {(['preview', 'edit', 'diff'] as const).map((m) => (
-                        <button
-                          key={m}
-                          type="button"
-                          disabled={m === 'diff' && !previousCoverLetter}
-                          onClick={() => setViewMode(m)}
-                          className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors disabled:opacity-40 ${
-                            viewMode === m
-                              ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xs'
-                              : 'text-stone-500 dark:text-stone-400'
-                          }`}
-                        >
-                          {m === 'diff' ? 'Compare' : m}
-                        </button>
-                      ))}
+                <div className="space-y-3 pb-3.5 border-b border-stone-200/70 dark:border-stone-800/70">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="space-y-1.5 w-full lg:w-auto">
+                      <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
+                        Output Format
+                      </div>
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                        {(
+                          [
+                            ['cover-letter', 'Cover Letter'],
+                            ['linkedin-dm', 'LinkedIn DM'],
+                            ['cold-email', 'Cold Email'],
+                            ['short-answer', 'Why Us?'],
+                            ['thank-you', 'Thank-You'],
+                          ] as Array<[OutreachFormat, string]>
+                        ).map(([id, label]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => handleSwitchFormat(id)}
+                            className={`inline-flex items-center justify-center min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all active:scale-[0.98] ${
+                              id === 'cover-letter' ? 'col-span-2 sm:col-span-1' : ''
+                            } ${
+                              activeFormat === id
+                                ? 'bg-amber-500 text-stone-950 shadow-2xs ring-1 ring-amber-400/70'
+                                : 'bg-stone-100/90 dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700/70 hover:bg-stone-200/70 dark:hover:bg-stone-700'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  )}
+
+                    {activeFormat === 'cover-letter' && (
+                      <div className="space-y-1.5 w-full sm:w-auto flex-shrink-0">
+                        <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500 lg:text-right">
+                          View
+                        </div>
+                        <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 w-full sm:w-auto bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/60 dark:border-stone-700/60">
+                          {(['preview', 'edit', 'diff'] as const).map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              disabled={m === 'diff' && !previousCoverLetter}
+                              onClick={() => setViewMode(m)}
+                              className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors disabled:opacity-40 ${
+                                viewMode === m
+                                  ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xs'
+                                  : 'text-stone-500 dark:text-stone-400'
+                              }`}
+                            >
+                              {m === 'diff' ? 'Compare' : m}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 

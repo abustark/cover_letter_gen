@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.7`** (current head is `2.6.6` — see below)
+> - **`main` → `2.6.8`** (current head is `2.6.7` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.7 - fix outreach gibberish, redesign outreach cards, and add inline Interview Prep collapse
+
+- **Date**: 2026-12-20
+- **Why**: owner shared screenshots showing LinkedIn DM / outreach tabs outputting raw character-counting scratchpad (`52 space\n53 A\n54 t...`), requested a cleaner design for the format switcher & outreach cards, and asked for a collapse/`Hide Prep` button directly inside the Interview Prep card.
+- **Changes**:
+  - `api/openrouter.ts`: fixed the exact root cause of gibberish in all 4 outreach formats (`linkedin-dm`, `cold-email`, `short-answer`, `thank-you`) — routed outreach to `qwen/qwen3.8-27b` (`GROQ_BULLET_MODEL`) with `maxTokens: 1200`, explicitly passed `reasoning_effort: 'low'` for Groq `gpt-oss` instead of omitting it (which silently defaulted to heavy `medium` reasoning), rewrote the `linkedin-dm` prompt to target ~35–42 words without triggering character-counting loops, stripped `<think>` tags, and added `looksLikeScratchpad()` detection so chain-of-thought/character-count dumps are rejected and automatically failed over to the next model instead of rendered to the user.
+  - `components/OutputSection.tsx`: redesigned the **Output Format** switcher (`OUTPUT FORMAT` + balanced mobile grid: full-width `Cover Letter` row above `LinkedIn DM | Cold Email` and `Why Us? | Thank-You`), built dedicated outreach cards with format badges, `Regenerate` + `Copy` buttons, live LinkedIn DM `X / 300 characters` meter bar, auto-parsed email `Subject Line` box with 1-click `Copy Subject`, shimmer loading bars, and cache invalidation on job/company/resume change. Added **`Hide Prep`** in the Interview Prep card header next to `Copy All Q&A` plus a **`Collapse Prep ↑`** footer control.
+  - Synchronized version metadata to `2.6.7` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.6 - remove hero tagline pill and move Resume Vault and BYOK Key to header menu
 
