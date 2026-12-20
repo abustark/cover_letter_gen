@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.5`** (current head is `2.6.4` — see below)
+> - **`main` → `2.6.6`** (current head is `2.6.5` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.5 - redesign StepProgressRail as single-row editorial stepper
+
+- **Date**: 2026-12-20
+- **Why**: owner requested a single-row compact card design for the `Resume · Target Job · Manuscript · Track` progress rail above the Synthesis Engine card.
+- **Changes**:
+  - `components/StepProgressRail.tsx`: replaced the mobile 2×2 boxed grid with a sleek single-row 4-column stepper card (numbered/checkmark node above concise label on mobile; full horizontal connected rail + `X/4 ready` counter on `sm:`/`lg:`) featuring a subtle animated bottom progress track (`amber → emerald`).
+  - Synchronized version metadata to `2.6.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.4 - declutter mobile UI and redesign Tailored Application action deck
 
