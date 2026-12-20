@@ -98,11 +98,15 @@ interface FieldProps {
 
 export const Field: React.FC<FieldProps> = ({ label, htmlFor, hint, children, className = '' }) => (
   <div className={`space-y-1.5 ${className}`}>
-    <div className="flex items-baseline justify-between gap-3">
+    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3">
       <label htmlFor={htmlFor} className="text-xs font-semibold text-gray-700 dark:text-gray-300">
         {label}
       </label>
-      {hint && <span className="text-[11px] text-gray-400 dark:text-gray-500">{hint}</span>}
+      {hint && (
+        <span className="text-[11px] leading-snug text-gray-400 dark:text-gray-500">
+          {hint}
+        </span>
+      )}
     </div>
     {children}
   </div>

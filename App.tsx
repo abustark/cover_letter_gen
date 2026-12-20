@@ -264,7 +264,7 @@ const App: React.FC = () => {
       <Header theme={theme} setTheme={setTheme} />
 
       <main
-        className={`container mx-auto px-4 md:px-6 py-10 pb-28 transition-[max-width] duration-300 ${
+        className={`container mx-auto px-4 md:px-6 py-7 sm:py-10 pb-28 transition-[max-width] duration-300 ${
           layoutMode === 'split' ? 'max-w-5xl xl:max-w-[1440px]' : 'max-w-5xl'
         }`}
       >
@@ -369,7 +369,7 @@ const App: React.FC = () => {
         />
 
         {/* Workspace Control Strip: Model Intelligence */}
-        <div className="mb-8 p-1.5 rounded-2xl bg-white/40 dark:bg-zinc-900/60 border border-gray-200/60 dark:border-zinc-800/80 backdrop-blur-sm shadow-xs">
+        <div className="mb-8 p-3.5 sm:p-5 rounded-2xl bg-white/55 dark:bg-zinc-900/65 border border-gray-200/70 dark:border-zinc-800/80 backdrop-blur-sm shadow-xs">
           <ModeSelector
             currentMode={mode}
             setMode={setMode}
@@ -440,14 +440,14 @@ const App: React.FC = () => {
           <div
             role="tablist"
             aria-label="Local archive and application tracker"
-            className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:inline-flex items-center gap-1 p-1 rounded-2xl bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-800/80 shadow-2xs"
+            className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1.5 p-1.5 rounded-2xl bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-800/80 shadow-2xs"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeDockTab === 'drafts'}
               onClick={() => setActiveDockTab('drafts')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 activeDockTab === 'drafts'
                   ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-xs'
                   : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
@@ -464,13 +464,14 @@ const App: React.FC = () => {
               role="tab"
               aria-selected={activeDockTab === 'tracker'}
               onClick={() => setActiveDockTab('tracker')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 activeDockTab === 'tracker'
                   ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-xs'
                   : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
               }`}
             >
-              <span>Application Tracker & Analytics</span>
+              <span className="sm:hidden">Tracker</span>
+              <span className="hidden sm:inline">Application Tracker & Analytics</span>
               <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-full bg-stone-200/80 dark:bg-zinc-700 text-stone-700 dark:text-stone-200">
                 {applications.length}
               </span>
@@ -534,7 +535,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.6.3
+              CoverCraft Studio v2.6.4
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

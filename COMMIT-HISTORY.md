@@ -7,11 +7,24 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.4`** (current head is `2.6.3` — see below)
+> - **`main` → `2.6.5`** (current head is `2.6.4` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.4 - declutter mobile UI and redesign Tailored Application action deck
+
+- **Date**: 2026-12-20
+- **Why**: owner reported the mobile layout felt congested — especially the **Tailored Application** action bar where 9 controls (`Save`, `Copy`, `Interview Prep`, `Focus`, unlabeled `PDF`/`DOCX`/`Regenerate` icons, `ZIP`, `Close`) were packed into a single small rectangle.
+- **Changes**:
+  - `components/OutputSection.tsx`: replaced the cramped single-pill action bar with a full-width, spacious grouped **Action Deck** (`Actions`: Save Draft, Copy Text, Interview Prep, Focus Mode; `Download & Export`: labeled PDF, DOCX, ZIP buttons; `Manage`: labeled Regenerate, Close draft buttons) with `min-h-[40px]` touch targets and clean 2-/3-column mobile grids; replaced clipped horizontal scrolling on outreach tabs and AI Rewrite chips with clearly wrapped, tappable pills (`min-h-[34–36px]`); increased manuscript outer padding and vertical rhythm; removed unused `IconButton` import.
+  - `components/StepProgressRail.tsx`: switched mobile layout from clipped horizontal scroll to a clean, fully visible 2×2 grid (`min-h-[38px]` tap targets) while keeping the horizontal rail on `sm:`.
+  - `App.tsx`: widened `ModeSelector` wrapper padding (`p-3.5 sm:p-5`), refined mobile `<main>` vertical padding (`py-7 sm:py-10`), and switched the bottom Archive Dock tab bar to an equal 2-column grid on mobile (`Saved Drafts` · `Tracker` / full title on `sm:`).
+  - `components/UI.tsx`: stacked `Field` label and hint cleanly on narrow phones (`flex-col sm:flex-row`).
+  - `components/Header.tsx`: constrained account dropdown width on narrow phones (`w-[min(19rem,calc(100vw-2rem))]`).
+  - `components/ModeSelector.tsx`, `components/InputSection.tsx`, `components/AtsScoreCard.tsx`, `components/DraftsSection.tsx`, `components/TrackerSection.tsx`: increased mobile breathing room, standardized `min-h-[34–48px]` touch targets, structured `DraftsSection` actions in a 2-column grid on mobile, and wrapped `TrackerSection` status filters visibly instead of hiding them off-screen.
+  - Synchronized version metadata to `2.6.4` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.3 - add LF .gitattributes and fix broken wasm-pack CI installer URL
 

@@ -10,7 +10,6 @@ import {
   SparklesIcon,
   CloseIcon,
 } from './icons';
-import { IconButton } from './UI';
 import { downloadEditorialPdf } from '../services/pdfExportService';
 import { generateInterviewQuestions, InterviewQuestion } from '../services/interviewPrepService';
 import { analyzeAtsSync } from '../services/atsEngine';
@@ -424,36 +423,38 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
     );
 
   return (
-    <div id="output-section" className={`${splitPane ? 'mt-12 xl:mt-0' : 'mt-14'} scroll-mt-24 space-y-4`}>
-      {/* Document Section Header & Floating Action Island */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80 dark:border-stone-800/80">
+    <div id="output-section" className={`${splitPane ? 'mt-12 xl:mt-0' : 'mt-14'} scroll-mt-24 space-y-5`}>
+      {/* Document Section Header & Spacious Grouped Action Deck */}
+      <div className="space-y-4 pb-4 border-b border-stone-200/80 dark:border-stone-800/80">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="font-mono text-[10px] tracking-widest uppercase text-emerald-700 dark:text-emerald-400 font-bold">
               Output 03 · Final Manuscript
             </span>
-            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-mono uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 font-semibold">
+            <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 font-semibold">
               Live Synthesis
             </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-display font-bold tracking-tight text-stone-900 dark:text-stone-50 flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
-            {isLoading ? 'Synthesizing Application Letter…' : coverLetter ? docTitle : 'Document Studio'}
+          <h2 className="text-lg sm:text-2xl font-display font-bold tracking-tight text-stone-900 dark:text-stone-50 flex items-center gap-2.5 leading-snug">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20 flex-shrink-0" />
+            <span className="break-words">
+              {isLoading ? 'Synthesizing Application Letter…' : coverLetter ? docTitle : 'Document Studio'}
+            </span>
           </h2>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+          <p className="text-xs sm:text-[13px] text-stone-500 dark:text-stone-400 mt-1.5 leading-relaxed">
             {coverLetter
-              ? 'Stationery grade formatting · Ready for review, download, or local archive'
+              ? 'Stationery-grade formatting · Review, edit, copy, or export your complete application packet'
               : 'Add your candidate credentials and target job above to draft'}
           </p>
           {(generationMeta?.durationMs || coverLetterMatch) && !isLoading && coverLetter && (
-            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+            <div className="flex flex-wrap items-center gap-2 mt-2.5">
               {generationMeta?.durationMs && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
                   ⚡ Drafted in {(generationMeta.durationMs / 1000).toFixed(1)}s
                 </span>
               )}
               {coverLetterMatch && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
                   ✓ {coverLetterMatch.matched_keywords.length} job keywords covered ({coverLetterMatch.score}% alignment)
                 </span>
               )}
@@ -462,108 +463,157 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
         </div>
 
         {coverLetter && !isLoading && (
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-1 w-full sm:w-auto rounded-xl bg-white/95 dark:bg-stone-900/95 border border-stone-200 dark:border-stone-800 p-1 shadow-xs backdrop-blur-md">
-            <button
-              onClick={handleSaveWithFeedback}
-              title="Save to local drafts"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            >
-              {saved ? (
-                <CheckIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <SaveIcon className="w-3.5 h-3.5 text-stone-700 dark:text-stone-300" />
-              )}
-              <span>{saved ? 'Saved' : 'Save draft'}</span>
-            </button>
-
-            <button
-              onClick={handleCopy}
-              title="Copy to clipboard"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            >
-              {copied ? (
-                <CheckIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <CopyIcon className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" />
-              )}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
-            </button>
-
-            {interviewQuestions.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setIsInterviewPrepOpen((v) => !v)}
-                title="Toggle interview talking points and question prep"
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors select-none ${
-                  isInterviewPrepOpen
-                    ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
-                    : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
-                }`}
-              >
-                <SparklesIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>{isInterviewPrepOpen ? 'Hide Prep' : 'Interview Prep'}</span>
-              </button>
-            )}
-
-            <div className="hidden sm:block h-4 w-px bg-stone-200 dark:bg-stone-800 mx-0.5" />
-
-            <button
-              type="button"
-              onClick={() => setIsFocusMode(true)}
-              title="Open distraction-free Focus Reader mode"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            >
-              <svg
-                className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-              </svg>
-              <span>Focus</span>
-            </button>
-
-            <IconButton label="Download PDF" onClick={handleDownloadPdf}>
-              <DownloadIcon className="w-4 h-4 text-stone-600 dark:text-stone-300" />
-            </IconButton>
-
-            <IconButton label="Download DOCX" onClick={handleDownloadDocx}>
-              <FileIcon className="w-4 h-4 text-stone-600 dark:text-stone-300" />
-            </IconButton>
-
-            <button
-              type="button"
-              onClick={handleDownloadPacketZip}
-              disabled={zipBusy}
-              title="Download Application Packet ZIP (Cover Letter PDF + Resume PDF + Interview Cheat Sheet)"
-              className="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors"
-            >
-              <span>{zipBusy ? '…' : 'ZIP'}</span>
-            </button>
-
-            <IconButton label="Regenerate" onClick={onRegenerate}>
-              <RegenerateIcon className="w-4 h-4 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100" />
-            </IconButton>
-
-            {onClose && (
-              <>
-                <div className="hidden sm:block h-4 w-px bg-stone-200 dark:bg-stone-800 mx-0.5" />
+          <div className="w-full rounded-2xl bg-white/95 dark:bg-stone-900/95 border border-stone-200/90 dark:border-stone-800/90 p-3.5 sm:p-4 shadow-xs backdrop-blur-md space-y-3.5">
+            {/* Group 1: Primary Manuscript Actions */}
+            <div className="space-y-2">
+              <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
+                Actions
+              </div>
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={onClose}
-                  title="Close and unload this draft"
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors select-none"
+                  onClick={handleSaveWithFeedback}
+                  title="Save to local drafts"
+                  className="inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-900 text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white shadow-2xs transition-colors active:scale-[0.98]"
                 >
-                  <CloseIcon className="w-3.5 h-3.5" />
-                  <span>Close draft</span>
+                  {saved ? (
+                    <CheckIcon className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600 flex-shrink-0" />
+                  ) : (
+                    <SaveIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                  )}
+                  <span className="whitespace-nowrap">{saved ? 'Saved!' : 'Save Draft'}</span>
                 </button>
-              </>
-            )}
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  title="Copy to clipboard"
+                  className="inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-800 dark:text-stone-100 bg-stone-100/90 dark:bg-stone-800/90 border border-stone-200/90 dark:border-stone-700/90 hover:bg-stone-200/70 dark:hover:bg-stone-700/80 transition-colors active:scale-[0.98]"
+                >
+                  {copied ? (
+                    <CheckIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                  ) : (
+                    <CopyIcon className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400 flex-shrink-0" />
+                  )}
+                  <span className="whitespace-nowrap">{copied ? 'Copied!' : 'Copy Text'}</span>
+                </button>
+
+                {interviewQuestions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsInterviewPrepOpen((v) => !v)}
+                    title="Toggle interview talking points and question prep"
+                    className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors select-none active:scale-[0.98] ${
+                      isInterviewPrepOpen
+                        ? 'bg-amber-200/90 text-amber-950 border-amber-400/80 dark:bg-amber-900/60 dark:text-amber-100 dark:border-amber-700'
+                        : 'bg-amber-50/70 text-amber-900 border-amber-200/90 hover:bg-amber-100/80 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-800/70 dark:hover:bg-amber-900/40'
+                    }`}
+                  >
+                    <SparklesIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                    <span className="whitespace-nowrap">
+                      {isInterviewPrepOpen ? 'Hide Prep' : 'Interview Prep'}
+                    </span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsFocusMode(true)}
+                  title="Open distraction-free Focus Reader mode"
+                  className="inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-700/90 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors active:scale-[0.98]"
+                >
+                  <svg
+                    className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400 flex-shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                  <span className="whitespace-nowrap">Focus Mode</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Group 2: Export Downloads + Manage */}
+            <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70 flex flex-col lg:flex-row lg:items-end justify-between gap-3.5">
+              <div className="space-y-2">
+                <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
+                  Download & Export
+                </div>
+                <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadPdf}
+                    title="Download editorial PDF"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 dark:hover:border-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors active:scale-[0.98]"
+                  >
+                    <DownloadIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-300 flex-shrink-0" />
+                    <span>PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadDocx}
+                    title="Download editable Word (.docx)"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 dark:hover:border-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors active:scale-[0.98]"
+                  >
+                    <FileIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-300 flex-shrink-0" />
+                    <span>DOCX</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadPacketZip}
+                    disabled={zipBusy}
+                    title="Download Application Packet ZIP (Cover Letter PDF + Resume PDF + Interview Cheat Sheet)"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-700/70 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-60 active:scale-[0.98]"
+                  >
+                    {zipBusy ? (
+                      <SpinnerIcon className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
+                    ) : (
+                      <DownloadIcon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 flex-shrink-0" />
+                    )}
+                    <span className="font-mono font-bold tracking-wide">
+                      {zipBusy ? '…' : 'ZIP'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2 lg:text-right">
+                <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
+                  Manage
+                </div>
+                <div className={`grid gap-2 ${onClose ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:items-center`}>
+                  <button
+                    type="button"
+                    onClick={onRegenerate}
+                    title="Generate a fresh variation"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 dark:hover:border-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors active:scale-[0.98]"
+                  >
+                    <RegenerateIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-300 flex-shrink-0" />
+                    <span className="whitespace-nowrap">Regenerate</span>
+                  </button>
+
+                  {onClose && (
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      title="Close and unload this draft"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100/80 dark:hover:bg-rose-950/50 transition-colors select-none active:scale-[0.98]"
+                    >
+                      <CloseIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span className="whitespace-nowrap">Close draft</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -876,11 +926,11 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
           {/* Rendered Letter (supports live SSE streaming, Edit, Diff & Outreach formats) */}
           {!error && Boolean(coverLetter) && (
-            <div className="p-3 sm:p-10 md:p-12 overflow-y-auto space-y-3.5 sm:space-y-4">
+            <div className="p-4 sm:p-8 md:p-11 overflow-y-auto space-y-4 sm:space-y-5">
               {/* Format & View Mode Toolbar */}
               {!isLoading && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-stone-200/70 dark:border-stone-800/70">
-                  <div className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:flex-wrap sm:overflow-visible gap-1.5 pb-0.5 sm:pb-0 -mx-1 px-2 sm:mx-0 sm:px-0">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-stone-200/70 dark:border-stone-800/70">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     {(
                       [
                         ['cover-letter', 'Cover Letter'],
@@ -894,10 +944,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                         key={id}
                         type="button"
                         onClick={() => handleSwitchFormat(id)}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap flex-shrink-0 transition-colors ${
+                        className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                           activeFormat === id
                             ? 'bg-amber-500 text-stone-950 shadow-2xs'
-                            : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200/80 dark:hover:bg-stone-700'
+                            : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700/60 hover:bg-stone-200/80 dark:hover:bg-stone-700'
                         }`}
                       >
                         {label}
@@ -906,14 +956,14 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   </div>
 
                   {activeFormat === 'cover-letter' && (
-                    <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 w-full sm:w-auto bg-stone-100 dark:bg-stone-800 p-0.5 rounded-lg flex-shrink-0">
+                    <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 w-full sm:w-auto bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/60 dark:border-stone-700/60 flex-shrink-0">
                       {(['preview', 'edit', 'diff'] as const).map((m) => (
                         <button
                           key={m}
                           type="button"
                           disabled={m === 'diff' && !previousCoverLetter}
                           onClick={() => setViewMode(m)}
-                          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize whitespace-nowrap transition-colors disabled:opacity-40 ${
+                          className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors disabled:opacity-40 ${
                             viewMode === m
                               ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xs'
                               : 'text-stone-500 dark:text-stone-400'
@@ -928,8 +978,8 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               )}
 
               {activeFormat === 'cover-letter' && viewMode === 'edit' && !isLoading && (
-                <div className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:flex-wrap sm:overflow-visible items-center gap-1.5 text-[11px] pb-0.5 sm:pb-0 px-1 sm:px-0">
-                  <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] mr-0.5 whitespace-nowrap flex-shrink-0">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] tracking-wider font-bold mr-0.5 whitespace-nowrap">
                     AI Rewrite:
                   </span>
                   {(['shorten', 'punchier', 'quantify', 'formal', 'warm'] as RewriteAction[]).map(
@@ -939,7 +989,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                         type="button"
                         disabled={rewriteBusy}
                         onClick={() => handleRewriteAction(act)}
-                        className="px-2.5 py-1 rounded-md font-semibold capitalize whitespace-nowrap flex-shrink-0 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
+                        className="min-h-[34px] px-3 py-1.5 rounded-lg font-semibold capitalize whitespace-nowrap bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
                       >
                         {act}
                       </button>

@@ -169,7 +169,7 @@ export const Header: React.FC<HeaderProps> = ({ theme, setTheme }) => {
               <div
                 role="dialog"
                 aria-label="User Account and Preferences"
-                className="absolute right-0 top-11 mt-1.5 w-76 sm:w-84 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800/90 shadow-xl p-4.5 z-50 text-stone-800 dark:text-stone-100 animate-in fade-in zoom-in-95 duration-150"
+                className="absolute right-0 top-11 mt-1.5 w-[min(19rem,calc(100vw-2rem))] sm:w-84 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800/90 shadow-xl p-4.5 z-50 text-stone-800 dark:text-stone-100 animate-in fade-in zoom-in-95 duration-150"
               >
                 {/* 1. Account Section */}
                 {isAuthenticated && user ? (

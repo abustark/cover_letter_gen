@@ -390,13 +390,13 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                       </div>
                     )}
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
-                      <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+                      <div className="grid grid-cols-3 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={handleCyclePhrasing}
                           disabled={isGeneratingAi}
-                          className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                           title="Cycle through varied phrasing styles"
                         >
                           <RegenerateIcon className="w-3 h-3 text-stone-500 flex-shrink-0" />
@@ -407,7 +407,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                           type="button"
                           onClick={handleAiTailor}
                           disabled={isGeneratingAi}
-                          className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-amber-900 dark:text-amber-200 bg-amber-100/90 dark:bg-amber-900/40 hover:bg-amber-200/80 dark:hover:bg-amber-900/60 border border-amber-300/70 dark:border-amber-700/60 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-amber-900 dark:text-amber-200 bg-amber-100/90 dark:bg-amber-900/40 hover:bg-amber-200/80 dark:hover:bg-amber-900/60 border border-amber-300/70 dark:border-amber-700/60 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer whitespace-nowrap"
                           title="Synthesize a custom bullet tailored to your resume using AI"
                         >
                           {aiMode === 'single' ? (
@@ -422,7 +422,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                           type="button"
                           onClick={handleMultiAngles}
                           disabled={isGeneratingAi}
-                          className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800/70 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800/70 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer whitespace-nowrap"
                           title="Generate 3 bullet angles (Impact, Technical, Leadership)"
                         >
                           {aiMode === 'multi' && (
@@ -436,7 +436,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleCopyPhrase(selectedKeyword)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer flex-shrink-0"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer flex-shrink-0"
                           title="Copy phrasing to clipboard"
                         >
                           {copiedKeyword === selectedKeyword ? (

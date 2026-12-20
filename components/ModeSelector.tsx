@@ -45,8 +45,8 @@ const MODE_META: Record<
 export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode, disabled = false }) => {
   const meta = MODE_META[currentMode];
   return (
-    <div className="w-full space-y-3">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="w-full space-y-3.5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         <div>
           <div className="flex items-center gap-2 mb-0.5">
             <span className="font-mono text-[10px] tracking-widest uppercase text-stone-500 dark:text-stone-400 font-bold">

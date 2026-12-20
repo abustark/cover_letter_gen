@@ -152,12 +152,12 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleExport}
             title="Download JSON archive of all saved drafts"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200/80 dark:border-stone-700/80 transition-colors shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200/80 dark:border-stone-700/80 transition-colors shadow-2xs"
           >
             <DownloadIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-400" />
             <span>Export Backup</span>
@@ -167,7 +167,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
             type="button"
             onClick={handleImportClick}
             title="Restore drafts from a JSON backup file"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200/80 dark:border-stone-700/80 transition-colors shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200/80 dark:border-stone-700/80 transition-colors shadow-2xs"
           >
             <UploadIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-400" />
             <span>Import Backup</span>
@@ -176,7 +176,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           <button
             type="button"
             onClick={handleClearAll}
-            className="text-xs font-semibold text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors px-1.5 py-1"
+            className="inline-flex items-center justify-center min-h-[34px] text-xs font-semibold text-stone-500 hover:text-red-600 dark:hover:text-red-400 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-red-50/70 dark:hover:bg-red-950/20"
           >
             Clear all
           </button>
@@ -184,7 +184,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           <button
             type="button"
             onClick={() => setIsCollapsed((o) => !o)}
-            className="text-xs font-semibold text-stone-500 hover:text-stone-900 dark:hover:text-stone-200 transition-colors px-1.5 py-1"
+            className="inline-flex items-center justify-center min-h-[34px] text-xs font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800"
           >
             {isCollapsed ? 'Expand library' : 'Collapse'}
           </button>

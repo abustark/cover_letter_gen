@@ -235,16 +235,16 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
             placeholder="Search company, role, or notes…"
             className="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100"
           />
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:flex-wrap sm:overflow-visible gap-1 pb-0.5 sm:pb-0 px-1 sm:px-0">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(['All', ...ALL_STATUSES] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap flex-shrink-0 transition-colors ${
+                className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${
                   statusFilter === st
-                    ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
-                    : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                    ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-2xs'
+                    : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/70 dark:border-stone-700/70'
                 }`}
               >
                 {st}
