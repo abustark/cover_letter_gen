@@ -19,6 +19,7 @@ interface TrackerSectionProps {
     atsScore?: number;
     missingKeywords?: string[];
   };
+  embedded?: boolean;
 }
 
 const ALL_STATUSES: ApplicationStatus[] = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
@@ -31,6 +32,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
   onDelete,
   onRestoreCloud,
   currentContext,
+  embedded = false,
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | ApplicationStatus>('All');
@@ -105,7 +107,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
   const cloudReady = isCloudSyncConfigured();
 
   return (
-    <section className="mt-14 space-y-4">
+    <section className={embedded ? 'space-y-4' : 'mt-14 space-y-4'}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80 dark:border-stone-800/80">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -233,7 +235,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
             placeholder="Search company, role, or notes…"
             className="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100"
           />
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible gap-1 pb-0.5 sm:pb-0">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:flex-wrap sm:overflow-visible gap-1 pb-0.5 sm:pb-0 px-1 sm:px-0">
             {(['All', ...ALL_STATUSES] as const).map((st) => (
               <button
                 key={st}

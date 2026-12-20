@@ -10,6 +10,7 @@ interface DraftsSectionProps {
   onDelete: (draftId: string) => void;
   onClearAll: () => void;
   onImportDrafts?: (drafts: Draft[]) => void;
+  embedded?: boolean;
 }
 
 export const DraftsSection: React.FC<DraftsSectionProps> = ({
@@ -18,6 +19,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
   onDelete,
   onClearAll,
   onImportDrafts,
+  embedded = false,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -71,7 +73,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
 
   if (drafts.length === 0) {
     return (
-      <div className="mt-16 space-y-4">
+      <div className={embedded ? 'space-y-4' : 'mt-16 space-y-4'}>
         <input
           type="file"
           ref={fileInputRef}
@@ -121,7 +123,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
   }
 
   return (
-    <div className="mt-16 space-y-4">
+    <div className={embedded ? 'space-y-4' : 'mt-16 space-y-4'}>
       <input
         type="file"
         ref={fileInputRef}
@@ -141,7 +143,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           <h2 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-stone-700 dark:bg-stone-300" />
             Saved Drafts Library
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
+            <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
               {drafts.length}
             </span>
           </h2>

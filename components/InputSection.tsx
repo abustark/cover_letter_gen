@@ -480,7 +480,8 @@ export const InputSection: React.FC<InputSectionProps> = ({
     <div className="space-y-6 sm:space-y-8">
       {/* 1. Resume Container (Double Bezel) */}
       <div
-        className={`double-bezel transition-colors duration-200 ${
+        id="resume-input-card"
+        className={`double-bezel scroll-mt-24 transition-colors duration-200 ${
           isDragging ? 'ring-2 ring-stone-900 dark:ring-stone-100 ring-offset-2' : ''
         }`}
         onDragOver={(e) => {
@@ -658,7 +659,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
       </div>
 
       {/* 2. Target Job Container (Double Bezel) */}
-      <div className="double-bezel">
+      <div id="job-input-card" className="double-bezel scroll-mt-24">
         <div className="double-bezel-inner p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>

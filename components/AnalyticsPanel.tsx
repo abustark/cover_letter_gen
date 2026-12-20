@@ -62,7 +62,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
 
   return (
     <div className="p-4 rounded-2xl bg-stone-50/90 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 space-y-4">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
         <div className="p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200/60 dark:border-stone-800">
           <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Tracked</div>
           <div className="text-xl font-bold text-stone-900 dark:text-stone-50 mt-0.5">{stats.total}</div>
@@ -107,7 +107,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
             );
           })}
         </div>
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-stone-500 dark:text-stone-400">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-stone-500 dark:text-stone-400 tabular-nums">
           {(['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'] as ApplicationStatus[]).map((st) => (
             <span key={st} className="inline-flex items-center gap-1">
               <span className={`w-2 h-2 rounded-full ${STATUS_COLORS[st]}`} />
@@ -127,7 +127,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
             {stats.topMissing.map(([kw, count]) => (
               <span
                 key={kw}
-                className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60"
+                className="px-2 py-0.5 rounded-md text-[11px] font-mono tabular-nums bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60"
               >
                 {kw} · {count}×
               </span>

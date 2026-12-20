@@ -5,6 +5,7 @@ import { OutputSection } from './components/OutputSection';
 import { ModeSelector } from './components/ModeSelector';
 import { DraftsSection } from './components/DraftsSection';
 import { TrackerSection } from './components/TrackerSection';
+import { StepProgressRail } from './components/StepProgressRail';
 import { ResumeVaultModal } from './components/ResumeVaultModal';
 import { ByokModal } from './components/ByokModal';
 import { generateCoverLetter } from './services/geminiService';
@@ -68,6 +69,22 @@ const App: React.FC = () => {
   const [isVaultOpen, setIsVaultOpen] = useState(false);
   const [isByokOpen, setIsByokOpen] = useState(false);
   const [byokActive, setByokActive] = useState(() => Boolean(loadByokConfig()?.apiKey));
+  const [activeDockTab, setActiveDockTab] = useState<'drafts' | 'tracker'>('drafts');
+  const [layoutMode, setLayoutMode] = useState<'stacked' | 'split'>(() => {
+    try {
+      return localStorage.getItem('covercraft_layout_mode') === 'split' ? 'split' : 'stacked';
+    } catch {
+      return 'stacked';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('covercraft_layout_mode', layoutMode);
+    } catch {
+      // Storage unavailable
+    }
+  }, [layoutMode]);
 
   const { user, isAuthenticated, getValidToken } = useAuth();
 
@@ -246,7 +263,11 @@ const App: React.FC = () => {
     <div className="min-h-[100dvh] font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300 bg-ambient relative">
       <Header theme={theme} setTheme={setTheme} />
 
-      <main className="container mx-auto px-4 md:px-6 py-10 max-w-5xl pb-28">
+      <main
+        className={`container mx-auto px-4 md:px-6 py-10 pb-28 transition-[max-width] duration-300 ${
+          layoutMode === 'split' ? 'max-w-5xl xl:max-w-[1440px]' : 'max-w-5xl'
+        }`}
+      >
         {/* Hero Section */}
         <div className="mb-10 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 mb-4">
@@ -282,6 +303,32 @@ const App: React.FC = () => {
               >
                 <span>{byokActive ? '● BYOK Active' : 'BYOK Key'}</span>
               </button>
+
+              <div
+                className="hidden xl:inline-flex items-center p-0.5 rounded-full bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-700/80 shadow-2xs"
+                role="group"
+                aria-label="Desktop studio layout"
+              >
+                {(['stacked', 'split'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setLayoutMode(opt)}
+                    className={`min-h-[26px] px-2.5 rounded-full text-[11px] font-semibold capitalize transition-colors whitespace-nowrap ${
+                      layoutMode === opt
+                        ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-2xs'
+                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                    }`}
+                    title={
+                      opt === 'split'
+                        ? 'Side-by-side inputs and live manuscript preview on wide screens'
+                        : 'Classic centered editorial stack'
+                    }
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -298,6 +345,29 @@ const App: React.FC = () => {
           </p>
         </div>
 
+        {/* Editorial Step Progress Rail */}
+        <StepProgressRail
+          hasResume={Boolean(resume.trim())}
+          hasJob={Boolean(
+            jobInputType === JobDescriptionInputType.Text ? jobDescription.trim() : jobUrl.trim()
+          )}
+          hasManuscript={Boolean(coverLetter.trim())}
+          hasTracked={applications.length > 0}
+          onJumpToResume={() =>
+            document.getElementById('resume-input-card')?.scrollIntoView({ behavior: 'smooth' })
+          }
+          onJumpToJob={() =>
+            document.getElementById('job-input-card')?.scrollIntoView({ behavior: 'smooth' })
+          }
+          onJumpToManuscript={() =>
+            document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' })
+          }
+          onJumpToTrack={() => {
+            setActiveDockTab('tracker');
+            document.getElementById('archive-dock')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
+
         {/* Workspace Control Strip: Model Intelligence */}
         <div className="mb-8 p-1.5 rounded-2xl bg-white/40 dark:bg-zinc-900/60 border border-gray-200/60 dark:border-zinc-800/80 backdrop-blur-sm shadow-xs">
           <ModeSelector
@@ -307,97 +377,155 @@ const App: React.FC = () => {
           />
         </div>
 
-        {/* Inputs Workspace */}
-        <div className="mb-12" id="input-section">
-          <InputSection
-            resume={resume}
-            setResume={setResume}
-            jobDescription={jobDescription}
-            setJobDescription={setJobDescription}
-            jobUrl={jobUrl}
-            setJobUrl={setJobUrl}
-            jobInputType={jobInputType}
-            setJobInputType={setJobInputType}
-            companyName={companyName}
-            setCompanyName={setCompanyName}
-            onGenerate={handleGenerate}
-            isLoading={isLoading}
-            tone={tone}
-            setTone={setTone}
-            customInstructions={customInstructions}
-            setCustomInstructions={setCustomInstructions}
-          />
-        </div>
-
         {storageNotice && (
           <div className="mb-6 rounded-xl border border-amber-300/80 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-900/20 p-3.5 text-xs text-amber-800 dark:text-amber-300 shadow-xs">
             {storageNotice}
           </div>
         )}
 
-        {/* Document Preview & Export Section */}
-        <OutputSection
-          coverLetter={coverLetter}
-          previousCoverLetter={previousCoverLetter}
-          onUpdateCoverLetter={(next) => setCoverLetter(next)}
-          isLoading={isLoading}
-          error={error}
-          onRegenerate={handleGenerate}
-          onSave={handleSaveDraft}
-          onClose={handleCloseDraft}
-          companyName={loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName}
-          resumeText={resume}
-          jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : jobUrl}
-          tone={tone}
-          generationMeta={generationMeta}
-        />
+        {/* Inputs + Manuscript Studio (optional xl split-pane) */}
+        <div
+          className={
+            layoutMode === 'split' ? 'xl:grid xl:grid-cols-2 xl:gap-6 xl:items-start' : ''
+          }
+        >
+          {/* Inputs Workspace */}
+          <div
+            className={layoutMode === 'split' ? 'mb-12 xl:mb-0 min-w-0' : 'mb-12'}
+            id="input-section"
+          >
+            <InputSection
+              resume={resume}
+              setResume={setResume}
+              jobDescription={jobDescription}
+              setJobDescription={setJobDescription}
+              jobUrl={jobUrl}
+              setJobUrl={setJobUrl}
+              jobInputType={jobInputType}
+              setJobInputType={setJobInputType}
+              companyName={companyName}
+              setCompanyName={setCompanyName}
+              onGenerate={handleGenerate}
+              isLoading={isLoading}
+              tone={tone}
+              setTone={setTone}
+              customInstructions={customInstructions}
+              setCustomInstructions={setCustomInstructions}
+            />
+          </div>
 
-        {/* Saved Drafts Library */}
-        <DraftsSection
-          drafts={drafts}
-          onLoad={handleLoadDraft}
-          onDelete={handleDeleteDraft}
-          onClearAll={handleClearAllDrafts}
-          onImportDrafts={(imported) => {
-            const result = persistDrafts(imported);
-            setDrafts(result.success ? loadSavedDrafts() : imported);
-            if (result.error) setStorageNotice(result.error);
-          }}
-        />
+          {/* Document Preview & Export Section */}
+          <div className={layoutMode === 'split' ? 'xl:sticky xl:top-20 min-w-0' : ''}>
+            <OutputSection
+              splitPane={layoutMode === 'split'}
+              coverLetter={coverLetter}
+              previousCoverLetter={previousCoverLetter}
+              onUpdateCoverLetter={(next) => setCoverLetter(next)}
+              isLoading={isLoading}
+              error={error}
+              onRegenerate={handleGenerate}
+              onSave={handleSaveDraft}
+              onClose={handleCloseDraft}
+              companyName={loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName}
+              resumeText={resume}
+              jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : jobUrl}
+              tone={tone}
+              generationMeta={generationMeta}
+            />
+          </div>
+        </div>
 
-        {/* IndexedDB Job Application Tracker & Personal Analytics */}
-        <TrackerSection
-          applications={applications}
-          personas={personas}
-          userSub={user?.sub}
-          onSave={async (rec) => {
-            const next = await saveApplication(rec);
-            setApplications(next);
-          }}
-          onDelete={async (id) => {
-            const next = await deleteApplication(id);
-            setApplications(next);
-          }}
-          onRestoreCloud={async (data) => {
-            for (const a of data.applications) await saveApplication(a);
-            for (const p of data.personas) await savePersona(p);
-            setApplications(await listApplications());
-            setPersonas(await listPersonas());
-          }}
-          currentContext={{
-            companyName: loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName,
-            jobUrl: jobInputType === JobDescriptionInputType.Url ? jobUrl : '',
-            coverLetter,
-            atsScore:
-              resume.trim() && jobDescription.trim()
-                ? analyzeAtsSync(resume, jobDescription).score
-                : undefined,
-            missingKeywords:
-              resume.trim() && jobDescription.trim()
-                ? analyzeAtsSync(resume, jobDescription).missing_keywords
-                : undefined,
-          }}
-        />
+        {/* Unified Bottom Dock: Saved Drafts · Application Tracker & Analytics */}
+        <section id="archive-dock" className="mt-16 scroll-mt-24 space-y-5">
+          <div
+            role="tablist"
+            aria-label="Local archive and application tracker"
+            className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:inline-flex items-center gap-1 p-1 rounded-2xl bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-800/80 shadow-2xs"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeDockTab === 'drafts'}
+              onClick={() => setActiveDockTab('drafts')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+                activeDockTab === 'drafts'
+                  ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-xs'
+                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+              }`}
+            >
+              <span>Saved Drafts</span>
+              <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-full bg-stone-200/80 dark:bg-zinc-700 text-stone-700 dark:text-stone-200">
+                {drafts.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeDockTab === 'tracker'}
+              onClick={() => setActiveDockTab('tracker')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+                activeDockTab === 'tracker'
+                  ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-xs'
+                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+              }`}
+            >
+              <span>Application Tracker & Analytics</span>
+              <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-full bg-stone-200/80 dark:bg-zinc-700 text-stone-700 dark:text-stone-200">
+                {applications.length}
+              </span>
+            </button>
+          </div>
+
+          {activeDockTab === 'drafts' ? (
+            <DraftsSection
+              embedded
+              drafts={drafts}
+              onLoad={handleLoadDraft}
+              onDelete={handleDeleteDraft}
+              onClearAll={handleClearAllDrafts}
+              onImportDrafts={(imported) => {
+                const result = persistDrafts(imported);
+                setDrafts(result.success ? loadSavedDrafts() : imported);
+                if (result.error) setStorageNotice(result.error);
+              }}
+            />
+          ) : (
+            <TrackerSection
+              embedded
+              applications={applications}
+              personas={personas}
+              userSub={user?.sub}
+              onSave={async (rec) => {
+                const next = await saveApplication(rec);
+                setApplications(next);
+              }}
+              onDelete={async (id) => {
+                const next = await deleteApplication(id);
+                setApplications(next);
+              }}
+              onRestoreCloud={async (data) => {
+                for (const a of data.applications) await saveApplication(a);
+                for (const p of data.personas) await savePersona(p);
+                setApplications(await listApplications());
+                setPersonas(await listPersonas());
+              }}
+              currentContext={{
+                companyName: loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName,
+                jobUrl: jobInputType === JobDescriptionInputType.Url ? jobUrl : '',
+                coverLetter,
+                atsScore:
+                  resume.trim() && jobDescription.trim()
+                    ? analyzeAtsSync(resume, jobDescription).score
+                    : undefined,
+                missingKeywords:
+                  resume.trim() && jobDescription.trim()
+                    ? analyzeAtsSync(resume, jobDescription).missing_keywords
+                    : undefined,
+              }}
+            />
+          )}
+        </section>
       </main>
 
       {/* Footer */}
@@ -406,7 +534,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.6.1
+              CoverCraft Studio v2.6.2
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

@@ -16,6 +16,8 @@ These rules are mandatory for any AI agent working in this repository.
 
 6. **Save images to the project folder.** Any screenshot, crop, capture, or other image produced while working on this project must also be saved to `D:\projects\cover_letter_gen\artifacts\` (in addition to the working temp folder on C:). Keep file names descriptive.
 
+7. **Easy-to-hard implementation order.** Whenever a request asks to implement multiple features, fixes, or upgrades, always sort the items from **easy / fast → hard** and implement them strictly in that order.
+
 ## Commit Naming & Versioning (strict)
 
 1. Every commit follows this versioning structure: `2.0.1`, `2.0.2`, ..., `2.0.9`, `2.0.10` ➔ rolls over to `2.1.0`; then `2.1.1`, ..., `2.1.10` ➔ rolls over to `2.2.0`, etc. The third number NEVER exceeds `.10`.

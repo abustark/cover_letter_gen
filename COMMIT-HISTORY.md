@@ -7,11 +7,24 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.2`** (current head is `2.6.1` — see below)
+> - **`main` → `2.6.3`** (current head is `2.6.2` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.2 - add easy-to-hard agent rule and UI polish revamp (focus mode, dock, progress rail, split-pane)
+
+- **Date**: 2026-12-20
+- **Why**: codify the owner's easy-to-hard implementation order rule in `AGENTS.md` and ship all 5 UI-only editorial polish upgrades (no backend changes) in easy → hard order.
+- **Changes**:
+  - `AGENTS.md`: added Execution Rule **7** requiring multi-feature implementations/upgrades to be sorted and implemented strictly from easy/fast to hard.
+  - `index.css`, `components/AtsScoreCard.tsx`, `components/AnalyticsPanel.tsx`, `components/TrackerSection.tsx`, `components/DraftsSection.tsx`, `components/OutputSection.tsx`: added `.paper-grain` light-mode manuscript texture, `.skeleton-shimmer` pre-token loading skeleton bars, `.scroll-fade-x` mobile horizontal scroll edge masks (cleared at `sm:`), and `tabular-nums` alignment across scores, timers, counters, and analytics stats.
+  - `components/OutputSection.tsx`: added distraction-free **Focus Reader** full-viewport modal overlay (`Focus` toolbar button, `Preview/Edit` switcher, `Copy`, `Escape` to exit, body scroll lock, single active editor DOM node) plus `splitPane` top-spacing support.
+  - `App.tsx`, `components/DraftsSection.tsx`, `components/TrackerSection.tsx`: merged bottom sections into a unified tabbed **Archive Dock** (`Saved Drafts` · `Application Tracker & Analytics`) with `tabular-nums` count badges and `embedded` layout support.
+  - `components/StepProgressRail.tsx` (new), `components/InputSection.tsx`, `App.tsx`: added clickable 4-step editorial progress rail (`01 Resume`, `02 Target Job`, `03 Manuscript`, `04 Track`) with live completion badges and smooth scroll anchors (`#resume-input-card`, `#job-input-card`, `#output-section`, `#archive-dock`).
+  - `App.tsx`: added optional wide-desktop (`xl:`) **Stacked / Split** layout toggle persisted in `localStorage` (`covercraft_layout_mode`), widening `<main>` to `xl:max-w-[1440px]` with sticky live-streaming manuscript preview on the right.
+  - Synchronized version metadata to `2.6.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.1 - split docx/mammoth vendor chunks and clean resumeExportService import warning
 

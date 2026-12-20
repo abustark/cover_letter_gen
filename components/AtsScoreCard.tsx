@@ -241,7 +241,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
           {/* Action Row: Score Badge + Inspect Keywords Toggle (aligned and balanced on mobile) */}
           <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto pt-1 sm:pt-0">
             <div className={`px-3 py-1.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-2 shadow-2xs ${scoreBadgeColor}`}>
-              <span className="text-sm sm:text-base font-extrabold">{analysis.score}%</span>
+              <span className="text-sm sm:text-base font-extrabold tabular-nums">{analysis.score}%</span>
               <span className="text-[11px] font-sans font-medium tracking-normal opacity-90">
                 {analysis.match_grade}
               </span>
@@ -260,7 +260,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
         </div>
 
         {/* Quick summary chips row */}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-400 pt-0.5">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-400 pt-0.5 tabular-nums">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100/90 dark:bg-stone-900/80 border border-stone-200/70 dark:border-stone-800 font-mono text-[10.5px] sm:text-[11px]">
             <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
             {analysis.matched_keywords.length} matched terms
@@ -290,7 +290,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
           <div className="pt-3 border-t border-stone-200/80 dark:border-stone-800/80 space-y-3.5 text-xs">
             {/* Matched keywords */}
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5 font-semibold">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5 font-semibold tabular-nums">
                 Matched Target Keywords ({analysis.matched_keywords.length})
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -312,7 +312,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                   <span className="text-[11px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-semibold">
                     Missing Keywords · Tap chip to inject phrasing
                   </span>
-                  <span className="text-[10px] text-stone-500 dark:text-stone-400 font-mono">
+                  <span className="text-[10px] text-stone-500 dark:text-stone-400 font-mono tabular-nums">
                     {analysis.missing_keywords.length} recommendations
                   </span>
                 </div>

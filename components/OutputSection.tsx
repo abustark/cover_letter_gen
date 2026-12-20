@@ -39,6 +39,7 @@ interface OutputSectionProps {
   jobText?: string;
   tone?: Tone;
   generationMeta?: { provider?: string; model?: string; durationMs?: number } | null;
+  splitPane?: boolean;
 }
 
 const CHECKLIST_ITEMS = [
@@ -85,6 +86,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   jobText,
   tone = 'Professional',
   generationMeta,
+  splitPane = false,
 }) => {
   const { isAuthenticated, getValidToken } = useAuth();
   const [copied, setCopied] = useState(false);
@@ -105,6 +107,30 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const [aiPrepError, setAiPrepError] = useState<string | null>(null);
   const [mockNotes, setMockNotes] = useState<Record<string, string>>({});
   const [zipBusy, setZipBusy] = useState(false);
+  const [isFocusMode, setIsFocusMode] = useState(false);
+
+  const wordCount = useMemo(
+    () => (coverLetter?.trim() ? coverLetter.trim().split(/\s+/).length : 0),
+    [coverLetter]
+  );
+
+  useEffect(() => {
+    if (!isFocusMode) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFocusMode(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFocusMode]);
+
+  useEffect(() => {
+    if (!coverLetter && isFocusMode) setIsFocusMode(false);
+  }, [coverLetter, isFocusMode]);
 
   const staticQuestions = useMemo(() => {
     if (!resumeText?.trim() && !jobText?.trim()) return [];
@@ -307,8 +333,98 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
     ? `Tailored Application — ${companyName.trim()}`
     : 'Tailored Cover Letter';
 
+  const manuscriptBody =
+    activeFormat !== 'cover-letter' ? (
+      <article className="doc-surface px-4 sm:px-10 py-5 sm:py-10 text-stone-900 dark:text-stone-100 leading-7 text-[14.5px] whitespace-pre-wrap font-sans bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80 space-y-3">
+        {outreachLoading ? (
+          <span className="inline-flex items-center gap-2 text-stone-500 text-xs">
+            <SpinnerIcon className="w-4 h-4 animate-spin" />
+            Generating {activeFormat.replace('-', ' ')}…
+          </span>
+        ) : outreachCache[activeFormat] ? (
+          <>
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70 dark:border-stone-800 text-[11px]">
+              <span className="font-mono uppercase tracking-wider text-stone-400 tabular-nums">
+                {activeFormat === 'linkedin-dm'
+                  ? `${outreachCache[activeFormat].length} / 300 chars`
+                  : activeFormat.replace('-', ' ')}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800 font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700"
+              >
+                {copied ? <CheckIcon className="w-3 h-3 text-emerald-500" /> : <CopyIcon className="w-3 h-3" />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+            <div>{outreachCache[activeFormat]}</div>
+          </>
+        ) : (
+          'Click the format tab to synthesize tailored copy.'
+        )}
+      </article>
+    ) : viewMode === 'edit' && onUpdateCoverLetter ? (
+      <textarea
+        id={isFocusMode ? 'cover-letter-focus-editor' : 'cover-letter-inline-editor'}
+        rows={isFocusMode ? 22 : 18}
+        value={coverLetter}
+        onChange={(e) => onUpdateCoverLetter(e.target.value)}
+        className="doc-surface block w-full px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] sm:text-[16px] font-serif bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-amber-300/80 dark:border-amber-700/60 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+      />
+    ) : viewMode === 'diff' && previousCoverLetter ? (
+      <article className="doc-surface px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] whitespace-pre-wrap font-serif bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80 space-y-3">
+        <div className="flex items-center justify-between text-[11px] font-sans pb-2 border-b border-stone-200 dark:border-stone-800">
+          <span className="text-stone-500">
+            <span className="text-rose-600 dark:text-rose-400 font-semibold">Removed</span> ·{' '}
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Added</span>
+          </span>
+          {onUpdateCoverLetter && (
+            <button
+              type="button"
+              onClick={() => {
+                onUpdateCoverLetter(previousCoverLetter);
+                setViewMode('preview');
+              }}
+              className="px-2.5 py-1 rounded-md bg-stone-200 dark:bg-stone-800 font-semibold hover:bg-stone-300 dark:hover:bg-stone-700"
+            >
+              Restore Previous
+            </button>
+          )}
+        </div>
+        <div>
+          {diffTokens.map((tok, idx) =>
+            tok.type === 'added' ? (
+              <ins
+                key={idx}
+                className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 no-underline rounded-xs px-0.5"
+              >
+                {tok.value}
+              </ins>
+            ) : tok.type === 'removed' ? (
+              <del
+                key={idx}
+                className="bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 rounded-xs px-0.5"
+              >
+                {tok.value}
+              </del>
+            ) : (
+              <span key={idx}>{tok.value}</span>
+            )
+          )}
+        </div>
+      </article>
+    ) : (
+      <article className="doc-surface px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
+        {renderWithLinks(coverLetter)}
+        {isLoading && (
+          <span className="inline-block w-2 h-4 ml-1 align-middle bg-amber-600 dark:bg-amber-400 animate-pulse rounded-xs" />
+        )}
+      </article>
+    );
+
   return (
-    <div id="output-section" className="mt-14 scroll-mt-24 space-y-4">
+    <div id="output-section" className={`${splitPane ? 'mt-12 xl:mt-0' : 'mt-14'} scroll-mt-24 space-y-4`}>
       {/* Document Section Header & Floating Action Island */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80 dark:border-stone-800/80">
         <div>
@@ -332,12 +448,12 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
           {(generationMeta?.durationMs || coverLetterMatch) && !isLoading && coverLetter && (
             <div className="flex flex-wrap items-center gap-1.5 mt-2">
               {generationMeta?.durationMs && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
                   ⚡ Drafted in {(generationMeta.durationMs / 1000).toFixed(1)}s
                 </span>
               )}
               {coverLetterMatch && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
                   ✓ {coverLetterMatch.matched_keywords.length} job keywords covered ({coverLetterMatch.score}% alignment)
                 </span>
               )}
@@ -391,6 +507,27 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
             <div className="hidden sm:block h-4 w-px bg-stone-200 dark:bg-stone-800 mx-0.5" />
 
+            <button
+              type="button"
+              onClick={() => setIsFocusMode(true)}
+              title="Open distraction-free Focus Reader mode"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+            >
+              <svg
+                className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+              <span>Focus</span>
+            </button>
+
             <IconButton label="Download PDF" onClick={handleDownloadPdf}>
               <DownloadIcon className="w-4 h-4 text-stone-600 dark:text-stone-300" />
             </IconButton>
@@ -443,7 +580,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-100 font-mono">
                   Factuality & Alignment Audit
                 </span>
-                <span className="text-xs text-stone-600 dark:text-stone-400 font-mono">
+                <span className="text-xs text-stone-600 dark:text-stone-400 font-mono tabular-nums">
                   {completedCount} of {CHECKLIST_ITEMS.length} verified ({progressPercent}%)
                 </span>
               </div>
@@ -496,7 +633,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                     <span className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-600 dark:text-stone-300">
                       Automated Claim Cross-Check
                     </span>
-                    <span className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400">
+                    <span className="text-[10.5px] font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
                       {factuality.confidenceScore}% grounded ({factuality.verifiedCount} verified
                       {factuality.reviewCount > 0 ? `, ${factuality.reviewCount} review` : ''})
                     </span>
@@ -671,7 +808,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
           {/* Loading State (before first streamed token) */}
           {isLoading && !coverLetter && (
-            <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-8 bg-accent-50/20 dark:bg-accent-900/10">
+            <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 sm:p-10 bg-accent-50/20 dark:bg-accent-900/10">
               <div className="w-12 h-12 rounded-2xl bg-white dark:bg-gray-800 shadow-md flex items-center justify-center mb-4 ring-1 ring-accent-200 dark:ring-accent-800 animate-pulse">
                 <SpinnerIcon className="w-6 h-6 animate-spin text-accent-600 dark:text-accent-400" />
               </div>
@@ -681,6 +818,23 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-sm">
                 Grounding your verified resume achievements directly in the role specifications.
               </p>
+
+              {/* Editorial Manuscript Skeleton Shimmer */}
+              <div
+                className="w-full max-w-[56ch] mt-7 p-5 sm:p-7 rounded-xl bg-[#fffdfa] dark:bg-stone-900 paper-grain border border-stone-200/80 dark:border-stone-800/80 shadow-xs space-y-3 text-left"
+                aria-hidden="true"
+              >
+                <div className="h-3 w-36 rounded-full skeleton-shimmer" />
+                <div className="h-2.5 w-24 rounded-full skeleton-shimmer mb-4" />
+                <div className="h-2.5 w-full rounded-full skeleton-shimmer" />
+                <div className="h-2.5 w-[94%] rounded-full skeleton-shimmer" />
+                <div className="h-2.5 w-[88%] rounded-full skeleton-shimmer" />
+                <div className="pt-2 space-y-2.5">
+                  <div className="h-2.5 w-full rounded-full skeleton-shimmer" />
+                  <div className="h-2.5 w-[91%] rounded-full skeleton-shimmer" />
+                  <div className="h-2.5 w-[76%] rounded-full skeleton-shimmer" />
+                </div>
+              </div>
             </div>
           )}
 
@@ -726,7 +880,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               {/* Format & View Mode Toolbar */}
               {!isLoading && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-stone-200/70 dark:border-stone-800/70">
-                  <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible gap-1.5 pb-0.5 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0">
+                  <div className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:flex-wrap sm:overflow-visible gap-1.5 pb-0.5 sm:pb-0 -mx-1 px-2 sm:mx-0 sm:px-0">
                     {(
                       [
                         ['cover-letter', 'Cover Letter'],
@@ -774,7 +928,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               )}
 
               {activeFormat === 'cover-letter' && viewMode === 'edit' && !isLoading && (
-                <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible items-center gap-1.5 text-[11px] pb-0.5 sm:pb-0">
+                <div className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-fade-x sm:flex-wrap sm:overflow-visible items-center gap-1.5 text-[11px] pb-0.5 sm:pb-0 px-1 sm:px-0">
                   <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] mr-0.5 whitespace-nowrap flex-shrink-0">
                     AI Rewrite:
                   </span>
@@ -805,98 +959,91 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 {!isLoading && coverLetter ? 'Cover letter generation complete.' : ''}
               </div>
 
-              {activeFormat !== 'cover-letter' ? (
-                <article className="doc-surface px-4 sm:px-10 py-5 sm:py-10 text-stone-900 dark:text-stone-100 leading-7 text-[14.5px] whitespace-pre-wrap font-sans bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80 space-y-3">
-                  {outreachLoading ? (
-                    <span className="inline-flex items-center gap-2 text-stone-500 text-xs">
-                      <SpinnerIcon className="w-4 h-4 animate-spin" />
-                      Generating {activeFormat.replace('-', ' ')}…
-                    </span>
-                  ) : outreachCache[activeFormat] ? (
-                    <>
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70 dark:border-stone-800 text-[11px]">
-                        <span className="font-mono uppercase tracking-wider text-stone-400">
-                          {activeFormat === 'linkedin-dm'
-                            ? `${outreachCache[activeFormat].length} / 300 chars`
-                            : activeFormat.replace('-', ' ')}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleCopy}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800 font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700"
-                        >
-                          {copied ? <CheckIcon className="w-3 h-3 text-emerald-500" /> : <CopyIcon className="w-3 h-3" />}
-                          <span>{copied ? 'Copied' : 'Copy'}</span>
-                        </button>
-                      </div>
-                      <div>{outreachCache[activeFormat]}</div>
-                    </>
-                  ) : (
-                    'Click the format tab to synthesize tailored copy.'
-                  )}
-                </article>
-              ) : viewMode === 'edit' && onUpdateCoverLetter ? (
-                <textarea
-                  id="cover-letter-inline-editor"
-                  rows={18}
-                  value={coverLetter}
-                  onChange={(e) => onUpdateCoverLetter(e.target.value)}
-                  className="doc-surface block w-full px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] font-serif bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-amber-300/80 dark:border-amber-700/60 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
-                />
-              ) : viewMode === 'diff' && previousCoverLetter ? (
-                <article className="doc-surface px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] whitespace-pre-wrap font-serif bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80 space-y-3">
-                  <div className="flex items-center justify-between text-[11px] font-sans pb-2 border-b border-stone-200 dark:border-stone-800">
-                    <span className="text-stone-500">
-                      <span className="text-rose-600 dark:text-rose-400 font-semibold">Removed</span> ·{' '}
-                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Added</span>
-                    </span>
-                    {onUpdateCoverLetter && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onUpdateCoverLetter(previousCoverLetter);
-                          setViewMode('preview');
-                        }}
-                        className="px-2.5 py-1 rounded-md bg-stone-200 dark:bg-stone-800 font-semibold hover:bg-stone-300 dark:hover:bg-stone-700"
-                      >
-                        Restore Previous
-                      </button>
-                    )}
-                  </div>
-                  <div>
-                    {diffTokens.map((tok, idx) =>
-                      tok.type === 'added' ? (
-                        <ins
-                          key={idx}
-                          className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 no-underline rounded-xs px-0.5"
-                        >
-                          {tok.value}
-                        </ins>
-                      ) : tok.type === 'removed' ? (
-                        <del
-                          key={idx}
-                          className="bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 rounded-xs px-0.5"
-                        >
-                          {tok.value}
-                        </del>
-                      ) : (
-                        <span key={idx}>{tok.value}</span>
-                      )
-                    )}
-                  </div>
-                </article>
+              {isFocusMode ? (
+                <div className="doc-surface py-16 text-center text-xs font-mono text-stone-400 dark:text-stone-500">
+                  Editing in Focus Reader Mode… Press Esc to return.
+                </div>
               ) : (
-                <article className="doc-surface px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
-                  {renderWithLinks(coverLetter)}
-                  {isLoading && (
-                    <span className="inline-block w-2 h-4 ml-1 align-middle bg-amber-600 dark:bg-amber-400 animate-pulse rounded-xs" />
-                  )}
-                </article>
+                manuscriptBody
               )}
             </div>
           )}
         </div>
       </div>
+
+      {/* Distraction-Free Focus Reader Overlay */}
+      {isFocusMode && coverLetter && (
+        <div
+          className="fixed inset-0 z-50 bg-stone-100/95 dark:bg-zinc-950/95 backdrop-blur-md overflow-y-auto px-4 py-5 sm:px-8 sm:py-8 animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Focus Reader Mode"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsFocusMode(false);
+          }}
+        >
+          <div className="max-w-[78ch] mx-auto space-y-4 pb-10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200/90 dark:border-zinc-800">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] tracking-widest uppercase font-bold text-amber-700 dark:text-amber-400">
+                    Focus Reader
+                  </span>
+                  {activeFormat === 'cover-letter' && wordCount > 0 && (
+                    <span className="font-mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">
+                      {wordCount} words
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 truncate">
+                  {docTitle}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {activeFormat === 'cover-letter' && onUpdateCoverLetter && !isLoading && (
+                  <div className="inline-flex items-center gap-0.5 bg-stone-200/70 dark:bg-zinc-800 p-0.5 rounded-lg">
+                    {(['preview', 'edit'] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setViewMode(m)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize transition-colors ${
+                          viewMode === m
+                            ? 'bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100 shadow-2xs'
+                            : 'text-stone-600 dark:text-stone-400'
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-zinc-900 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 transition-colors"
+                >
+                  {copied ? <CheckIcon className="w-3.5 h-3.5 text-emerald-500" /> : <CopyIcon className="w-3.5 h-3.5" />}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsFocusMode(false)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:opacity-90 transition-opacity"
+                >
+                  <CloseIcon className="w-3.5 h-3.5" />
+                  <span>Exit Focus</span>
+                </button>
+              </div>
+            </div>
+
+            {manuscriptBody}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
