@@ -250,7 +250,7 @@ const App: React.FC = () => {
         {/* Hero Section */}
         <div className="mb-10 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 mb-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-stone-100/90 dark:bg-stone-800/90 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80 shadow-2xs">
+            <div className="inline-flex items-center gap-2 min-h-[30px] px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-stone-100/90 dark:bg-stone-800/90 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80 shadow-2xs whitespace-nowrap">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse" />
               <span>Editorial Studio · Factually Grounded</span>
             </div>
@@ -259,7 +259,7 @@ const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsVaultOpen(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/80 dark:bg-zinc-900/80 text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-zinc-700 hover:border-amber-400 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 min-h-[30px] px-3 py-1 rounded-full text-[11px] font-semibold bg-white/80 dark:bg-zinc-900/80 text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-zinc-700 hover:border-amber-400 transition-colors shadow-2xs whitespace-nowrap"
                 title="Manage multiple tailored base resumes"
               >
                 <span>Resume Vault</span>
@@ -273,7 +273,7 @@ const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsByokOpen(true)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors shadow-2xs ${
+                className={`inline-flex items-center gap-1.5 min-h-[30px] px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors shadow-2xs whitespace-nowrap ${
                   byokActive
                     ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-800'
                     : 'bg-white/80 dark:bg-zinc-900/80 text-stone-600 dark:text-stone-300 border-stone-200/80 dark:border-zinc-700 hover:border-amber-400'
@@ -406,7 +406,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.5.10
+              CoverCraft Studio v2.6.0
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

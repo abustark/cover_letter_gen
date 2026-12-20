@@ -88,6 +88,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [editablePhrase, setEditablePhrase] = useState('');
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+  const [aiMode, setAiMode] = useState<'single' | 'multi' | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
   const [angleOptions, setAngleOptions] = useState<BulletAngleSuggestion[]>([]);
   const [copiedKeyword, setCopiedKeyword] = useState<string | null>(null);
@@ -124,6 +125,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
     }
 
     setIsGeneratingAi(true);
+    setAiMode('single');
     setAiError(null);
     try {
       const generated = await suggestKeywordBullet(selectedKeyword, resumeText, jobText, token);
@@ -137,6 +139,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
       setAiError(`${errMsg} (Applied domain-tailored style above — click to cycle or retry).`);
     } finally {
       setIsGeneratingAi(false);
+      setAiMode(null);
     }
   };
 
@@ -148,6 +151,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
       return;
     }
     setIsGeneratingAi(true);
+    setAiMode('multi');
     setAiError(null);
     try {
       const angles = await suggestKeywordBullets3Angles(selectedKeyword, resumeText, jobText, token);
@@ -157,6 +161,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
       setAiError(err instanceof Error ? err.message : 'Could not generate 3 angles right now.');
     } finally {
       setIsGeneratingAi(false);
+      setAiMode(null);
     }
   };
 
@@ -385,50 +390,53 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
+                      <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={handleCyclePhrasing}
                           disabled={isGeneratingAi}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                           title="Cycle through varied phrasing styles"
                         >
-                          <RegenerateIcon className="w-3 h-3 text-stone-500" />
-                          <span>Cycle Style</span>
+                          <RegenerateIcon className="w-3 h-3 text-stone-500 flex-shrink-0" />
+                          <span>Cycle</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={handleAiTailor}
                           disabled={isGeneratingAi}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-amber-900 dark:text-amber-200 bg-amber-100/90 dark:bg-amber-900/40 hover:bg-amber-200/80 dark:hover:bg-amber-900/60 border border-amber-300/70 dark:border-amber-700/60 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-amber-900 dark:text-amber-200 bg-amber-100/90 dark:bg-amber-900/40 hover:bg-amber-200/80 dark:hover:bg-amber-900/60 border border-amber-300/70 dark:border-amber-700/60 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer whitespace-nowrap"
                           title="Synthesize a custom bullet tailored to your resume using AI"
                         >
-                          {isGeneratingAi ? (
-                            <SpinnerIcon className="w-3 h-3 animate-spin text-amber-700 dark:text-amber-300" />
+                          {aiMode === 'single' ? (
+                            <SpinnerIcon className="w-3 h-3 animate-spin text-amber-700 dark:text-amber-300 flex-shrink-0" />
                           ) : (
-                            <SparklesIcon className="w-3 h-3 text-amber-700 dark:text-amber-300" />
+                            <SparklesIcon className="w-3 h-3 text-amber-700 dark:text-amber-300 flex-shrink-0" />
                           )}
-                          <span>{isGeneratingAi ? 'Tailoring…' : 'AI Tailor'}</span>
+                          <span>{aiMode === 'single' ? 'Wait…' : 'AI Tailor'}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={handleMultiAngles}
                           disabled={isGeneratingAi}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800/70 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800/70 transition-colors shadow-2xs disabled:opacity-60 cursor-pointer whitespace-nowrap"
                           title="Generate 3 bullet angles (Impact, Technical, Leadership)"
                         >
-                          <span>3 Angles</span>
+                          {aiMode === 'multi' && (
+                            <SpinnerIcon className="w-3 h-3 animate-spin text-sky-700 dark:text-sky-300 flex-shrink-0" />
+                          )}
+                          <span>{aiMode === 'multi' ? 'Wait…' : '3 Angles'}</span>
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={() => handleCopyPhrase(selectedKeyword)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white/80 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800 transition-colors shadow-2xs cursor-pointer flex-shrink-0"
                           title="Copy phrasing to clipboard"
                         >
                           {copiedKeyword === selectedKeyword ? (
@@ -449,7 +457,7 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
                             type="button"
                             onClick={() => handleInjectPhrase(selectedKeyword)}
                             disabled={Boolean(injectedKeyword) || isGeneratingAi || !editablePhrase.trim()}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-950 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all shadow-xs disabled:opacity-80 cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-950 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all shadow-xs disabled:opacity-80 cursor-pointer whitespace-nowrap"
                           >
                             {injectedKeyword === selectedKeyword ? (
                               <>

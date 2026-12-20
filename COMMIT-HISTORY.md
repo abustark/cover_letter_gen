@@ -7,11 +7,23 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.0`** (current head is `2.5.10` — see below)
+> - **`main` → `2.6.1`** (current head is `2.6.0` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.0 - align responsive mobile and desktop UI across all new v2.5.10 features
+
+- **Date**: 2026-12-20
+- **Why**: owner asked to audit and align all new v2.5.10 options and controls dynamically across both mobile and desktop viewports.
+- **Changes**:
+  - `components/OutputSection.tsx`: centered/balanced mobile action bar (`hidden sm:block` dividers, styled `ZIP` badge), single-row horizontally scrollable outreach format tabs & AI rewrite strip on mobile, equal 3-column `Preview / Edit / Compare` grid, active-tab Copy support + LinkedIn DM `X / 300 chars` counter & copy button, tighter mobile padding (`p-3 sm:p-10 md:p-12`), and full-width mobile AI Coach CTA.
+  - `components/AtsScoreCard.tsx`: separated `aiMode` (`single` vs `multi`) spinner state so `3 Angles` no longer spins `AI Tailor`, and organized Injector footer into a crisp 2-row responsive grid (`grid-cols-3` + full-stretch `Auto-Inject`).
+  - `components/TrackerSection.tsx`: balanced full-width mobile header actions, single-row scrollable status filter strip, stacked mobile add-form buttons, and `flex-col sm:flex-row` card headers with `overflow-hidden`.
+  - `components/ByokModal.tsx` & `components/ResumeVaultModal.tsx`: added `max-h-[88vh] overflow-y-auto` on `ByokModal`, `Escape` key closing on `ResumeVaultModal`, and responsive stacked persona rows.
+  - `App.tsx`: standardized `min-h-[30px] whitespace-nowrap` utility pills in the hero top bar.
+  - Synchronized version metadata to `2.6.0` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.10 - full-stack studio upgrade: ATS v2, verifier, editor/diff, CRM, vault, analytics, BYOK, PWA, Zod, CI
 

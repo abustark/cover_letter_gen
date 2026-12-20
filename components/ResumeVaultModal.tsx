@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ResumePersona } from '../types';
 import { rankBestPersona } from '../services/semanticMatcher';
 import { TrashIcon, CheckIcon, SparklesIcon } from './icons';
@@ -32,6 +32,15 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
     if (!jobText.trim()) return personas.map((persona) => ({ persona, similarity: 0 }));
     return rankBestPersona(personas, jobText);
   }, [personas, jobText]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -135,7 +144,7 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
             ranked.map(({ persona, similarity }, idx) => (
               <div
                 key={persona.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950/40 hover:border-amber-400/70 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950/40 hover:border-amber-400/70 transition-colors overflow-hidden"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -161,14 +170,14 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
                     {persona.content.slice(0, 80)}…
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
+                <div className="flex items-center justify-end gap-1.5 flex-shrink-0 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => {
                       onLoadPersona(persona);
                       onClose();
                     }}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:opacity-90"
+                    className="flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:opacity-90"
                   >
                     Use
                   </button>
