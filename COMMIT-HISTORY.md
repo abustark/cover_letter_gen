@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.3`** (current head is `2.6.2` — see below)
+> - **`main` → `2.6.4`** (current head is `2.6.3` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.3 - add LF .gitattributes and fix broken wasm-pack CI installer URL
+
+- **Date**: 2026-12-20
+- **Why**: owner asked to permanently prevent Windows CRLF vs Ubuntu CI line-ending drift and fix recurring CI failures. Inspecting GitHub Actions runs (`2.5.10`–`2.6.2`) showed `Typecheck, Test & Build` passing while `Build Rust WASM ATS Engine` failed on every run because `https://rustwasm.github.io/wasm-pack/installer/init-wasm-pack.sh` returned HTTP 404 (silently swallowed by `curl | sh` without `pipefail`, causing exit 127 on `wasm-pack build`).
+- **Changes**:
+  - `.gitattributes` (new): pinned all text files to LF (`* text=auto eol=lf`), kept binary asset rules, and converted the 10 CRLF/mixed local working-tree files to LF.
+  - `.github/workflows/ci.yml`: switched `wasm-pack` install to the live official `https://wasm-bindgen.github.io/wasm-pack/installer/init.sh` with `set -euo pipefail` and an immediate `wasm-pack --version` sanity check.
+  - Synchronized version metadata to `2.6.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.2 - add easy-to-hard agent rule and UI polish revamp (focus mode, dock, progress rail, split-pane)
 
