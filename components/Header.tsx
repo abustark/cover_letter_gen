@@ -1,15 +1,26 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Theme } from '../types';
-import { MoonIcon, SunIcon, SignOutIcon, UserIcon, CheckIcon } from './icons';
+import { MoonIcon, SunIcon, SignOutIcon, UserIcon, CheckIcon, FileIcon, LockIcon } from './icons';
 import { GoogleButton } from './GoogleButton';
 import { useAuth } from '../services/auth';
 
 interface HeaderProps {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  onOpenVault: () => void;
+  vaultCount: number;
+  onOpenByok: () => void;
+  byokActive: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ theme, setTheme }) => {
+export const Header: React.FC<HeaderProps> = ({
+  theme,
+  setTheme,
+  onOpenVault,
+  vaultCount,
+  onOpenByok,
+  byokActive,
+}) => {
   const { user, isAuthenticated, isInitializing, signOut } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -236,7 +247,89 @@ export const Header: React.FC<HeaderProps> = ({ theme, setTheme }) => {
                   </div>
                 )}
 
-                {/* 2. Theme & Appearance Section */}
+                {/* 2. Workspace Tools (Resume Vault & BYOK Key) */}
+                <div className="py-3.5 space-y-2 border-b border-stone-100 dark:border-stone-800">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+                    Workspace
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        onOpenVault();
+                      }}
+                      className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left bg-stone-50/90 dark:bg-stone-800/60 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200/70 dark:border-stone-700/70 transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-700/80 flex items-center justify-center flex-shrink-0 text-amber-700 dark:text-amber-400">
+                          <FileIcon className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-semibold text-stone-900 dark:text-stone-100">
+                            Resume Vault
+                          </span>
+                          <span className="block text-[10.5px] text-stone-500 dark:text-stone-400 truncate">
+                            Saved base resumes
+                          </span>
+                        </span>
+                      </span>
+                      {vaultCount > 0 && (
+                        <span className="font-mono text-[10px] tabular-nums font-bold px-2 py-0.5 rounded-full bg-stone-200/80 dark:bg-stone-700 text-stone-700 dark:text-stone-200 flex-shrink-0">
+                          {vaultCount}
+                        </span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        onOpenByok();
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left border transition-colors cursor-pointer ${
+                        byokActive
+                          ? 'bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50 border-emerald-200/80 dark:border-emerald-800/70'
+                          : 'bg-stone-50/90 dark:bg-stone-800/60 hover:bg-stone-100 dark:hover:bg-stone-800 border-stone-200/70 dark:border-stone-700/70'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-lg bg-white dark:bg-stone-900 border flex items-center justify-center flex-shrink-0 ${
+                            byokActive
+                              ? 'border-emerald-200/80 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400'
+                              : 'border-stone-200/80 dark:border-stone-700/80 text-stone-600 dark:text-stone-300'
+                          }`}
+                        >
+                          <LockIcon className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-semibold text-stone-900 dark:text-stone-100">
+                            BYOK Key
+                          </span>
+                          <span className="block text-[10.5px] text-stone-500 dark:text-stone-400 truncate">
+                            Groq or OpenRouter key
+                          </span>
+                        </span>
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                          byokActive
+                            ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200'
+                            : 'bg-stone-200/70 dark:bg-stone-700/70 text-stone-600 dark:text-stone-300'
+                        }`}
+                      >
+                        {byokActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        )}
+                        {byokActive ? 'Active' : 'Optional'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3. Theme & Appearance Section */}
                 <div className="pt-3.5 space-y-2">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
                     Appearance

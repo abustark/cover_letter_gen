@@ -261,7 +261,14 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300 bg-ambient relative">
-      <Header theme={theme} setTheme={setTheme} />
+      <Header
+        theme={theme}
+        setTheme={setTheme}
+        onOpenVault={() => setIsVaultOpen(true)}
+        vaultCount={personas.length}
+        onOpenByok={() => setIsByokOpen(true)}
+        byokActive={byokActive}
+      />
 
       <main
         className={`container mx-auto px-4 md:px-6 py-7 sm:py-10 pb-28 transition-[max-width] duration-300 ${
@@ -269,66 +276,32 @@ const App: React.FC = () => {
         }`}
       >
         {/* Hero Section */}
-        <div className="mb-10 text-center sm:text-left">
-          <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 mb-4">
-            <div className="inline-flex items-center gap-2 min-h-[30px] px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-stone-100/90 dark:bg-stone-800/90 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80 shadow-2xs whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse" />
-              <span>Editorial Studio · Factually Grounded</span>
-            </div>
-
-            <div className="inline-flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setIsVaultOpen(true)}
-                className="inline-flex items-center gap-1.5 min-h-[30px] px-3 py-1 rounded-full text-[11px] font-semibold bg-white/80 dark:bg-zinc-900/80 text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-zinc-700 hover:border-amber-400 transition-colors shadow-2xs whitespace-nowrap"
-                title="Manage multiple tailored base resumes"
-              >
-                <span>Resume Vault</span>
-                {personas.length > 0 && (
-                  <span className="font-mono text-[10px] px-1.5 rounded-full bg-stone-200 dark:bg-zinc-800">
-                    {personas.length}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsByokOpen(true)}
-                className={`inline-flex items-center gap-1.5 min-h-[30px] px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors shadow-2xs whitespace-nowrap ${
-                  byokActive
-                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-800'
-                    : 'bg-white/80 dark:bg-zinc-900/80 text-stone-600 dark:text-stone-300 border-stone-200/80 dark:border-zinc-700 hover:border-amber-400'
-                }`}
-                title="Optional: supply your own Groq or OpenRouter API key"
-              >
-                <span>{byokActive ? '● BYOK Active' : 'BYOK Key'}</span>
-              </button>
-
-              <div
-                className="hidden xl:inline-flex items-center p-0.5 rounded-full bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-700/80 shadow-2xs"
-                role="group"
-                aria-label="Desktop studio layout"
-              >
-                {(['stacked', 'split'] as const).map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => setLayoutMode(opt)}
-                    className={`min-h-[26px] px-2.5 rounded-full text-[11px] font-semibold capitalize transition-colors whitespace-nowrap ${
-                      layoutMode === opt
-                        ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-2xs'
-                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
-                    }`}
-                    title={
-                      opt === 'split'
-                        ? 'Side-by-side inputs and live manuscript preview on wide screens'
-                        : 'Classic centered editorial stack'
-                    }
-                  >
-                    {opt}
-                  </button>
-                ))}
-              </div>
+        <div className="mb-8 sm:mb-10 text-center sm:text-left">
+          <div className="hidden xl:flex justify-end mb-3">
+            <div
+              className="inline-flex items-center p-0.5 rounded-full bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-700/80 shadow-2xs"
+              role="group"
+              aria-label="Desktop studio layout"
+            >
+              {(['stacked', 'split'] as const).map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setLayoutMode(opt)}
+                  className={`min-h-[26px] px-2.5 rounded-full text-[11px] font-semibold capitalize transition-colors whitespace-nowrap ${
+                    layoutMode === opt
+                      ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-2xs'
+                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                  }`}
+                  title={
+                    opt === 'split'
+                      ? 'Side-by-side inputs and live manuscript preview on wide screens'
+                      : 'Classic centered editorial stack'
+                  }
+                >
+                  {opt}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -535,7 +508,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.6.5
+              CoverCraft Studio v2.6.6
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

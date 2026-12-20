@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.6`** (current head is `2.6.5` — see below)
+> - **`main` → `2.6.7`** (current head is `2.6.6` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.6 - remove hero tagline pill and move Resume Vault and BYOK Key to header menu
+
+- **Date**: 2026-12-20
+- **Why**: owner asked to remove the redundant `Editorial Studio · Factually Grounded` badge above the hero heading and relocate `Resume Vault` and `BYOK Key` into a cleaner home in the top-right header menu.
+- **Changes**:
+  - `components/Header.tsx`: added a **Workspace** section inside the top-right account/settings popover with dedicated, labeled rows for **Resume Vault** (saved base resumes + count badge) and **BYOK Key** (Groq/OpenRouter key + `Active`/`Optional` status pill).
+  - `App.tsx`: removed `Editorial Studio · Factually Grounded`, moved `Resume Vault` and `BYOK Key` triggers into `<Header />`, kept the wide-desktop-only `Stacked / Split` layout toggle right-aligned on `xl:`, and tightened hero spacing (`mb-8 sm:mb-10`).
+  - Synchronized version metadata to `2.6.6` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.5 - redesign StepProgressRail as single-row editorial stepper
 
