@@ -19,7 +19,7 @@ import {
 } from '../services/letterhead';
 import { generateInterviewQuestions, InterviewQuestion } from '../services/interviewPrepService';
 import { analyzeAtsSync } from '../services/atsEngine';
-import { verifyCoverLetterFactuality } from '../services/factualityVerifier';
+import { auditLetterStyle, verifyCoverLetterFactuality } from '../services/factualityVerifier';
 import { computeWordDiff } from '../services/diffService';
 import { downloadApplicationPacketZip } from '../services/packetExportService';
 import {
@@ -158,6 +158,73 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const [isLetterheadOpen, setIsLetterheadOpen] = useState(false);
   const [letterhead, setLetterhead] = useState<LetterheadConfig>(() => loadLetterhead());
   const [letterheadSaved, setLetterheadSaved] = useState(false);
+  const [isHighlighting, setIsHighlighting] = useState(false);
+
+  const styleAudit = useMemo(() => {
+    if (!coverLetter?.trim()) return null;
+    return auditLetterStyle(coverLetter);
+  }, [coverLetter]);
+
+  const highlightPreview = (text: string): React.ReactNode => {
+    if (!isHighlighting || !text) return renderWithLinks(text);
+    const terms = Array.from(
+      new Set((coverLetterMatch?.matched_keywords || []).map((k) => k.trim()).filter((k) => k.length >= 2))
+    ).sort((a, b) => b.length - a.length);
+    const escapedTerms = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const metricPattern = '\\b\\d+(?:\\.\\d+)?(?:%|\\+|x\\b)|\\$\\d+(?:,\\d{3})*(?:\\.\\d+)?[kKmMbB]?\\b';
+    const parts: Array<{ pattern: string; kind: 'kw' | 'metric' }> = [];
+    if (escapedTerms.length > 0) parts.push({ pattern: `\\b(?:${escapedTerms.join('|')})\\b`, kind: 'kw' });
+    parts.push({ pattern: metricPattern, kind: 'metric' });
+    const combined = new RegExp(
+      `(${parts.map((p) => p.pattern).join('|')})`,
+      'gi'
+    );
+    const kwSet = new Set(terms.map((t) => t.toLowerCase()));
+    return text.split(combined).map((chunk, idx) => {
+      if (!chunk) return null;
+      if (kwSet.has(chunk.toLowerCase())) {
+        return (
+          <mark
+            key={idx}
+            className="bg-emerald-500/18 dark:bg-emerald-400/20 text-emerald-950 dark:text-emerald-100 rounded px-0.5 border-b border-emerald-500/40"
+          >
+            {chunk}
+          </mark>
+        );
+      }
+      if (/^(?:\$\d|\d+(?:\.\d+)?(?:%|\+|x$))/i.test(chunk)) {
+        return (
+          <mark
+            key={idx}
+            className="bg-amber-400/22 dark:bg-amber-400/20 text-amber-950 dark:text-amber-100 rounded px-0.5 border-b border-amber-500/45"
+          >
+            {chunk}
+          </mark>
+        );
+      }
+      return renderWithLinks(chunk);
+    });
+  };
+
+  const handleDownloadText = (ext: 'txt' | 'md') => {
+    if (!coverLetter) return;
+    const headerLines = formatLetterheadLines(letterhead);
+    const content = headerLines
+      ? ext === 'md'
+        ? `# ${headerLines.nameLine}\n${headerLines.metaLine ? `*${headerLines.metaLine}*\n` : ''}\n---\n\n${coverLetter}`
+        : `${[headerLines.nameLine, headerLines.metaLine].filter(Boolean).join('\n')}\n\n${coverLetter}`
+      : coverLetter;
+    const blob = new Blob([content], {
+      type: ext === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const sanitized = companyName.replace(/[^a-zA-Z0-9]/g, '_');
+    a.download = sanitized ? `Cover_Letter_${sanitized}.${ext}` : `Cover_Letter.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const outreachCache: OutreachSnippets = outreachDrafts ?? localOutreachCache;
   const setOutreachEntry = (fmt: Exclude<OutreachFormat, 'cover-letter'>, text: string) => {
@@ -547,18 +614,26 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                         {parsedEmail.subject}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopySubject(parsedEmail.subject!)}
-                      className="inline-flex items-center justify-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-zinc-900 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 flex-shrink-0 self-start sm:self-center"
-                    >
-                      {copiedSubject ? (
-                        <CheckIcon className="w-3 h-3 text-emerald-500" />
-                      ) : (
-                        <CopyIcon className="w-3 h-3" />
-                      )}
-                      <span>{copiedSubject ? 'Copied' : 'Copy Subject'}</span>
-                    </button>
+                    <div className="flex items-center gap-1.5 flex-shrink-0 self-start sm:self-center">
+                      <button
+                        type="button"
+                        onClick={() => handleCopySubject(parsedEmail.subject!)}
+                        className="inline-flex items-center justify-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-zinc-900 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800"
+                      >
+                        {copiedSubject ? (
+                          <CheckIcon className="w-3 h-3 text-emerald-500" />
+                        ) : (
+                          <CopyIcon className="w-3 h-3" />
+                        )}
+                        <span>{copiedSubject ? 'Copied' : 'Copy Subject'}</span>
+                      </button>
+                      <a
+                        href={`mailto:?subject=${encodeURIComponent(parsedEmail.subject)}&body=${encodeURIComponent(parsedEmail.body)}`}
+                        className="inline-flex items-center justify-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/90 hover:bg-amber-400 text-stone-950 transition-colors"
+                      >
+                        <span>Open Mail ↗</span>
+                      </a>
+                    </div>
                   </div>
                 )}
 
@@ -637,7 +712,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
       </article>
     ) : (
       <article className="doc-surface px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
-        {renderWithLinks(coverLetter)}
+        {highlightPreview(coverLetter)}
         {isLoading && (
           <span className="inline-block w-2 h-4 ml-1 align-middle bg-amber-600 dark:bg-amber-400 animate-pulse rounded-xs" />
         )}
@@ -668,8 +743,24 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               ? 'Stationery-grade formatting · Review, edit, copy, or export your complete application packet'
               : 'Add your candidate credentials and target job above to draft'}
           </p>
-          {(generationMeta?.durationMs || coverLetterMatch) && !isLoading && coverLetter && (
+          {(generationMeta?.durationMs || coverLetterMatch || styleAudit) && !isLoading && coverLetter && (
             <div className="flex flex-wrap items-center gap-2 mt-2.5">
+              {styleAudit && styleAudit.wordCount > 0 && (
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums border ${
+                    styleAudit.wordCount >= 220 && styleAudit.wordCount <= 420
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60'
+                      : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200/70 dark:border-amber-800/60'
+                  }`}
+                >
+                  {styleAudit.wordCount} words · ~{styleAudit.readTimeMinutes}m read{' '}
+                  {styleAudit.wordCount < 220
+                    ? '(Short)'
+                    : styleAudit.wordCount <= 420
+                    ? '(Ideal)'
+                    : '(Long)'}
+                </span>
+              )}
               {generationMeta?.durationMs && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
                   ⚡ Drafted in {(generationMeta.durationMs / 1000).toFixed(1)}s
@@ -685,7 +776,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
         </div>
 
         {coverLetter && !isLoading && (
-          <div className="w-full rounded-2xl bg-white/95 dark:bg-stone-900/95 border border-stone-200/90 dark:border-stone-800/90 p-3.5 sm:p-4 shadow-xs backdrop-blur-md space-y-3.5">
+          <div className="w-full rounded-2xl liquid-glass p-3.5 sm:p-4 space-y-3.5">
             {/* Group 1: Primary Manuscript Actions */}
             <div className="space-y-2">
               <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
@@ -807,9 +898,27 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
                   <button
                     type="button"
+                    onClick={() => handleDownloadText('txt')}
+                    title="Download plain text (.txt)"
+                    className="inline-flex items-center justify-center min-h-[38px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-mono font-semibold text-stone-700 dark:text-stone-200 bg-white/75 dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 transition-colors"
+                  >
+                    .TXT
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadText('md')}
+                    title="Download Markdown (.md)"
+                    className="inline-flex items-center justify-center min-h-[38px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-mono font-semibold text-stone-700 dark:text-stone-200 bg-white/75 dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 transition-colors"
+                  >
+                    .MD
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setIsLetterheadOpen((v) => !v)}
                     title="Configure saved contact letterhead for PDF and DOCX exports"
-                    className={`col-span-3 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                    className={`inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
                       hasLetterheadContent(letterhead)
                         ? 'bg-emerald-50/80 dark:bg-emerald-950/35 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
                         : 'bg-stone-50 dark:bg-stone-800/70 text-stone-600 dark:text-stone-300 border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400'
@@ -1004,6 +1113,34 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   </label>
                 ))}
               </div>
+
+              {styleAudit && (styleAudit.cliches.length > 0 || styleAudit.longSentenceCount > 0) && (
+                <div className="mt-3 pt-3 border-t border-stone-200/60 dark:border-stone-800/60 space-y-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-600 dark:text-stone-300">
+                      Style & AI Cliché Check
+                    </span>
+                    <span className="text-[10.5px] font-mono tabular-nums text-amber-700 dark:text-amber-400">
+                      {styleAudit.cliches.length} cliché{styleAudit.cliches.length === 1 ? '' : 's'}
+                      {styleAudit.longSentenceCount > 0
+                        ? ` · ${styleAudit.longSentenceCount} long sentence${styleAudit.longSentenceCount === 1 ? '' : 's'}`
+                        : ''}
+                    </span>
+                  </div>
+                  {styleAudit.cliches.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {styleAudit.cliches.map((phrase) => (
+                        <span
+                          key={phrase}
+                          className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-rose-50 dark:bg-rose-950/35 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60"
+                        >
+                          “{phrase}”
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {factuality && factuality.claims.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-stone-200/60 dark:border-stone-800/60 space-y-2">
@@ -1318,22 +1455,38 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                         <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500 lg:text-right">
                           View
                         </div>
-                        <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 w-full sm:w-auto bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/60 dark:border-stone-700/60">
-                          {(['preview', 'edit', 'diff'] as const).map((m) => (
+                        <div className="flex items-center gap-1.5">
+                          <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 flex-1 sm:flex-initial bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/60 dark:border-stone-700/60">
+                            {(['preview', 'edit', 'diff'] as const).map((m) => (
+                              <button
+                                key={m}
+                                type="button"
+                                disabled={m === 'diff' && !previousCoverLetter}
+                                onClick={() => setViewMode(m)}
+                                className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors disabled:opacity-40 ${
+                                  viewMode === m
+                                    ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xs'
+                                    : 'text-stone-500 dark:text-stone-400'
+                                }`}
+                              >
+                                {m === 'diff' ? 'Compare' : m}
+                              </button>
+                            ))}
+                          </div>
+                          {viewMode === 'preview' && (
                             <button
-                              key={m}
                               type="button"
-                              disabled={m === 'diff' && !previousCoverLetter}
-                              onClick={() => setViewMode(m)}
-                              className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors disabled:opacity-40 ${
-                                viewMode === m
-                                  ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xs'
-                                  : 'text-stone-500 dark:text-stone-400'
+                              onClick={() => setIsHighlighting((v) => !v)}
+                              title="Highlight matched job keywords (green) and metrics (amber)"
+                              className={`min-h-[42px] px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-colors whitespace-nowrap ${
+                                isHighlighting
+                                  ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-400/60'
+                                  : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border-stone-200/60 dark:border-stone-700/60 hover:bg-stone-200/70'
                               }`}
                             >
-                              {m === 'diff' ? 'Compare' : m}
+                              {isHighlighting ? 'Highlights On' : 'Highlight'}
                             </button>
-                          ))}
+                          )}
                         </div>
                       </div>
                     )}
@@ -1397,7 +1550,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
           }}
         >
           <div className="max-w-[78ch] mx-auto space-y-4 pb-10">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200/90 dark:border-zinc-800">
+            <div className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-2 p-3 sm:px-4 rounded-2xl liquid-glass">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10px] tracking-widest uppercase font-bold text-amber-700 dark:text-amber-400">

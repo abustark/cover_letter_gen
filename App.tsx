@@ -23,6 +23,7 @@ import { loadByokConfig } from './services/byok';
 import { analyzeAtsSync } from './services/atsEngine';
 import {
   ApplicationRecord,
+  CoverLetterLength,
   GenerationMode,
   JobDescriptionInputType,
   OutreachSnippets,
@@ -34,17 +35,39 @@ import {
 import { SparklesIcon } from './components/icons';
 import { UpdateNotification } from './components/UpdateNotification';
 
+const WORKSPACE_STORAGE_KEY = 'covercraft_workspace_v1';
+
 const App: React.FC = () => {
-  // Inputs
-  const [resume, setResume] = useState('');
-  const [jobDescription, setJobDescription] = useState('');
-  const [jobUrl, setJobUrl] = useState('');
-  const [companyName, setCompanyName] = useState('');
-  const [jobInputType, setJobInputType] = useState<JobDescriptionInputType>(
-    JobDescriptionInputType.Text
+  const initialWorkspace = (() => {
+    try {
+      const raw = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  // Inputs (auto-restored locally so accidental refreshes never lose work)
+  const [resume, setResume] = useState<string>(() => initialWorkspace?.resume || '');
+  const [jobDescription, setJobDescription] = useState<string>(
+    () => initialWorkspace?.jobDescription || ''
   );
-  const [tone, setTone] = useState<Tone>('Professional');
-  const [customInstructions, setCustomInstructions] = useState('');
+  const [jobUrl, setJobUrl] = useState<string>(() => initialWorkspace?.jobUrl || '');
+  const [companyName, setCompanyName] = useState<string>(
+    () => initialWorkspace?.companyName || ''
+  );
+  const [jobInputType, setJobInputType] = useState<JobDescriptionInputType>(() =>
+    initialWorkspace?.jobInputType === JobDescriptionInputType.Url
+      ? JobDescriptionInputType.Url
+      : JobDescriptionInputType.Text
+  );
+  const [tone, setTone] = useState<Tone>(() => initialWorkspace?.tone || 'Professional');
+  const [length, setLength] = useState<CoverLetterLength>(
+    () => initialWorkspace?.length || 'standard'
+  );
+  const [customInstructions, setCustomInstructions] = useState<string>(
+    () => initialWorkspace?.customInstructions || ''
+  );
 
   // Outputs & State
   const [coverLetter, setCoverLetter] = useState('');
@@ -95,6 +118,30 @@ const App: React.FC = () => {
     listApplications().then(setApplications).catch(() => {});
     listPersonas().then(setPersonas).catch(() => {});
   }, []);
+
+  // Auto-save in-progress workspace inputs locally (debounced)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          WORKSPACE_STORAGE_KEY,
+          JSON.stringify({
+            resume,
+            jobDescription,
+            jobUrl,
+            jobInputType,
+            companyName,
+            tone,
+            length,
+            customInstructions,
+          })
+        );
+      } catch {
+        // Ignore quota error
+      }
+    }, 500);
+    return () => clearTimeout(t);
+  }, [resume, jobDescription, jobUrl, jobInputType, companyName, tone, length, customInstructions]);
 
   // Theme effect
   useEffect(() => {
@@ -201,6 +248,8 @@ const App: React.FC = () => {
       status: 'Applied',
       atsScoreAfter: ats?.score,
       missingKeywords: ats?.missing_keywords,
+      tone,
+      mode,
       coverLetter,
       createdAt: now,
       updatedAt: now,
@@ -255,12 +304,13 @@ const App: React.FC = () => {
         customInstructions,
         (partialText) => {
           setCoverLetter(partialText);
-          if (!scrolledToOutput) {
-            scrolledToOutput = true;
-            document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      );
+            if (!scrolledToOutput) {
+              scrolledToOutput = true;
+              document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
+            }
+          },
+          length
+        );
 
       const text = response.text;
       if (text) {
@@ -282,7 +332,7 @@ const App: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [resume, jobDescription, jobUrl, jobInputType, mode, tone, companyName, customInstructions, isAuthenticated, getValidToken]);
+  }, [resume, jobDescription, jobUrl, jobInputType, mode, tone, length, companyName, customInstructions, isAuthenticated, getValidToken]);
 
   // Global keyboard shortcuts: Cmd/Ctrl+Enter to generate, Cmd/Ctrl+S to save draft
   useEffect(() => {
@@ -384,7 +434,7 @@ const App: React.FC = () => {
         />
 
         {/* Workspace Control Strip: Model Intelligence */}
-        <div className="mb-8 p-3.5 sm:p-5 rounded-2xl bg-white/55 dark:bg-zinc-900/65 border border-gray-200/70 dark:border-zinc-800/80 backdrop-blur-sm shadow-xs">
+        <div className="mb-8 p-3.5 sm:p-5 rounded-2xl liquid-glass-subtle">
           <ModeSelector
             currentMode={mode}
             setMode={setMode}
@@ -424,6 +474,8 @@ const App: React.FC = () => {
               isLoading={isLoading}
               tone={tone}
               setTone={setTone}
+              length={length}
+              setLength={setLength}
               customInstructions={customInstructions}
               setCustomInstructions={setCustomInstructions}
               fetchedJobText={fetchedJobText}
@@ -460,7 +512,7 @@ const App: React.FC = () => {
           <div
             role="tablist"
             aria-label="Local archive and application tracker"
-            className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1.5 p-1.5 rounded-2xl bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-800/80 shadow-2xs"
+            className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1.5 p-1.5 rounded-2xl liquid-glass"
           >
             <button
               type="button"
@@ -555,7 +607,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.6.9
+              CoverCraft Studio v2.6.10
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

@@ -14,6 +14,8 @@ export const ALLOWED_TONES_ENUM = z.enum([
   'Creative',
 ]);
 
+export const ALLOWED_LENGTHS_ENUM = z.enum(['concise', 'standard', 'detailed']);
+
 export const REWRITE_ACTIONS_ENUM = z.enum([
   'shorten',
   'punchier',
@@ -35,6 +37,7 @@ export const generatePayloadSchema = z.object({
   jobDescription: z.string().trim().min(1, 'Job description text is required.').max(25000),
   mode: ALLOWED_MODES_ENUM.default('Standard'),
   tone: ALLOWED_TONES_ENUM.default('Professional'),
+  length: ALLOWED_LENGTHS_ENUM.default('standard').optional(),
   companyName: z.string().trim().max(200).optional(),
   jobUrl: z.string().trim().max(1000).optional(),
   customInstructions: z.string().trim().max(500).optional(),

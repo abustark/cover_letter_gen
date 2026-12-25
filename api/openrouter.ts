@@ -415,11 +415,18 @@ function validateGenerationPayload(data: unknown) {
     customInstructions = obj.customInstructions.trim() || undefined;
   }
 
+  const allowedLengths = ['concise', 'standard', 'detailed'] as const;
+  const length: 'concise' | 'standard' | 'detailed' =
+    typeof obj.length === 'string' && (allowedLengths as readonly string[]).includes(obj.length)
+      ? (obj.length as 'concise' | 'standard' | 'detailed')
+      : 'standard';
+
   return {
     resume: obj.resume.trim(),
     jobDescription: obj.jobDescription.trim(),
     mode: obj.mode as GenerationModeType,
     tone: obj.tone as ToneType,
+    length,
     companyName,
     jobUrl: typeof obj.jobUrl === 'string' ? obj.jobUrl.trim() : undefined,
     customInstructions,
@@ -558,6 +565,12 @@ function buildCoverLetterPrompts(payload: ReturnType<typeof validateGenerationPa
   const model = MODE_TO_MODEL[payload.mode] || 'google/gemma-4-26b-a4b-it:free';
   const groqModel = GROQ_MODE_TO_MODEL[payload.mode] || 'openai/gpt-oss-120b';
   const toneDesc = TONE_INSTRUCTIONS[payload.tone];
+  const lengthGuide =
+    payload.length === 'concise'
+      ? 'Concise (~180 to 220 words total, 3 tight paragraphs — crisp and high-signal).'
+      : payload.length === 'detailed'
+      ? 'Detailed (~420 to 500 words total, 4 rich paragraphs with concrete context and depth).'
+      : 'Standard (~280 to 360 words total, 3 to 4 balanced paragraphs).';
 
   const systemPrompt = `You are a world-class professional career coach and executive cover letter writer.
 Your sole mission is to craft a compelling, tailored, and authentic cover letter for the candidate applying to the target job.
@@ -576,6 +589,7 @@ SECURITY & INTEGRITY DIRECTIVES (UNBREAKABLE):
 
 3. STYLE & FORMAT RULES:
    - Tone Requirement: ${payload.tone} (${toneDesc})
+   - Target Length: ${lengthGuide}
    - Structure:
      * Opening: Introduce candidate, state target role${payload.companyName ? ` at ${payload.companyName}` : ''}, and state motivation.
      * Body (1-2 paragraphs): Connect candidate's verified top achievements directly to role requirements.

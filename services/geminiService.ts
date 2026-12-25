@@ -1,5 +1,6 @@
 import {
   BulletAngleSuggestion,
+  CoverLetterLength,
   GenerationMode,
   JobDescriptionInputType,
   OutreachFormat,
@@ -89,7 +90,8 @@ export const generateCoverLetter = async (
   token: string,
   companyName?: string,
   customInstructions?: string,
-  onChunk?: (partialText: string) => void
+  onChunk?: (partialText: string) => void,
+  length: CoverLetterLength = 'standard'
 ): Promise<GenerationResult> => {
   if (!token) {
     throw new Error('Please sign in with Google to generate your cover letter.');
@@ -117,6 +119,7 @@ export const generateCoverLetter = async (
       jobDescription: finalJobDescription,
       mode,
       tone,
+      length,
       companyName: companyName?.trim() || undefined,
       jobUrl,
       customInstructions: customInstructions?.trim() || undefined,

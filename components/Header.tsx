@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-3 z-50 px-3 sm:px-6">
-      <div className="container mx-auto max-w-5xl rounded-2xl bg-white/85 dark:bg-stone-900/85 border border-stone-200/80 dark:border-stone-800/80 backdrop-blur-xl shadow-xs transition-all duration-300">
+      <div className="container mx-auto max-w-5xl rounded-full sm:rounded-2xl liquid-glass transition-all duration-300">
         <div className="h-15 sm:h-16 px-3.5 sm:px-6 flex items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 min-w-0">
@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div
                 role="dialog"
                 aria-label="User Account and Preferences"
-                className="absolute right-0 top-11 mt-1.5 w-[min(19rem,calc(100vw-2rem))] sm:w-84 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800/90 shadow-xl p-4.5 z-50 text-stone-800 dark:text-stone-100 animate-in fade-in zoom-in-95 duration-150"
+                className="absolute right-0 top-11 mt-1.5 w-[min(19rem,calc(100vw-2rem))] sm:w-84 rounded-2xl liquid-glass shadow-2xl p-4.5 z-50 text-stone-800 dark:text-stone-100 animate-in fade-in zoom-in-95 duration-150"
               >
                 {/* 1. Account Section */}
                 {isAuthenticated && user ? (
@@ -363,6 +363,33 @@ export const Header: React.FC<HeaderProps> = ({
                       <MoonIcon className="w-3.5 h-3.5 text-stone-400" />
                       <span>Dark</span>
                     </button>
+                  </div>
+                </div>
+
+                {/* 4. Keyboard Shortcuts Cheat Sheet (desktop) */}
+                <div className="hidden sm:block pt-3.5 mt-3.5 border-t border-stone-200/60 dark:border-white/10 space-y-1.5">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+                    Shortcuts
+                  </div>
+                  <div className="space-y-1 text-[11px] text-stone-600 dark:text-stone-400">
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Generate letter</span>
+                      <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-stone-100/90 dark:bg-white/10 border border-stone-200/80 dark:border-white/15">
+                        ⌘ / Ctrl + Enter
+                      </kbd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Save draft</span>
+                      <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-stone-100/90 dark:bg-white/10 border border-stone-200/80 dark:border-white/15">
+                        ⌘ / Ctrl + S
+                      </kbd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Close modal / Focus</span>
+                      <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-stone-100/90 dark:bg-white/10 border border-stone-200/80 dark:border-white/15">
+                        Esc
+                      </kbd>
+                    </div>
                   </div>
                 </div>
               </div>

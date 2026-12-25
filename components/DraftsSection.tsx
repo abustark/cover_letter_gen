@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Draft } from '../types';
 import { TrashIcon, FileIcon, SparklesIcon, DownloadIcon, UploadIcon, CheckIcon } from './icons';
 import { SectionTitle, IconButton } from './UI';
@@ -23,7 +23,28 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'az'>('newest');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const visibleDrafts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = q
+      ? drafts.filter(
+          (d) =>
+            d.companyName.toLowerCase().includes(q) ||
+            d.coverLetter.toLowerCase().includes(q)
+        )
+      : [...drafts];
+    if (sortBy === 'oldest') {
+      list.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    } else if (sortBy === 'az') {
+      list.sort((a, b) => a.companyName.localeCompare(b.companyName));
+    } else {
+      list.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    }
+    return list;
+  }, [drafts, search, sortBy]);
 
   const showFeedback = (msg: string) => {
     setFeedback(msg);
@@ -198,8 +219,36 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
       )}
 
       {!isCollapsed && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {drafts.map((draft) => {
+        <div className="space-y-3.5">
+          {drafts.length > 1 && (
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search saved drafts by company or text…"
+                className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-900 dark:text-stone-100 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-amber-500/35"
+              />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'az')}
+                aria-label="Sort saved drafts"
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-200 backdrop-blur-sm"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="az">Company A–Z</option>
+              </select>
+            </div>
+          )}
+
+          {visibleDrafts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 p-6 text-center text-xs text-stone-500 dark:text-stone-400">
+              No drafts match “{search}”.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {visibleDrafts.map((draft) => {
             const initial = (draft.companyName || 'U').charAt(0).toUpperCase();
             return (
               <div
@@ -276,6 +325,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               </div>
             );
           })}
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -7,11 +7,22 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.10`** (current head is `2.6.9` — see below)
+> - **`main` → `2.7.0`** (current head is `2.6.10` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.10 - iOS 26/27 Liquid Glass UI redesign and full zero-token UX/feature suite
+
+- **Date**: 2026-12-26
+- **Why**: owner requested implementing every brainstormed idea that uses zero extra free-API tokens (excluding A/B comparison) alongside an iOS 26/27 Liquid Glass transparent blur & specular-edge aesthetic inspired by Telegram, X, and Threads.
+- **Changes**:
+  - **Liquid Glass design system (`index.css`, `Header.tsx`, `StepProgressRail.tsx`, `OutputSection.tsx`, `ByokModal.tsx`, `ResumeVaultModal.tsx`, `UpdateNotification.tsx`, `App.tsx`)**: added `.liquid-glass` / `.liquid-glass-subtle` tokens (`blur(26px) saturate(190%)`, multi-layered optical specular rim highlights, ambient depth shadows) and richer `.bg-ambient` gradients; applied across the floating pill header, account popover, step progress rail, mode selector strip, Output Action Deck, Focus Reader top bar, Archive Dock tabs, modals, update toast, and refined `.double-bezel` cards.
+  - **Easy zero-token UX wins**: live word-count/read-time/length-target badge, one-click `mailto:` button on Cold Email & Thank-You cards, `Clear` buttons + live JD word count, Saved Drafts search + sort (`Newest / Oldest / A–Z`), `.TXT` / `.MD` exports, and desktop Keyboard Shortcuts cheat sheet in the Header menu.
+  - **Workflow & intelligence upgrades**: Before → After ATS score delta badge (`72% → 86% (+14%)`), debounced local workspace auto-save/recovery (`covercraft_workspace_v1`), offline AI cliché & long-sentence detector (`auditLetterStyle` in `services/factualityVerifier.ts`), offline company & role auto-detection chip (`services/jdExtractor.ts`), and zero-extra-token cover letter length selector (`concise` / `standard` / `detailed`) wired through `InputSection`, `geminiService`, `server/schemas.ts`, and `api/openrouter.ts`.
+  - **Kanban, Highlights, Analytics & Cloud Sync hardening**: added `List / Kanban` toggle with drag-and-drop & `← / →` stage buttons in `TrackerSection.tsx`, toggleable matched-keyword (emerald) & metric (amber) highlight overlay in `OutputSection.tsx`, pure inline SVG Weekly Goal ring + Response Rate by Tone breakdown in `AnalyticsPanel.tsx`, and optional `authJwt` Bearer support in `services/cloudSync.ts`.
+  - Synchronized version metadata to `2.6.10` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md` (next version rolls over to `2.7.0`).
 
 ### 2.6.9 - wire Upstash Redis rate limiting in self-contained APIs and add CSP header
 

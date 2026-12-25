@@ -73,6 +73,8 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
   const [newRole, setNewRole] = useState('');
   const [newFollowUp, setNewFollowUp] = useState('');
   const [newNotes, setNewNotes] = useState('');
+  const [viewLayout, setViewLayout] = useState<'list' | 'board'>('list');
+  const [draggedId, setDraggedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editCompany, setEditCompany] = useState('');
   const [editRole, setEditRole] = useState('');
@@ -284,34 +286,175 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
       {showAnalytics && applications.length > 0 && <AnalyticsPanel applications={applications} />}
 
       {applications.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search company, role, or notes…"
-            className="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100"
-          />
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(['All', ...ALL_STATUSES] as const).map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${
-                  statusFilter === st
-                    ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-2xs'
-                    : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/70 dark:border-stone-700/70'
-                }`}
-              >
-                {st}
-              </button>
-            ))}
+        <div className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search company, role, or notes…"
+              className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-900 dark:text-stone-100 backdrop-blur-sm"
+            />
+            <div className="inline-flex items-center p-1 rounded-xl bg-stone-100/90 dark:bg-zinc-900/80 border border-stone-200/80 dark:border-white/10 self-start sm:self-auto flex-shrink-0">
+              {(['list', 'board'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setViewLayout(mode)}
+                  className={`px-3 py-1 rounded-lg text-[11px] font-semibold capitalize transition-colors ${
+                    viewLayout === mode
+                      ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-2xs'
+                      : 'text-stone-500 dark:text-stone-400'
+                  }`}
+                >
+                  {mode === 'board' ? 'Kanban' : 'List'}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {viewLayout === 'list' && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['All', ...ALL_STATUSES] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                    statusFilter === st
+                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-2xs'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/70 dark:border-stone-700/70'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {filtered.length === 0 ? (
+      {applications.length > 0 && viewLayout === 'board' ? (
+        <div className="flex overflow-x-auto gap-3 pb-3 -mx-1 px-1">
+          {ALL_STATUSES.map((colStatus, colIdx) => {
+            const q = search.trim().toLowerCase();
+            const colItems = applications.filter((a) => {
+              if (a.status !== colStatus) return false;
+              if (!q) return true;
+              return (
+                a.companyName.toLowerCase().includes(q) ||
+                a.roleTitle.toLowerCase().includes(q) ||
+                (a.notes || '').toLowerCase().includes(q)
+              );
+            });
+            return (
+              <div
+                key={colStatus}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={async () => {
+                  if (!draggedId) return;
+                  const targetApp = applications.find((a) => a.id === draggedId);
+                  setDraggedId(null);
+                  if (targetApp && targetApp.status !== colStatus) {
+                    await onSave({
+                      ...targetApp,
+                      status: colStatus,
+                      updatedAt: new Date().toISOString(),
+                    });
+                  }
+                }}
+                className="w-[240px] flex-shrink-0 rounded-2xl liquid-glass-subtle p-3 space-y-2.5 min-h-[180px]"
+              >
+                <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-stone-200/60 dark:border-white/10">
+                  <span className="text-[11px] font-bold uppercase tracking-wider font-mono text-stone-700 dark:text-stone-200">
+                    {colStatus}
+                  </span>
+                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-stone-300">
+                    {colItems.length}
+                  </span>
+                </div>
+
+                {colItems.length === 0 ? (
+                  <p className="text-[11px] text-stone-400 text-center py-6 border border-dashed border-stone-300/70 dark:border-zinc-700/70 rounded-xl">
+                    Drop card here
+                  </p>
+                ) : (
+                  colItems.map((app) => {
+                    const urgency = getFollowUpUrgency(app.followUpDate, app.status);
+                    return (
+                      <div
+                        key={app.id}
+                        draggable
+                        onDragStart={() => setDraggedId(app.id)}
+                        className="p-3 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-white/10 shadow-2xs space-y-1.5 cursor-grab active:cursor-grabbing"
+                      >
+                        <div className="flex items-start justify-between gap-1.5">
+                          <h4 className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">
+                            {app.companyName}
+                          </h4>
+                          {typeof app.atsScoreAfter === 'number' && (
+                            <span className="text-[9.5px] font-mono tabular-nums px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex-shrink-0">
+                              {app.atsScoreAfter}%
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                          {app.roleTitle}
+                        </p>
+                        {urgency && (
+                          <span className={`inline-block text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded border tabular-nums ${urgency.className}`}>
+                            {urgency.label}
+                          </span>
+                        )}
+                        <div className="flex items-center justify-between pt-1 border-t border-stone-100 dark:border-zinc-800">
+                          <button
+                            type="button"
+                            disabled={colIdx === 0}
+                            onClick={() =>
+                              onSave({
+                                ...app,
+                                status: ALL_STATUSES[colIdx - 1],
+                                updatedAt: new Date().toISOString(),
+                              })
+                            }
+                            aria-label="Move to previous stage"
+                            className="text-[11px] font-mono px-1.5 py-0.5 rounded hover:bg-stone-100 dark:hover:bg-zinc-800 disabled:opacity-25"
+                          >
+                            ←
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDelete(app.id)}
+                            aria-label="Delete application"
+                            className="text-[10px] text-stone-400 hover:text-red-500 px-1"
+                          >
+                            ✕
+                          </button>
+                          <button
+                            type="button"
+                            disabled={colIdx === ALL_STATUSES.length - 1}
+                            onClick={() =>
+                              onSave({
+                                ...app,
+                                status: ALL_STATUSES[colIdx + 1],
+                                updatedAt: new Date().toISOString(),
+                              })
+                            }
+                            aria-label="Move to next stage"
+                            className="text-[11px] font-mono px-1.5 py-0.5 rounded hover:bg-stone-100 dark:hover:bg-zinc-800 disabled:opacity-25"
+                          >
+                            →
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="text-center py-8 px-4 rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400">
           {applications.length === 0
             ? 'No applications tracked yet. Click "+ Track Current Job" after tailoring a letter to log status, ATS scores, and follow-up dates.'

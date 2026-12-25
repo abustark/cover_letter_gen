@@ -72,7 +72,7 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
   return (
     <nav
       aria-label="Editorial workflow progress"
-      className="mb-6 relative overflow-hidden rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-stone-200/85 dark:border-zinc-800/85 backdrop-blur-sm shadow-2xs"
+      className="mb-6 relative overflow-hidden rounded-2xl liquid-glass"
     >
       <div className="px-2 py-2.5 sm:px-4 sm:py-2.5 grid grid-cols-4 items-center gap-1 sm:flex sm:items-center sm:gap-2">
         {steps.map((step, idx) => {

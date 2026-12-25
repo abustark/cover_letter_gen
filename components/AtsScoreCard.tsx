@@ -93,6 +93,15 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
   const [angleOptions, setAngleOptions] = useState<BulletAngleSuggestion[]>([]);
   const [copiedKeyword, setCopiedKeyword] = useState<string | null>(null);
   const [injectedKeyword, setInjectedKeyword] = useState<string | null>(null);
+  const [baselineScore, setBaselineScore] = useState<number | null>(null);
+
+  // Reset baseline score delta when target job text changes or resume is cleared
+  useEffect(() => {
+    setBaselineScore(null);
+  }, [jobText]);
+  useEffect(() => {
+    if (!resumeText.trim()) setBaselineScore(null);
+  }, [resumeText]);
 
   const selectKeyword = (kw: string | null) => {
     setSelectedKeyword(kw);
@@ -180,6 +189,9 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
     if (!onInjectPhrase) return;
     const phrase = editablePhrase.trim() || buildVariedPhrasingOptions(kw)[0];
     if (!phrase) return;
+    if (baselineScore === null && analysis) {
+      setBaselineScore(analysis.score);
+    }
     onInjectPhrase(kw, phrase);
     setInjectedKeyword(kw);
     setTimeout(() => {
@@ -241,7 +253,17 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
           {/* Action Row: Score Badge + Inspect Keywords Toggle (aligned and balanced on mobile) */}
           <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto pt-1 sm:pt-0">
             <div className={`px-3 py-1.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-2 shadow-2xs ${scoreBadgeColor}`}>
-              <span className="text-sm sm:text-base font-extrabold tabular-nums">{analysis.score}%</span>
+              {baselineScore !== null && analysis.score > baselineScore ? (
+                <span className="text-xs sm:text-sm font-extrabold tabular-nums inline-flex items-center gap-1">
+                  <span className="opacity-65 line-through">{baselineScore}%</span>
+                  <span>→ {analysis.score}%</span>
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                    +{analysis.score - baselineScore}%
+                  </span>
+                </span>
+              ) : (
+                <span className="text-sm sm:text-base font-extrabold tabular-nums">{analysis.score}%</span>
+              )}
               <span className="text-[11px] font-sans font-medium tracking-normal opacity-90">
                 {analysis.match_grade}
               </span>

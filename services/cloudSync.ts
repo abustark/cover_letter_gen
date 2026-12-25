@@ -23,7 +23,8 @@ export interface SyncPayload {
 
 export async function pushToCloudSync(
   userSub: string,
-  payload: SyncPayload
+  payload: SyncPayload,
+  authJwt?: string
 ): Promise<{ ok: boolean; message: string }> {
   if (!isCloudSyncConfigured()) {
     return {
@@ -34,11 +35,13 @@ export async function pushToCloudSync(
   }
 
   try {
+    // Prefer a verified Supabase JWT when provided so Postgres RLS evaluates auth.uid() / JWT sub
+    const bearer = authJwt?.trim() || SUPABASE_ANON_KEY!;
     const res = await fetch(`${SUPABASE_URL}/rest/v1/covercraft_sync_snapshots`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_ANON_KEY!,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY!}`,
+        Authorization: `Bearer ${bearer}`,
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates',
       },
@@ -60,7 +63,8 @@ export async function pushToCloudSync(
 }
 
 export async function pullFromCloudSync(
-  userSub: string
+  userSub: string,
+  authJwt?: string
 ): Promise<{ ok: boolean; data?: SyncPayload; message: string }> {
   if (!isCloudSyncConfigured()) {
     return {
@@ -70,13 +74,14 @@ export async function pullFromCloudSync(
   }
 
   try {
+    const bearer = authJwt?.trim() || SUPABASE_ANON_KEY!;
     const url = `${SUPABASE_URL}/rest/v1/covercraft_sync_snapshots?user_sub=eq.${encodeURIComponent(
       userSub
     )}&select=applications_json,personas_json`;
     const res = await fetch(url, {
       headers: {
         apikey: SUPABASE_ANON_KEY!,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY!}`,
+        Authorization: `Bearer ${bearer}`,
       },
     });
     if (!res.ok) {

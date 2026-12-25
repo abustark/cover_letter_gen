@@ -1,4 +1,4 @@
-import React, { useRef, useState, ChangeEvent, DragEvent } from 'react';
+import React, { useMemo, useRef, useState, ChangeEvent, DragEvent } from 'react';
 import {
   SparklesIcon,
   UploadIcon,
@@ -10,7 +10,8 @@ import {
   DownloadIcon,
   CloseIcon,
 } from './icons';
-import { JobDescriptionInputType, Tone } from '../types';
+import { CoverLetterLength, JobDescriptionInputType, Tone } from '../types';
+import { extractJobMetaFromText } from '../services/jdExtractor';
 import { fetchJobDescriptionFromUrl, formatResumeText } from '../services/geminiService';
 import { cleanCrampedResumeText, injectPhraseIntoResume } from '../services/resumeCleaner';
 import {
@@ -108,6 +109,8 @@ interface InputSectionProps {
   isLoading: boolean;
   tone: Tone;
   setTone: (tone: Tone) => void;
+  length?: CoverLetterLength;
+  setLength?: (length: CoverLetterLength) => void;
   customInstructions?: string;
   setCustomInstructions?: (value: string) => void;
   fetchedJobText?: string;
@@ -129,6 +132,8 @@ export const InputSection: React.FC<InputSectionProps> = ({
   isLoading,
   tone,
   setTone,
+  length = 'standard',
+  setLength,
   customInstructions = '',
   setCustomInstructions,
   fetchedJobText = '',
@@ -147,6 +152,16 @@ export const InputSection: React.FC<InputSectionProps> = ({
   const [isFetchingUrl, setIsFetchingUrl] = useState(false);
   const [fetchUrlError, setFetchUrlError] = useState<string | null>(null);
   const [showFetchedPreview, setShowFetchedPreview] = useState(false);
+
+  const detectedJobMeta = useMemo(() => {
+    const source = jobInputType === JobDescriptionInputType.Text ? jobDescription : fetchedJobText;
+    return extractJobMetaFromText(source);
+  }, [jobInputType, jobDescription, fetchedJobText]);
+
+  const jdWordCount = useMemo(
+    () => (jobDescription.trim() ? jobDescription.trim().split(/\s+/).length : 0),
+    [jobDescription]
+  );
 
   const handleFetchUrlPreview = async () => {
     const trimmed = jobUrl.trim();
@@ -588,9 +603,24 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 </span>
               )}
               {resume && !isUploading && (
-                <span className="inline-flex items-center text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/60">
+                <span className="inline-flex items-center text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/60 tabular-nums">
                   <CheckIcon className="w-3 h-3 mr-1" /> Resume loaded ({resume.split(/\s+/).filter(Boolean).length} words)
                 </span>
+              )}
+              {resume && !isUploading && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResume('');
+                    setFileName('');
+                    setFileError('');
+                    setInjectedLines([]);
+                    setRawLatexSource(null);
+                  }}
+                  className="text-stone-400 hover:text-red-600 dark:hover:text-red-400 font-semibold transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
               )}
               {fileError && <span className="text-red-600 dark:text-red-400 font-medium">{fileError}</span>}
             </div>
@@ -727,8 +757,22 @@ export const InputSection: React.FC<InputSectionProps> = ({
             />
           </Field>
 
+          {!companyName.trim() && detectedJobMeta.companyName && (
+            <button
+              type="button"
+              onClick={() => setCompanyName(detectedJobMeta.companyName!)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50/90 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors cursor-pointer"
+            >
+              <SparklesIcon className="w-3 h-3" />
+              <span>
+                Detected company: <strong>{detectedJobMeta.companyName}</strong>
+                {detectedJobMeta.roleTitle ? ` (${detectedJobMeta.roleTitle})` : ''} — Tap to fill
+              </span>
+            </button>
+          )}
+
           {jobInputType === JobDescriptionInputType.Text ? (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <Field label="Job description text">
                 <textarea
                   value={jobDescription}
@@ -737,7 +781,23 @@ export const InputSection: React.FC<InputSectionProps> = ({
                   className={`${inputClass} min-h-[160px]`}
                 />
               </Field>
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-3">
+                  {jdWordCount > 0 && (
+                    <span className="inline-flex items-center text-stone-600 dark:text-stone-300 font-medium bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded-full border border-stone-200/70 dark:border-stone-700/70 tabular-nums">
+                      {jdWordCount} words
+                    </span>
+                  )}
+                  {jobDescription && (
+                    <button
+                      type="button"
+                      onClick={() => setJobDescription('')}
+                      className="text-stone-400 hover:text-red-600 dark:hover:text-red-400 font-semibold transition-colors cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
                 <ExampleToggle title="Job Description" content={JOB_DESC_EXAMPLE} />
               </div>
             </div>
@@ -829,6 +889,47 @@ export const InputSection: React.FC<InputSectionProps> = ({
             </div>
             <Segmented options={TONES} value={tone} onChange={setTone} gridOnMobile={true} />
           </div>
+
+          {setLength && (
+            <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                  Target Length
+                </span>
+                <p className="text-[11px] text-stone-400 dark:text-stone-500">
+                  Guides paragraph depth with zero extra API calls
+                </p>
+              </div>
+              <div
+                role="tablist"
+                aria-label="Cover letter length"
+                className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-100/90 dark:bg-stone-800/90 border border-stone-200/80 dark:border-stone-700/80 w-full sm:w-auto"
+              >
+                {(
+                  [
+                    ['concise', 'Concise'],
+                    ['standard', 'Standard'],
+                    ['detailed', 'Detailed'],
+                  ] as Array<[CoverLetterLength, string]>
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={length === id}
+                    onClick={() => setLength(id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                      length === id
+                        ? 'bg-white dark:bg-stone-900 text-stone-950 dark:text-stone-50 shadow-xs font-bold'
+                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {setCustomInstructions && (
             <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70">

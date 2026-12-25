@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { RegenerateIcon, SparklesIcon } from './icons';
 
-export const CURRENT_APP_VERSION = '2.6.9';
+export const CURRENT_APP_VERSION = '2.6.10';
 
 export const UpdateNotification: React.FC = () => {
   const [newVersion, setNewVersion] = useState<string | null>(null);
@@ -66,7 +66,7 @@ export const UpdateNotification: React.FC = () => {
       aria-live="polite"
       className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 sm:max-w-sm sm:w-auto mx-auto sm:mx-0 animate-fade-in"
     >
-      <div className="bg-stone-900/95 dark:bg-stone-900/95 text-stone-100 border border-amber-500/40 rounded-2xl p-4 shadow-2xl backdrop-blur-md flex flex-col gap-3 ring-1 ring-white/10">
+      <div className="liquid-glass text-stone-900 dark:text-stone-100 border border-amber-500/40 rounded-2xl p-4 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
@@ -79,8 +79,8 @@ export const UpdateNotification: React.FC = () => {
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               </div>
-              <p className="text-xs text-stone-300 font-medium mt-0.5">
-                Version <span className="font-mono text-amber-300">v{newVersion}</span> is ready
+              <p className="text-xs text-stone-600 dark:text-stone-300 font-medium mt-0.5">
+                Version <span className="font-mono text-amber-700 dark:text-amber-300">v{newVersion}</span> is ready
               </p>
             </div>
           </div>
@@ -97,7 +97,7 @@ export const UpdateNotification: React.FC = () => {
           </button>
         </div>
 
-        <p className="text-[11.5px] text-stone-400 leading-snug">
+        <p className="text-[11.5px] text-stone-600 dark:text-stone-400 leading-snug">
           A new version has been deployed with fixes and performance improvements.
         </p>
 

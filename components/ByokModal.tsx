@@ -79,7 +79,7 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl p-5 sm:p-6 space-y-4"
+        className="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl liquid-glass p-5 sm:p-6 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

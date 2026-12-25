@@ -12,6 +12,8 @@ export enum JobDescriptionInputType {
 
 export type Tone = 'Professional' | 'Enthusiastic' | 'Confident' | 'Creative';
 
+export type CoverLetterLength = 'concise' | 'standard' | 'detailed';
+
 export type Theme = 'light' | 'dark';
 
 export type OutreachSnippets = Partial<Record<Exclude<OutreachFormat, 'cover-letter'>, string>>;
@@ -45,6 +47,8 @@ export interface ApplicationRecord {
   missingKeywords?: string[];
   personaId?: string;
   personaName?: string;
+  tone?: Tone;
+  mode?: GenerationMode;
   coverLetter?: string;
   followUpDate?: string;
   notes?: string;

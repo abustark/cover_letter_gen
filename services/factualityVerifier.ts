@@ -20,6 +20,51 @@ export interface FactualityReport {
   claims: VerifiedClaim[];
 }
 
+export interface StyleAuditReport {
+  cliches: string[];
+  longSentenceCount: number;
+  wordCount: number;
+  readTimeMinutes: number;
+}
+
+const AI_CLICHES = [
+  'delve',
+  'tapestry',
+  'thrilled to apply',
+  'proven track record',
+  'dynamic',
+  'results-driven',
+  'results driven',
+  'synergy',
+  'leverage my',
+  'passionate about',
+  'hit the ground running',
+  'self-starter',
+  'detail-oriented',
+  'fast-paced environment',
+  'game-changer',
+  'spearheaded',
+  'i am writing to express my',
+  'esteemed organization',
+];
+
+/**
+ * Offline style & AI-cliché detector (zero API tokens).
+ */
+export function auditLetterStyle(coverLetter: string): StyleAuditReport {
+  const trimmed = coverLetter.trim();
+  if (!trimmed) {
+    return { cliches: [], longSentenceCount: 0, wordCount: 0, readTimeMinutes: 0 };
+  }
+  const lower = trimmed.toLowerCase();
+  const cliches = AI_CLICHES.filter((phrase) => lower.includes(phrase));
+  const sentences = trimmed.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const longSentenceCount = sentences.filter((s) => s.split(/\s+/).filter(Boolean).length > 36).length;
+  const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+  const readTimeMinutes = Math.max(0.5, Math.round((wordCount / 220) * 10) / 10);
+  return { cliches, longSentenceCount, wordCount, readTimeMinutes };
+}
+
 function normalizeClaimToken(raw: string): string {
   return raw.toLowerCase().replace(/,/g, '').replace(/\s+/g, '');
 }
