@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.1`** (current head is `2.7.0` — see below)
+> - **`main` → `2.7.2`** (current head is `2.7.1` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.1 - remove HANDOFF.md and docs/README.md, unify root README, and refresh PROJECT-INFO.md for AI audits
+
+- **Date**: 2026-12-26
+- **Why**: owner asked to delete `HANDOFF.md`, keep a single universal root `README.md` (removing duplicate `docs/README.md`), and refresh `PROJECT-INFO.md` strictly for its role as a resume/portfolio AI audit source of truth.
+- **Changes**:
+  - Deleted `HANDOFF.md` and `docs/README.md`.
+  - `README.md`: absorbed the full docs/kits index table directly into the root universal `README.md` and removed links to deleted files.
+  - `PROJECT-INFO.md`: removed deleted files from the directory map and updated Sections 10 (`Resume Bullets`, `Portfolio Card Blocks`, `Feature → Mechanism Translation`) and 12 (`Messaging Guidelines`, `Role-Fit Map`) to cover Upstash/KV rate limiting, `Content-Security-Policy`, iOS 26/27 Liquid Glass UI, Outreach suite + scratchpad failover, ATS v2 delta, IndexedDB Kanban CRM, Resume Vault, BYOK, PWA, and 75 passing tests across 10 suites.
+  - Synchronized version metadata to `2.7.1` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.7.0 - organize docs index and synchronize all project documentation to v2.7.0
 

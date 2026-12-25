@@ -213,12 +213,16 @@ bun run build
 
 ## Docs
 
-- [`PROJECT-INFO.md`](PROJECT-INFO.md) — complete source of truth (stack, architecture, full repo tree, security, social launch blueprints, and portfolio framing)
-- [`HANDOFF.md`](HANDOFF.md) — quick status & invariants handoff for new agents or harnesses
-- [`docs/README.md`](docs/README.md) — index of architecture notes, optional `supabase-schema.sql`, `microservices/` blueprints, and QA kits
-- [`docs/bugs-and-fixes/`](docs/bugs-and-fixes/) — bug registry protocol and template
-- [`docs/sandbox-browser/`](docs/sandbox-browser/) — headless visual-check kit
-- [`AGENTS.md`](AGENTS.md) · [`COMMIT-HISTORY.md`](COMMIT-HISTORY.md)
+| Path | Purpose |
+|---|---|
+| [`PROJECT-INFO.md`](PROJECT-INFO.md) | Definitive source of truth for AI audits, resumes, and portfolio framing (no code reading required) |
+| [`COMMIT-HISTORY.md`](COMMIT-HISTORY.md) | Chronological versioned commit log (`2.0.0` → current) and `Next version` tracker |
+| [`AGENTS.md`](AGENTS.md) | Mandatory agent execution rules, versioning schema, and repository invariants |
+| [`docs/assets/`](docs/assets/) | Light and dark mode showcase screenshots referenced above |
+| [`docs/supabase-schema.sql`](docs/supabase-schema.sql) | Optional Postgres + `pgvector` schema & RLS policies for opt-in cloud sync |
+| [`docs/microservices/README.md`](docs/microservices/README.md) | Optional drop-in blueprints for external FastAPI embeddings & Rust/Tectonic LaTeX microservices |
+| [`docs/bugs-and-fixes/`](docs/bugs-and-fixes/) | Reusable bug-fix registry protocol and starter template kit |
+| [`docs/sandbox-browser/`](docs/sandbox-browser/) | Headless Playwright reference kit (active script: [`scripts/inspect-ui.cjs`](scripts/inspect-ui.cjs)) |
 
 ---
 
