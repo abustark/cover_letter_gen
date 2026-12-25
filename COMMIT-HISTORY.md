@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.9`** (current head is `2.6.8` — see below)
+> - **`main` → `2.6.10`** (current head is `2.6.9` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.9 - wire Upstash Redis rate limiting in self-contained APIs and add CSP header
+
+- **Date**: 2026-12-26
+- **Why**: owner asked to implement the two remaining hardening items from the security audit (durable Upstash Redis rate limiting across Vercel cold starts and a `Content-Security-Policy` header in `vercel.json`).
+- **Changes**:
+  - `api/openrouter.ts` & `api/fetch-url.ts`: discovered both self-contained endpoints only ran the in-memory `Map` limiter (even though `server/rateLimiter.ts` already supported Upstash Redis). Added self-contained `checkUpstashRateLimit()` REST pipeline helpers (`INCR`, `EXPIRE ... NX`, `TTL`) with a 2.5s timeout supporting `UPSTASH_REDIS_REST_URL`/`KV_REST_API_URL` and `UPSTASH_REDIS_REST_TOKEN`/`KV_REST_API_TOKEN`, gracefully falling back to in-memory limiting when unset or unreachable.
+  - `vercel.json`: added a tailored `Content-Security-Policy` header allowing `'self'`, `'wasm-unsafe-eval'` (Rust WASM engines), Google Identity/FedCM/One Tap (`accounts.google.com`, `oauth2.googleapis.com`, `*.googleusercontent.com`), Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), optional Supabase sync (`*.supabase.co`), and `blob:` workers (`pdfjs-dist`), while setting `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, and `upgrade-insecure-requests`.
+  - Synchronized version metadata to `2.6.9` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.8 - complete polish and optional suite (BYOK format, Focus rewrite, Track CTA, Tracker edit, outreach drafts, letterhead, URL preview, tests, CI v5, docs)
 

@@ -287,12 +287,59 @@ function cleanupMemoryStore(now: number, maxWindowMs: number) {
   }
 }
 
+async function checkUpstashRateLimit(
+  key: string,
+  options: { windowSeconds: number; maxRequests: number },
+  rawUrl: string,
+  token: string
+): Promise<{ allowed: boolean; resetSeconds: number } | null> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
+  try {
+    const baseUrl = rawUrl.replace(/\/+$/, '');
+    const response = await fetch(`${baseUrl}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      signal: controller.signal,
+      body: JSON.stringify([
+        ['INCR', key],
+        ['EXPIRE', key, options.windowSeconds, 'NX'],
+        ['TTL', key],
+      ]),
+    });
+    if (!response.ok) return null;
+    const results = (await response.json()) as Array<{ result?: number }>;
+    const count = typeof results?.[0]?.result === 'number' ? results[0].result : 1;
+    const ttl =
+      typeof results?.[2]?.result === 'number' && results[2].result > 0
+        ? results[2].result
+        : options.windowSeconds;
+    return { allowed: count <= options.maxRequests, resetSeconds: ttl };
+  } catch {
+    console.warn('Upstash Redis rate limit unavailable, falling back to in-memory limiter.');
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function checkRateLimit(
   identifier: string,
   prefix: string,
   options: { windowSeconds: number; maxRequests: number }
 ): Promise<{ allowed: boolean; resetSeconds: number }> {
   const key = `ratelimit:${prefix}:${identifier}`;
+
+  const redisUrl = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').trim();
+  const redisToken = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '').trim();
+  if (redisUrl && redisToken) {
+    const redisResult = await checkUpstashRateLimit(key, options, redisUrl, redisToken);
+    if (redisResult) return redisResult;
+  }
+
   const now = Date.now();
   const windowMs = options.windowSeconds * 1000;
   cleanupMemoryStore(now, windowMs);
