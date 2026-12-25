@@ -40,11 +40,11 @@ CoverCraft turns two unstructured documents — a resume (PDF, DOCX, or LaTeX `.
 | **User review checklist** | Interactive "Review before sending" checklist to verify role, claims, metrics, and tone before sending |
 | **Rate limiting** | Sliding-window quotas by verified Google user `sub` and client IP address; Upstash Redis / Vercel KV adapter support |
 | **Export & Local Draft Suite** | One-click safe clipboard copy, Rust WASM typographic PDF, Overleaf AST PDF, DOCX (`docx`), `.tex`, Packet ZIP, saved optional Letterhead contact header, atomic multi-draft persistence (`saveDraftItem` including generated outreach snippets), multi-tab sync, and JSON backup export/import |
-| **Outreach & Studio Experience** | Dedicated cards for LinkedIn DM (live 300-char meter), Cold Email & Thank-You (parsed Subject line + 1-click copy), and Why Us? answer; Focus Reader full-viewport mode with AI Rewrite; single-row Step Progress Rail; unified bottom Archive Dock (`Saved Drafts` · `Tracker & Analytics`); optional `xl:` Split-Pane Studio; inline Tracker editing & follow-up urgency badges; URL-mode live preview fetch |
+| **Outreach & Studio Experience** | **iOS 26/27 Liquid Glass** frosted blur & specular edge design across floating islands; dedicated cards for LinkedIn DM (live 300-char meter), Cold Email & Thank-You (parsed Subject line + 1-click Copy Subject + `mailto:`), and Why Us? answer; Focus Reader full-viewport mode with AI Rewrite; single-row Step Progress Rail; unified bottom Archive Dock (`Saved Drafts` search/sort · `Tracker` List/Kanban + Weekly Goal ring + tone response bars); optional `xl:` Split-Pane Studio; Length selector (`Concise`/`Standard`/`Detailed`); keyword/metric Highlight overlay; offline AI cliché detector; workspace auto-save; URL-mode `Fetch Preview` |
 | **Power-User Vault & BYOK** | Multi-persona local Resume Vault (IndexedDB + offline semantic ranking) and optional Bring Your Own Key (Groq / OpenRouter, sessionStorage by default) accessible from the header Workspace menu |
 | **PWA & Daily Health Probe** | Installable offline app shell (`manifest.webmanifest`, `sw.js`), `.gitattributes` LF pin across Windows/CI, and daily scheduled GitHub Actions AI model health probe (`check:models`) |
 | **Dark / light theme** | Persisted preference, View-Transition wave from toggle, CSS ripple fallback |
-| **Automated testing & CI** | 10 test suites in Bun (`bun test`, including `v2.5.10` & `v2.6.8` regression suites), self-contained API check (`check:api`), GitHub Actions CI (`ubuntu-latest` with Actions v5 / Node 22 + Rust WASM build) |
+| **Automated testing & CI** | 75 automated tests across 10 test suites in Bun (`bun test`), self-contained API bundler check (`check:api`), daily AI model health probe (`check:models`), GitHub Actions CI (`ubuntu-latest` with Actions v5 / Node 22 + Rust WASM build) |
 
 ---
 
@@ -108,7 +108,7 @@ Browser (React SPA)
 | PDF Engines | Rust WASM typographic PDF (`crates/pdf_engine`, `services/pdfExportService.ts`) + Overleaf single-page LaTeX AST compiler (`services/resumeExportService.ts`) |
 | Scraper Engine | Native Rust systems engine (`crates/fetch_url`) with Tokio and Rustls SSRF defense |
 | Export Suite | Rust WASM vector PDF, Overleaf ATS PDF, `.tex` LaTeX, `docx` Word AST generator, atomic `localStorage` drafts with JSON backup/restore |
-| Testing | Bun test runner (`bun test`, 62 tests across 8 suites), Playwright UI inspection, GitHub Actions CI |
+| Testing | Bun test runner (`bun test`, 75 tests across 10 suites), Playwright UI inspection, GitHub Actions CI |
 | Hosting | Vercel (`api/*.ts` self-contained serverless functions + `vercel.json` security headers) / Vite dev middleware |
 
 ---
@@ -197,7 +197,8 @@ bun run build
 - **SSRF Defense:** The URL fetcher parses destination URLs with strict rules: HTTPS scheme only, no URL credentials, standard port 443 only. It resolves hostnames via DNS and blocks loopback (`127.0.0.0/8`, `::1`), private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), carrier-grade NAT (`100.64.0.0/10`), and cloud instance metadata services (`169.254.169.254`). Redirects are followed manually (max 3) and re-validated at each hop.
 - **AI Proxy Hardening:** Arbitrary `messages` arrays or client-supplied `system` prompts are rejected. Prompts are generated server-side using fixed templates that treat candidate resumes and job descriptions as untrusted data enclosed in XML tags. System instructions explicitly command the model to ignore prompt-injection attempts and ground all candidate claims strictly in the resume.
 - **Secret Isolation:** `GROQ_API_KEY` and `OPENROUTER_API_KEY` are strictly confined to server-side runtime and are never bundled into the client build.
-- **Rate Limiting:** Protects endpoints against abuse with sliding-window quotas per verified user `sub` and per IP address. Supports Upstash Redis / Vercel KV with graceful in-memory fallback.
+- **HTTP Security & CSP Headers (`vercel.json`):** Enforces `Content-Security-Policy` (`'wasm-unsafe-eval'`, Google Identity/FedCM/One Tap, Google Fonts, optional Supabase, `blob:` PDF workers, `object-src 'none'`, `frame-ancestors 'none'`, `upgrade-insecure-requests`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy`.
+- **Rate Limiting:** Protects endpoints against abuse with sliding-window quotas per verified user `sub` and per IP address. Live `api/openrouter.ts` and `api/fetch-url.ts` both use Upstash Redis / Vercel KV REST pipelines (`UPSTASH_REDIS_REST_*` or `KV_REST_API_*`) with graceful in-memory fallback.
 - **Client-Side Document Privacy:** Uploaded PDF, DOCX, and `.tex` files are parsed in-memory in the browser. Original files are never uploaded to any server. Drafts are saved in browser `localStorage` with multi-tab sync and JSON backup/restore, and never sent to a cloud database.
 
 ---
@@ -212,7 +213,9 @@ bun run build
 
 ## Docs
 
-- [`PROJECT-INFO.md`](PROJECT-INFO.md) — complete source of truth (stack, architecture, security, social launch blueprints, and portfolio framing)
+- [`PROJECT-INFO.md`](PROJECT-INFO.md) — complete source of truth (stack, architecture, full repo tree, security, social launch blueprints, and portfolio framing)
+- [`HANDOFF.md`](HANDOFF.md) — quick status & invariants handoff for new agents or harnesses
+- [`docs/README.md`](docs/README.md) — index of architecture notes, optional `supabase-schema.sql`, `microservices/` blueprints, and QA kits
 - [`docs/bugs-and-fixes/`](docs/bugs-and-fixes/) — bug registry protocol and template
 - [`docs/sandbox-browser/`](docs/sandbox-browser/) — headless visual-check kit
 - [`AGENTS.md`](AGENTS.md) · [`COMMIT-HISTORY.md`](COMMIT-HISTORY.md)

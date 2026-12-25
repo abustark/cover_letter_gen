@@ -7,11 +7,25 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.0`** (current head is `2.6.10` — see below)
+> - **`main` → `2.7.1`** (current head is `2.7.0` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.0 - organize docs index and synchronize all project documentation to v2.7.0
+
+- **Date**: 2026-12-26
+- **Why**: owner requested a thorough repository layout audit and complete synchronization of `PROJECT-INFO.md`, `README.md`, `HANDOFF.md`, `AGENTS.md`, `docs/README.md`, `.env.example`, and `COMMIT-HISTORY.md`.
+- **Changes**:
+  - Verified every top-level directory (`api/`, `components/`, `crates/`, `docs/`, `public/`, `scripts/`, `server/`, `services/`, `test/`) is cleanly structured with zero orphaned or misplaced tracked files.
+  - `PROJECT-INFO.md`: updated version to `v2.7.0`, runtime to Node 22 LTS / Actions v5, test count to exact `75 tests across 10 suites`, rate limiting (`UPSTASH_REDIS_REST_*` / `KV_REST_API_*` in live `api/*.ts`), `Content-Security-Policy`, iOS 26/27 Liquid Glass design tokens, Outreach & `Length` routing, CLI commands (`check:api`, `check:models`, `build:wasm`), and complete up-to-date repository file tree.
+  - `README.md`: synced feature table, Outreach & Liquid Glass summary, CSP & Upstash/KV rate-limiting notes, exact 75-test/10-suite count, and doc links (`HANDOFF.md`, `docs/README.md`).
+  - `HANDOFF.md`: updated to `v2.7.0` covering all milestones through `v2.6.10` and live Vercel Redis env status.
+  - `docs/README.md`: added `supabase-schema.sql`, `microservices/README.md`, and top-level doc index.
+  - `.env.example`: replaced deprecated `Llama 3.3 70B` note with `qwen/qwen3.8-27b`, added `KV_REST_API_*`, optional `VITE_SUPABASE_*`, and optional `AXIOM_*` entries.
+  - `AGENTS.md`: updated Architectural Invariants to list all 6 `server/` modules and all 6 version-sync locations.
+  - Synchronized version metadata to `2.7.0` (rollover from `2.6.10`) across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.10 - iOS 26/27 Liquid Glass UI redesign and full zero-token UX/feature suite
 

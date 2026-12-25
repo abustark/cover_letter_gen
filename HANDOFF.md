@@ -1,33 +1,33 @@
 # CoverCraft — Agent & Harness Handoff
 
-> **Last Updated:** 2026-12-26 | **Current Version:** `v2.6.8` | **Head Branch:** `main` (`origin/main`)  
+> **Last Updated:** 2026-12-26 | **Current Version:** `v2.7.0` | **Head Branch:** `main` (`origin/main`)  
 > **Live Site:** https://coverltr.vercel.app/ | **Repo:** https://github.com/abustark/cover_letter_gen
 
 ---
 
 ## 1. Current Standing
 
-- **Production Status:** Deployed on Vercel with a clean working tree and passing GitHub Actions CI (`Typecheck, Test & Build` + `Build Rust WASM ATS Engine`) and 5/5 daily `AI Model Health Probe` runs.
-- **Line Endings & CI:** `.gitattributes` pins `* text=auto eol=lf` across Windows dev and Ubuntu CI; `ci.yml` uses the active `https://wasm-bindgen.github.io/wasm-pack/installer/init.sh` installer with `set -euo pipefail`, and both workflows use `actions/checkout@v5` + `actions/setup-node@v5` (Node 22).
+- **Production Status:** Deployed on Vercel with clean repository organization, passing GitHub Actions CI (`Typecheck, Test & Build` + `Build Rust WASM ATS Engine`), and 5/5 daily `AI Model Health Probe` runs.
+- **Durable Rate Limiting:** `api/openrouter.ts` and `api/fetch-url.ts` both run self-contained Upstash Redis / Vercel Marketplace Redis REST pipelines (`UPSTASH_REDIS_REST_*` or `KV_REST_API_*` with 2.5s timeout and in-memory fallback). `KV_REST_API_URL` and `KV_REST_API_TOKEN` are attached to Preview & Production in Vercel.
+- **Security Headers (`vercel.json`):** Enforces `Content-Security-Policy` (tailored for WASM, Google FedCM/One Tap, Google Fonts, optional Supabase, `blob:` PDF workers), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy`.
+- **Line Endings & CI:** `.gitattributes` pins `* text=auto eol=lf` across Windows dev and Ubuntu CI; `ci.yml` uses `https://wasm-bindgen.github.io/wasm-pack/installer/init.sh` with `set -euo pipefail`, and both workflows use `actions/checkout@v5` + `actions/setup-node@v5` (Node 22).
+- **Test Suite:** **75 tests across 10 files** (`test/*.test.ts`).
 - **Active AI Providers (Server-Only, `api/openrouter.ts`):**
   - **Primary (Groq LPU):** `qwen/qwen3.8-27b` (fast formatting, bullet synthesis, outreach) & `openai/gpt-oss-120b` (cover letters, explicit `reasoning_effort`).
   - **Fallback (OpenRouter `:free`):** `nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, and Gemma free fallbacks.
-  - All server secrets (`GROQ_API_KEY`, `OPENROUTER_API_KEY`, `UPSTASH_REDIS_REST_*`) live strictly server-side. Client `import.meta.env` exposes only public identifiers (`VITE_GOOGLE_CLIENT_ID`, optional `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`).
+  - Only public identifiers enter client bundles (`VITE_GOOGLE_CLIENT_ID`, optional `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`).
 
 ---
 
-## 2. Key Work Completed (`v2.5.10` → `v2.6.8`)
+## 2. Recent Milestones (`v2.6.0` → `v2.7.0`)
 
-- **Studio Expansion (`v2.5.10`–`v2.6.1`):**
-  - ATS v2 (synonyms, multi-word phrases, semantic fit), factuality claim cross-check, inline editor + word diff, Packet ZIP export, IndexedDB multi-persona Resume Vault + Application Tracker & Analytics, optional BYOK (`sessionStorage` default), PWA shell (`manifest.webmanifest`, `sw.js`), Zod validation schemas, telemetry logger, daily model health probe, `check:api` bundler check, and split `docx`/`mammoth` vendor chunks.
-- **Editorial UI & Mobile Polish (`v2.6.2`–`v2.6.6`):**
-  - Added `AGENTS.md` Rule 7 (easy-to-hard implementation order), `.paper-grain`, `.skeleton-shimmer`, `.scroll-fade-x`, `tabular-nums`, Focus Reader overlay, unified bottom Archive Dock (`Saved Drafts` · `Tracker`), single-row `StepProgressRail`, optional `xl:` Split-Pane Studio, redesigned grouped **Tailored Application Action Deck** with labeled `PDF` / `DOCX` / `ZIP` / `Regenerate` / `Close` buttons, removed the hero tagline pill, and moved **Resume Vault** & **BYOK Key** into the top-right Header menu.
-- **CI Fix & Outreach Overhaul (`v2.6.3`, `v2.6.7`):**
-  - Added `.gitattributes` LF pin + normalized working tree files; fixed 404 `wasm-pack` installer URL in `.github/workflows/ci.yml`.
-  - Fixed outreach character-counting gibberish (`52 space / 53 A...`) by switching outreach to `qwen/qwen3.8-27b`, raising `maxTokens` to `1200`, sending explicit `reasoning_effort: 'low'` on Groq `gpt-oss`, adding `stripThinkTags()` + `looksLikeScratchpad()`, redesigning outreach cards (live LinkedIn char meter, parsed email Subject bar + Copy Subject, Regenerate), and adding inline `Hide Prep` / `Collapse Prep ↑` controls in Interview Prep.
-- **Polish & Optional Feature Suite (`v2.6.8`):**
-  - Attached `buildByokHeaders()` to `formatResumeText`; wired `AI Rewrite` chips + textarea selection inside Focus Reader Mode; added `test/v268Features.test.ts`; bumped CI actions to v5 / Node 22; synced `README.md` & `HANDOFF.md`.
-  - Added 1-click **`Track`** button in Output Action Deck, inline **Edit** + follow-up urgency badges (`Overdue` / `Due Today` / `Due in Xd`) in Tracker, saved outreach snippets inside `Draft.outreach` (with `LI` / `Email` / `Why Us` / `TY` badges), optional saved **Letterhead** contact header for PDF/DOCX exports (`services/letterhead.ts`), and **URL-mode `Fetch Preview`** button feeding fetched postings straight into ATS scoring, Resume Vault ranking, and Interview Prep.
+- **`v2.6.0`–`v2.6.1`:** Responsive UI alignment across v2.5.10 features + split `docx`/`mammoth` vendor chunks.
+- **`v2.6.2`–`v2.6.6`:** `AGENTS.md` Rule 7 (easy-to-hard ordering), Focus Reader, Archive Dock, single-row `StepProgressRail`, `xl:` Split-Pane Studio, `.gitattributes` LF pin + `wasm-pack` CI fix, redesigned grouped **Tailored Application Action Deck**, removed hero tagline pill, and moved **Resume Vault** & **BYOK Key** into the Header menu.
+- **`v2.6.7`:** Fixed outreach character-counting gibberish (`qwen/qwen3.8-27b`, `maxTokens: 1200`, explicit `reasoning_effort: 'low'`, `stripThinkTags`, `looksLikeScratchpad`), redesigned outreach cards (live LinkedIn char meter, parsed Subject bar + Copy Subject, Regenerate), and added inline `Hide Prep` / `Collapse Prep ↑`.
+- **`v2.6.8`:** BYOK headers on `formatResumeText`, Focus Mode AI Rewrite parity, `test/v268Features.test.ts`, Actions v5 / Node 22, 1-click `Track` CTA, Tracker inline Edit + follow-up urgency badges, `Draft.outreach` persistence, saved Letterhead (`services/letterhead.ts`), and URL-mode `Fetch Preview`.
+- **`v2.6.9`:** Wired self-contained Upstash Redis / KV REST pipeline rate limiting in `api/openrouter.ts` & `api/fetch-url.ts`, and added `Content-Security-Policy` to `vercel.json`.
+- **`v2.6.10`:** **iOS 26/27 Liquid Glass** visual redesign (`.liquid-glass` / `.liquid-glass-subtle` specular-rim blur across floating islands & modals) + full zero-extra-API-token feature suite (word-count/read-time meter, `mailto:` button, Clear + JD word count, Drafts search/sort, `.TXT`/`.MD` export, Header shortcuts legend, ATS Before→After delta badge, workspace auto-save, offline AI cliché audit, JD company/role auto-detect, `Length` selector, Tracker Kanban board, keyword/metric Highlight overlay, SVG Weekly Goal ring + tone response bars, optional `authJwt` in `cloudSync.ts`).
+- **`v2.7.0`:** Full repository organization & documentation overhaul — synced `PROJECT-INFO.md`, `README.md`, `HANDOFF.md`, `AGENTS.md`, `docs/README.md`, `.env.example`, and `COMMIT-HISTORY.md` to exact file tree, 75-test count, Node 22, Upstash/KV, CSP, and Liquid Glass tokens.
 
 ---
 

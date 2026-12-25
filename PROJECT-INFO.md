@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.6.10** (Production release, December 2026) |
+| Current Version | **v2.7.0** (Production release, December 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -30,7 +30,7 @@
 | Category | Technology | Version | Purpose & Architecture Role |
 |---|---|---|---|
 | **Package Manager & Toolchain** | **Bun** | **v1.4.4** | Primary package manager, script runner, and native test runner (`bun test`, `bun run dev`, `bun run build`, `bun run typecheck`; `package-lock.json` committed for compatibility) |
-| **Runtime Engine** | Node.js / Bun | Node 20 LTS / Bun 1.4 | Build and serverless execution runtime; full dev-to-prod API parity |
+| **Runtime Engine** | Node.js / Bun | Node 22 LTS / Bun 1.4 | Build, CI (Actions v5), and serverless execution runtime; full dev-to-prod API parity |
 | **UI Framework** | React | `^19.2.0` | Declarative component UI tree (`App.tsx`, `components/`) |
 | **DOM Renderer** | react-dom | `^19.2.0` | Browser DOM mount and reconciliation (`index.tsx`) |
 | **Build Tool** | Vite | `^6.2.0` | Dev server on `0.0.0.0:3000` with native API middleware; production bundler |
@@ -54,11 +54,11 @@
 | **Interview Prep & Technical Q&A Synthesis** | STAR Q&A Engine | `services/interviewPrepService.ts` | Generates verified behavioral & technical interview prep questions with STAR responses directly from candidate resume and target role |
 | **SSRF Web Scraper (Rust Native)** | Rust, Tokio & Rustls | `crates/fetch_url` | High-performance systems scraper with DNS verification, private IP blocking, streaming caps, and HTML stripping |
 | **Export (DOCX)** | docx | `^9.7.1` | Lazy-loaded client-side Word document generator (Paragraph/TextRun AST) |
-| **Rate Limiting** | Custom sliding-window | In-memory / Upstash Redis | Per-user `sub` and per-IP sliding-window quota management |
-| **Testing Engine** | Bun Test | `bun test` (native) | 62 automated tests across 8 test suites (`test/*.test.ts`) |
+| **Rate Limiting** | Custom sliding-window | Upstash Redis / Vercel KV + in-memory | Per-user `sub` and per-IP quota management wired directly in `api/openrouter.ts` & `api/fetch-url.ts` (`UPSTASH_REDIS_REST_*` or `KV_REST_API_*`) |
+| **Testing Engine** | Bun Test | `bun test` (native) | 75 automated tests across 10 test suites (`test/*.test.ts`) |
 | **E2E / Visual QA** | Playwright | CLI / headless | Headless browser assertions verifying 0 horizontal overflow on PC & mobile |
-| **CI Automation** | GitHub Actions | `.github/workflows/ci.yml`| Automated workflow with `oven-sh/setup-bun@v2`, typecheck, test, and build |
-| **Hosting (Production)** | Vercel Serverless | `@vercel/node ^5.5.13` & `vercel.json` | Edge/serverless deployment (`api/openrouter.ts`, `api/fetch-url.ts` 100% self-contained) + security headers & `maxDuration` |
+| **CI Automation** | GitHub Actions | `.github/workflows/ci.yml`, `model-health.yml` | Actions v5 / Node 22 LTS: `typecheck`, `bun test`, `check:api`, `bun run build`, Rust WASM build, and daily free-model health probe |
+| **Hosting (Production)** | Vercel Serverless | `@vercel/node ^5.5.13` & `vercel.json` | Self-contained `api/*.ts` endpoints, `maxDuration`, `Content-Security-Policy`, and hardened HTTP security headers |
 | **Update Notification** | Custom polling toast | `components/UpdateNotification.tsx` | Background version polling (`/version.json`) with interactive "Refresh to Update" toast |
 | **Typography & Monogram** | Google Fonts & SVG | Web CDN / inline SVG | `Playfair Display` (CC monogram & display), `Instrument Sans` (UI), `Source Serif 4` (letter) |
 
@@ -68,11 +68,12 @@
 
 CoverCraft combines high-contrast editorial typography with tactile neutral dark and warm alabaster surfaces (zero neon "AI slop").
 
-### 3.1 Design Palette & Theme Tokens
-- **Neutral Dark Gray Mode (`#131518` / `dark:bg-zinc-900`):** Clean, cohesive neutral slate/zinc dark canvas with a subtle top highlight glow (`index.css`, `index.html`).
-- **Warm Alabaster Light Mode (`#faf9f5` / `bg-[#faf9f5]`):** High-grade stationery paper tone reminiscent of physical letterpress paper.
-- **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Tactile hardware framing with nested border radii (`dark:bg-zinc-900/95`, `dark:border-zinc-800/90`) and soft interior drop-shadows.
-- **Stationery Paper Sheet (`.doc-surface-card`):** Realistic letterpress paper profile featuring a physical paper drop shadow, subtle hairline rules, and high-readability serif typesetting.
+### 3.1 Design Palette & Theme Tokens (iOS 26/27 Liquid Glass + Editorial Stationery)
+- **Neutral Dark Gray Mode (`#101216` / `dark:bg-zinc-900`):** Cohesive neutral slate/zinc dark canvas with multi-point atmospheric ambient radial glows (`.bg-ambient`) so translucent frosted surfaces retain subtle chromatic depth.
+- **Warm Alabaster Light Mode (`#faf9f5`):** High-grade stationery paper tone reminiscent of physical letterpress paper.
+- **Liquid Glass Floating Surfaces (`.liquid-glass` & `.liquid-glass-subtle`):** Inspired by iOS 26/27 Liquid Glass (Telegram, X, Threads): `blur(26px) saturate(190%)`, translucent multi-stop tints, razor-sharp specular top/left inner rim highlights (`inset 0 1px 0`), and soft depth shadows — applied to the floating pill Header, popover menu, single-row `StepProgressRail`, ModeSelector strip, Output Action Deck, Focus Reader top bar, Archive Dock tabs, modals, and Update toast.
+- **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Translucent hardware-framed containers with specular rims enclosing crisp high-contrast form fields and document views.
+- **Stationery Paper Sheet (`.doc-surface-card` & `.paper-grain`):** Realistic letterpress paper profile with warm cotton grain (light mode), drop shadow, subtle hairline rules, `tabular-nums` alignment, and pre-token `.skeleton-shimmer` bars.
 - **View Transition Waves:** Seamless theme toggle transitions utilizing the browser `document.startViewTransition()` API with a concentric coordinate origin (`--theme-x`, `--theme-y`) and a CSS ripple fallback.
 
 ### 3.2 Editorial Accent Hierarchy (Section Differentiation)
@@ -321,7 +322,9 @@ Protects upstream inference budgets and serverless compute from abuse:
 | **Deep Reasoning Mode (Thinking)** | `openai/gpt-oss-120b` (`reasoning_effort: medium`) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Fast MoE reasoning for senior, principal, and cross-functional leadership roles |
 | **Quick Draft (Low Latency)** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Instant rapid-iteration drafting |
 | **URL Reader Engine (Search Grounding)** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `nvidia/nemotron-3.5-lightning:free` | Digesting full scraped job posting web pages |
-| **Resume Formatting & AI Tailor** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Organizes messy raw resume text and synthesizes ATS keyword bullets |
+| **Resume Formatting, AI Tailor & Outreach** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Organizes messy raw resume text, synthesizes ATS keyword bullets, and drafts LinkedIn DM / Cold Email / Why Us? / Thank-You (`<think>` stripped, scratchpad rejected) |
+
+> **Target Length Control (`length`):** Optional `concise` (~180–220 words), `standard` (~280–360 words), or `detailed` (~420–500 words) selector enforced in the server-side prompt with zero extra API calls.
 
 ### 6.1 Multi-Tier Resilient Fallback Chain & SSE Streaming
 - When `GROQ_API_KEY` is configured on the server, `/api/openrouter` routes to Groq LPU first (`openai/gpt-oss-120b` / `qwen/qwen3.8-27b`) for ~1–4s responses.
@@ -334,53 +337,76 @@ Protects upstream inference budgets and serverless compute from abuse:
 
 ```
 cover_letter_gen/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                 # CI workflow (Bun setup, typecheck, test, build)
-├── api/                           # Vercel Serverless Functions (100% Self-Contained)
-│   ├── fetch-url.ts               # SSRF-safe URL scraper (inlined auth, SSRF & rate limit)
-│   └── openrouter.ts              # Groq + OpenRouter SSE proxy (inlined auth, rate limit & prompts)
+├── .github/workflows/
+│   ├── ci.yml                     # CI workflow (Actions v5 / Node 22: typecheck, test, check:api, build, Rust WASM)
+│   └── model-health.yml           # Daily scheduled Groq & OpenRouter free-tier health probe
+├── api/                           # Vercel Serverless Functions (100% Self-Contained, zero relative imports)
+│   ├── fetch-url.ts               # SSRF-safe URL scraper (inlined auth, Upstash/KV rate limit & SSRF)
+│   └── openrouter.ts              # Groq + OpenRouter SSE proxy (inlined auth, Upstash/KV rate limit, prompts, scratchpad guards)
 ├── components/                    # React UI Components
-│   ├── AtsScoreCard.tsx           # Real-time ATS match & keyword gap intelligence card
-│   ├── DraftsSection.tsx          # Local drafts repository with monogram tiles & JSON backup/restore
-│   ├── GoogleButton.tsx           # Custom native Google button (small & large, dark-hover hardened)
-│   ├── Header.tsx                 # Detached glass island navbar with CC monogram badge & avatar popover
-│   ├── icons.tsx                  # Minimalist SVG icons (GoogleGIcon, UserIcon, etc.)
-│   ├── InputSection.tsx           # Resume/JD/Custom Instructions inputs, LaTeX & Overleaf PDF export
+│   ├── AnalyticsPanel.tsx         # Weekly SVG goal ring, KPIs, pipeline bar, missing skills & tone response bars
+│   ├── AtsScoreCard.tsx           # Real-time ATS match, Before→After delta badge & Alignment Injector
+│   ├── ByokModal.tsx              # Optional Bring Your Own Key modal (sessionStorage default)
+│   ├── DraftsSection.tsx          # Local drafts library (search, sort, outreach badges, JSON backup/restore)
+│   ├── GoogleButton.tsx           # FedCM / One Tap hardened Google Sign-In button
+│   ├── Header.tsx                 # Floating Liquid Glass pill navbar, Workspace menu (Vault/BYOK/Shortcuts) & theme toggle
+│   ├── icons.tsx                  # Minimalist inline SVG icon set
+│   ├── InputSection.tsx           # Resume/JD/URL Fetch Preview, JD auto-detect, Clear, Tone/Length, Overleaf PDF/.tex export
 │   ├── ModeSelector.tsx           # Capability-focused synthesis mode selector
-│   ├── OutputSection.tsx          # Streaming stationery manuscript, speed/ATS badges, STAR prep, 5-point audit
-│   ├── UI.tsx                     # Reusable UI primitives (Segmented, Field, Button)
-│   └── UpdateNotification.tsx     # Floating update toast with /version.json polling & refresh CTA
+│   ├── OutputSection.tsx          # Grouped Action Deck, Focus Reader + AI Rewrite, Highlights, Cliché/Factuality audit, Letterhead, Outreach cards, TXT/MD/PDF/DOCX/ZIP
+│   ├── ResumeVaultModal.tsx       # Multi-persona IndexedDB resume vault with offline semantic ranking
+│   ├── StepProgressRail.tsx       # Single-row Liquid Glass 4-step editorial progress stepper
+│   ├── TrackerSection.tsx         # IndexedDB CRM with List/Kanban board, drag-and-drop, inline Edit & urgency badges
+│   ├── UI.tsx                     # Reusable UI primitives (Segmented, Field, Button, IconButton)
+│   └── UpdateNotification.tsx     # Liquid Glass update toast with /version.json polling & refresh CTA
 ├── crates/                        # Native Rust Crates (WebAssembly & Systems Engines)
-│   ├── ats_engine/                # Rust AST tokenizer, keyword gap & metric density engine
+│   ├── ats_engine/                # Rust AST tokenizer, keyword gap & metric density WASM engine
 │   ├── fetch_url/                 # High-performance SSRF-hardened Tokio/Rustls scraper engine
 │   └── pdf_engine/                # Typographic editorial PDF 1.4 WASM rendering engine
-├── docs/                          # Architecture & QA Documentation
-│   ├── README.md                  # Index of docs, visual assets, and QA reference kits
-│   ├── assets/                    # Light & dark mode application previews
-│   ├── bugs-and-fixes/            # Bug logging protocol & template reference
-│   └── sandbox-browser/           # Playwright visual check reference kit
+├── docs/                          # Architecture, Schema & QA Documentation
+│   ├── README.md                  # Index of docs, schemas, blueprints & QA kits
+│   ├── assets/                    # Light & dark mode README preview screenshots
+│   ├── bugs-and-fixes/            # Bug logging protocol & starter template
+│   ├── microservices/README.md    # Optional FastAPI embeddings & Rust/Tectonic blueprints
+│   ├── sandbox-browser/           # Headless Playwright reference kit
+│   └── supabase-schema.sql        # Optional Postgres + pgvector schema & RLS policies
 ├── public/
 │   ├── favicon.svg                # Vector dual-tone CC monogram browser tab favicon
-│   ├── og-image.jpg               # 1200x630 (~100 KB) social preview banner for WhatsApp/X/LinkedIn/IG
+│   ├── manifest.webmanifest       # Installable PWA web app manifest
+│   ├── og-image.jpg               # 1200x630 (~100 KB) social preview banner (WhatsApp/X/LinkedIn/IG)
+│   ├── sw.js                      # Offline app-shell service worker (versioned cache key)
 │   └── version.json               # Deployed app version metadata for client polling
 ├── scripts/
+│   ├── bundle-api.mjs             # Verifies api/*.ts remain 100% self-contained
+│   ├── check-models.mjs           # Probes configured Groq & OpenRouter free-tier models
 │   └── inspect-ui.cjs             # Playwright automated E2E & 0-overflow inspection
-├── server/                        # Dedicated Server & Testing Modules
+├── server/                        # Modular Server & Offline Unit-Test Utilities
 │   ├── auth.ts                    # Dual-mode Google token verification (JWKS & tokeninfo)
+│   ├── logger.ts                  # Structured JSON telemetry logger (optional Axiom ingest)
 │   ├── prompts.ts                 # Server-owned prompts, XML isolation, model allowlists
-│   ├── rateLimiter.ts             # Sliding-window rate limiting (User & IP)
+│   ├── rateLimiter.ts             # Sliding-window rate limiting (Upstash/KV + in-memory)
+│   ├── schemas.ts                 # Shared Zod validation schemas
 │   └── urlSecurity.ts             # SSRF prevention, DNS check, IP blacklist, HTML stripper
-├── services/                      # Client Services
-│   ├── atsEngine.ts               # ATS analysis dual-mode service (Rust WASM + TS fallback)
-│   ├── auth.tsx                   # AuthContext, GoogleOAuthProvider, token lifecycle
-│   ├── draftStorage.ts            # Local-first atomic storage (`saveDraftItem`, v2 schema, backup/restore)
+├── services/                      # Client Services & Pure Offline Helpers
+│   ├── appDb.ts                   # IndexedDB storage for Application Tracker & Resume Vault
+│   ├── atsEngine.ts               # Dual-mode ATS v2 analyzer (Rust WASM + TS phrases/synonyms/semantic)
+│   ├── auth.tsx                   # AuthContext, GoogleOAuthProvider, One Tap / FedCM lifecycle
+│   ├── byok.ts                    # Optional BYOK key storage (sessionStorage default) & headers
+│   ├── cloudSync.ts               # Optional Supabase cloud backup adapter (JWT Bearer support)
+│   ├── diffService.ts             # Word-level diff tokenizer for Compare view
+│   ├── draftStorage.ts            # Local-first atomic draft persistence (v2 + outreach snippets + quota recovery)
+│   ├── factualityVerifier.ts      # Automated numeric/claim cross-check + offline AI cliché & style audit
 │   ├── geminiService.ts           # Authenticated SSE/JSON client calling /api/* endpoints
 │   ├── interviewPrepService.ts    # Factual STAR behavioral & technical interview Q&A generator
-│   ├── pdfExportService.ts        # Typographic editorial PDF export (Rust WASM + jsPDF fallback)
+│   ├── jdExtractor.ts             # Offline heuristic detecting Company Name & Role Title from JD text
+│   ├── latexAst.ts                # Structured LaTeX AST parser & renderer
+│   ├── letterhead.ts              # Local-only saved contact letterhead helper for PDF/DOCX/TXT/MD exports
+│   ├── packetExportService.ts     # JSZip Application Packet bundler (cover letter + resume + prep)
+│   ├── pdfExportService.ts        # Editorial PDF export (Rust WASM + jsPDF fallback + letterhead)
 │   ├── resumeCleaner.ts           # Two-pass structuring utility (`cleanCrampedResumeText`)
-│   └── resumeExportService.ts     # Overleaf in-browser LaTeX AST vector PDF compiler & `.tex` export
-├── test/                          # Automated Bun Test Suite (62 tests across 8 suites)
+│   ├── resumeExportService.ts     # Overleaf in-browser LaTeX AST vector PDF compiler & `.tex` export
+│   └── semanticMatcher.ts         # Offline TF-IDF/cosine semantic matcher for ATS & Vault ranking
+├── test/                          # Automated Bun Test Suite (75 tests across 10 suites)
 │   ├── atsEngine.test.ts          # ATS keywords, scoring, and metrics detection tests
 │   ├── auth.test.ts               # JWKS signature, expiry, audience, access token tests
 │   ├── draftStorage.test.ts       # Storage v2 schema, atomic multi-save, migration, quota recovery tests
@@ -388,17 +414,26 @@ cover_letter_gen/
 │   ├── openrouter.test.ts         # Model routing, customInstructions, prompt injection, XML tags tests
 │   ├── pdfExportService.test.ts   # Editorial PDF generation & pagination tests
 │   ├── resumeCleaner.test.ts      # Line-start/inline section breaks, bullets, contact info tests
-│   └── urlSecurity.test.ts        # SSRF IP blacklists, DNS resolution, redirect tests
-├── .env.example                   # Environment variable template (GROQ_API_KEY, OPENROUTER_API_KEY, Google OAuth)
-├── .gitignore                     # Ignores node_modules, dist, .vercel, artifacts/, target/
-├── App.tsx                        # Root application component, SSE streaming state & multi-tab draft sync
+│   ├── urlSecurity.test.ts        # SSRF IP blacklists, DNS resolution, redirect tests
+│   ├── v2510Features.test.ts      # ATS v2, semantic matcher, verifier, diff, LaTeX AST, Zod, BYOK tests
+│   └── v268Features.test.ts       # `<think>` stripping, scratchpad rejection, Draft.outreach, letterhead tests
+├── .env.example                   # Environment variable template (Groq, OpenRouter, OAuth, Upstash/KV, Supabase, Axiom)
+├── .gitattributes                 # Pins LF line endings across Windows dev & Ubuntu CI
+├── .gitignore                     # Ignores node_modules, dist, .vercel, artifacts/, target/, .env*
+├── App.tsx                        # Root studio, workspace auto-save, SSE stream, Split-Pane & Archive Dock
+├── bun.lock                       # Bun lockfile
+├── favicon.svg                    # Root mirror of public/favicon.svg
+├── HANDOFF.md                     # Quick status & invariants handoff for new agents/harnesses
+├── index.css                      # Tailwind v4 theme, iOS 26/27 Liquid Glass tokens, paper grain & shimmer
+├── index.html                     # HTML entry, Google Fonts, OpenGraph/Twitter meta tags
+├── index.tsx                      # React 19 mount entry
 ├── package.json                   # Project manifest, scripts, and dependencies
-├── package-lock.json              # Dependency lockfile
+├── package-lock.json              # npm/Vercel compatibility lockfile
 ├── tsconfig.json                  # Strict TypeScript configuration
 ├── types.ts                       # Shared frontend TypeScript definitions
-├── vercel.json                    # Vercel function maxDuration and HTTP security headers
+├── vercel.json                    # Vercel function maxDuration, CSP, and HTTP security headers
 ├── vite-env.d.ts                  # Vite client type declarations
-├── vite.config.ts                 # Vite config with dev-server API proxy middleware
+├── vite.config.ts                 # Vite config with dev-server API proxy & split vendor chunks
 ├── AGENTS.md                      # Mandatory AI agent operational rules & versioning
 ├── COMMIT-HISTORY.md              # Exhaustive chronological commit history & version log
 ├── LICENSE                        # Copyright license
@@ -449,18 +484,24 @@ bun run dev
 # 3. Execute strict TypeScript typecheck (0 errors required)
 bun run typecheck
 
-# 4. Run automated test suite (62 tests across 8 test suites)
+# 4. Run automated test suite (75 tests across 10 test suites)
 bun test
 
-# 5. Compile production Vite application bundle
+# 5. Verify self-contained api/*.ts serverless bundles
+bun run check:api
+
+# 6. Probe configured Groq & OpenRouter free-tier models
+bun run check:models
+
+# 7. Compile production Vite application bundle
 bun run build
 
-# 6. Run headless Playwright UI & 0-overflow inspection
+# 8. Run headless Playwright UI & 0-overflow inspection
 node scripts/inspect-ui.cjs
 
-# 7. Build Rust Crates (Native Scraper & WASM Engines)
+# 9. Build Rust Crates (Native Scraper & WASM Engines)
+bun run build:wasm
 cd crates/fetch_url && cargo build --release
-cd crates/ats_engine && wasm-pack build --target web --release
 cd crates/pdf_engine && wasm-pack build --target web --release
 ```
 
@@ -479,7 +520,7 @@ cd crates/pdf_engine && wasm-pack build --target web --release
 - **Hardened prompt-injection resilience and eliminated hallucinations** by wrapping untrusted inputs and custom instructions in XML delimiters, enforcing single-source-of-truth grounding rules, capping tokens & timeouts (18s), pinning temperature at 0.7, and providing an interactive 5-point post-generation factuality audit.
 - **Designed layout-aware resume extraction and two-pass heuristic structuring** (`pdfjs-dist`, `mammoth`, `services/resumeCleaner.ts`) that tracks Y coordinates and preserves section headers, bullet points, and contact lines with 0 server uploads.
 - **Engineered 100% self-contained serverless functions, atomic multi-draft local persistence, & update polling** (`api/*.ts`, `saveDraftItem`, `UpdateNotification.tsx`), preventing stale React state / multi-tab overwrites and Vercel bundler failures (`FUNCTION_INVOCATION_FAILED`).
-- **Built an automated Bun test suite (64 tests across 8 suites)** covering cryptographic auth, SSRF network filters, prompt assembly, two-pass heuristic parsing, ATS keyword alignment, PDF rendering, and atomic storage schema migrations, integrated into GitHub Actions CI.
+- **Built an automated Bun test suite (75 tests across 10 suites)** covering cryptographic auth, SSRF network filters, prompt assembly, two-pass heuristic parsing, ATS v2 keyword alignment, semantic matching, factuality/cliché checks, `<think>`/scratchpad guards, PDF rendering, LaTeX AST, Zod schemas, BYOK, letterhead, and atomic storage schema migrations, integrated into GitHub Actions CI.
 
 ### 10.1 Portfolio Card Blocks (abufolio)
 
@@ -530,7 +571,7 @@ Instead of another toy wrapper, CoverCraft is an editorial document studio desig
 🛡️ Hardened SSRF Defense: When pasting job links, our scraper verifies DNS and enforces strict IP blacklists—blocking private networks, link-local addresses, and cloud metadata endpoints (169.254.169.254), mirrored in a native Tokio/Rustls systems engine (crates/fetch_url).
 🔒 Zero-Upload Privacy: Candidate resumes (PDF/DOCX) are parsed entirely in-browser using pdfjs-dist and mammoth. Original documents never touch any server or cloud database.
 🎯 Anti-Hallucination Prompts: Server-owned XML prompt boundaries enforce strict single-source-of-truth grounding against the candidate's actual credentials, backed by an interactive post-generation factuality audit.
-⚡ Modern Toolchain: Powered by React 19, Rust WASM, Bun 1.4, Vite 6, and Tailwind v4, backed by 62 automated unit tests in Bun and GitHub Actions CI.
+⚡ Modern Toolchain: Powered by React 19, Rust WASM, Bun 1.4, Vite 6, and Tailwind v4, backed by 75 automated unit tests in Bun and GitHub Actions CI.
 🎨 Editorial Aesthetics: High-prestige Playfair Display typography, custom CC monogram, and a tactile stationery interface—zero neon AI slop.
 
 Live site: https://coverltr.vercel.app/
@@ -552,7 +593,7 @@ I’d love to hear your thoughts on the architecture and security approach!
 ```text
 No neon AI slop — just high-end editorial typesetting and defensible systems engineering under the hood.
 
-Built CoverCraft: a privacy-first AI cover letter studio featuring Rust WebAssembly ATS analysis & vector PDF layout, SSRF defense, client-side document parsing, and 62 automated tests in Bun.
+Built CoverCraft: a privacy-first AI cover letter studio featuring Rust WebAssembly ATS analysis & vector PDF layout, SSRF defense, client-side document parsing, and 75 automated tests in Bun.
 
 Try it: https://coverltr.vercel.app/
 Code: https://github.com/abustark/cover_letter_gen
