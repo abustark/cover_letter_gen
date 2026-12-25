@@ -116,6 +116,7 @@ interface SegmentedProps<T extends string> {
   options: readonly T[];
   value: T;
   onChange: (value: T) => void;
+  formatLabel?: (value: T) => string;
   disabled?: boolean;
   className?: string;
   gridOnMobile?: boolean;
@@ -125,6 +126,7 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  formatLabel,
   disabled,
   className = '',
   gridOnMobile = true,
@@ -162,7 +164,7 @@ export function Segmented<T extends string>({
                   : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-white/40 dark:hover:bg-stone-700/40'
               }`}
           >
-            {opt}
+            {formatLabel ? formatLabel(opt) : opt}
           </button>
         );
       })}

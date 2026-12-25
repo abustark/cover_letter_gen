@@ -66,12 +66,15 @@ Innovate Corp is seeking a passionate Frontend Engineer to join our growing team
 --- Qualifications ---
 - 3+ years of experience with React.js
 - Strong proficiency in JavaScript, including DOM manipulation and the JavaScript object model
-- Experience with popular React.js workflows (such as Flux or Redux)
+- Experience with popular React.js workflows (such as Redux or Zustand)
 - Familiarity with RESTful APIs
 `.trim();
 
 const TONES: Tone[] = ['Professional', 'Enthusiastic', 'Confident', 'Creative'];
-const JOB_TYPES: readonly string[] = ['Text', 'URL'];
+const JOB_TYPES: readonly JobDescriptionInputType[] = [
+  JobDescriptionInputType.Text,
+  JobDescriptionInputType.Url,
+];
 
 const ExampleToggle: React.FC<{ title: string; content: string }> = ({ title, content }) => {
   const [open, setOpen] = useState(false);
@@ -83,7 +86,7 @@ const ExampleToggle: React.FC<{ title: string; content: string }> = ({ title, co
         className="inline-flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-400 transition-colors px-2.5 py-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 border border-transparent hover:border-stone-200 dark:hover:border-stone-700 active:scale-95"
       >
         <LightbulbIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-        <span>{open ? 'Hide sample' : `Preview sample ${title.toLowerCase()}`}</span>
+        <span>{open ? 'Hide sample' : `Sample ${title.toLowerCase()}`}</span>
       </button>
       {open && (
         <pre className="mt-2.5 p-4 bg-gray-50/80 dark:bg-gray-900/80 border border-gray-200/80 dark:border-gray-800/80 rounded-xl text-[11px] leading-relaxed text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono overflow-x-auto shadow-inner">
@@ -542,15 +545,15 @@ export const InputSection: React.FC<InputSectionProps> = ({
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-mono text-[10px] tracking-widest uppercase text-amber-700 dark:text-amber-400 font-bold">
-                  Input 01 · Candidate Profile
+                  Step 01
                 </span>
               </div>
               <h2 className="text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-500" />
-                Candidate Resume
+                Your Resume
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                Drop your PDF, DOCX, or LaTeX (.tex) file (up to 10 pages) or paste text directly
+                Upload PDF, DOCX, or .tex (up to 10 pages), or paste text below.
               </p>
             </div>
 
@@ -562,13 +565,13 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="flex-1 sm:flex-initial flex flex-col items-center justify-center gap-1 min-h-[48px] px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800/90 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs disabled:opacity-50 min-w-[100px]"
               >
                 <UploadIcon className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-                <span className="text-[11.5px] leading-none">Upload Doc</span>
+                <span className="text-[11.5px] leading-none">Upload File</span>
               </button>
               <button
                 type="button"
                 onClick={handleAutoFormat}
                 disabled={isUploading}
-                title={resume.trim() ? 'Format current resume text' : 'Upload and format document'}
+                title={resume.trim() ? 'Clean up formatting' : 'Upload and clean up formatting'}
                 className="flex-1 sm:flex-initial flex flex-col items-center justify-center gap-1 min-h-[48px] px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800/90 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs disabled:opacity-50 min-w-[100px]"
               >
                 <SparklesIcon className="w-4 h-4 text-amber-700 dark:text-amber-400" />
@@ -585,7 +588,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
               setFileError('');
               if (rawLatexSource) setRawLatexSource(null);
             }}
-            placeholder="Paste your resume text here, or drag & drop a PDF / DOCX resume into this area…"
+            placeholder="Paste your resume here, or drop a PDF, DOCX, or .tex file…"
             className={`${inputClass} min-h-[200px] sm:min-h-[240px]`}
             disabled={isUploading}
           />
@@ -594,17 +597,17 @@ export const InputSection: React.FC<InputSectionProps> = ({
             <div className="flex items-center gap-3 flex-wrap">
               {fileParsing && (
                 <span className="inline-flex items-center text-stone-600 dark:text-stone-400 font-medium">
-                  <SpinnerIcon className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Parsing “{fileName}”…
+                  <SpinnerIcon className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Reading “{fileName}”…
                 </span>
               )}
               {isFormatting && (
                 <span className="inline-flex items-center text-amber-700 dark:text-amber-400 font-medium">
-                  <SpinnerIcon className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Structuring resume…
+                  <SpinnerIcon className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Formatting resume…
                 </span>
               )}
               {resume && !isUploading && (
                 <span className="inline-flex items-center text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/60 tabular-nums">
-                  <CheckIcon className="w-3 h-3 mr-1" /> Resume loaded ({resume.split(/\s+/).filter(Boolean).length} words)
+                  <CheckIcon className="w-3 h-3 mr-1" /> {resume.split(/\s+/).filter(Boolean).length} words
                 </span>
               )}
               {resume && !isUploading && (
@@ -636,7 +639,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10.5px] uppercase font-bold tracking-wider text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
                   <SparklesIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-                  Active Injected Lines ({injectedLines.length})
+                  Added Keywords ({injectedLines.length})
                 </span>
                 <button
                   type="button"
@@ -681,7 +684,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 pt-2 border-t border-stone-200/70 dark:border-stone-800/70">
               <span className="text-[11px] font-mono font-medium text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-                Export Updated Resume:
+                Download Resume:
               </span>
 
               <div className="flex items-center gap-2.5 w-full sm:w-auto">
@@ -689,21 +692,21 @@ export const InputSection: React.FC<InputSectionProps> = ({
                   type="button"
                   onClick={handleExportAtsPdf}
                   disabled={isExportingPdf}
-                  title={rawLatexSource ? 'Compile LaTeX to authentic Overleaf vector PDF' : 'Download clean, single-column ATS-friendly vector PDF'}
+                  title={rawLatexSource ? 'Download formatted PDF from your .tex file' : 'Download clean single-column PDF'}
                   className="flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300/90 dark:border-stone-700 bg-white dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs text-xs font-semibold cursor-pointer"
                 >
                   <DownloadIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span>{isExportingPdf ? 'Compiling…' : rawLatexSource ? 'Export Overleaf PDF' : 'Export ATS PDF'}</span>
+                  <span>{isExportingPdf ? 'Creating…' : rawLatexSource ? 'PDF' : 'ATS-Friendly PDF'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleExportLatex}
-                  title={rawLatexSource ? 'Download updated original LaTeX (.tex) resume' : 'Download clean compilable LaTeX (.tex) resume'}
+                  title={rawLatexSource ? 'Download updated LaTeX (.tex) file' : 'Download LaTeX (.tex) file'}
                   className="flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300/90 dark:border-stone-700 bg-white dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs text-xs font-semibold cursor-pointer"
                 >
                   <FileIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span>Export .tex (LaTeX)</span>
+                  <span>.tex (LaTeX)</span>
                 </button>
               </div>
             </div>
@@ -726,33 +729,34 @@ export const InputSection: React.FC<InputSectionProps> = ({
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-mono text-[10px] tracking-widest uppercase text-amber-700 dark:text-amber-400 font-bold">
-                  Input 02 · Target Specification
+                  Step 02
                 </span>
               </div>
               <h2 className="text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-500" />
-                Target Opportunity
+                Job Description
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                Paste the job description or provide the direct posting link
+                Paste the job post or add a link.
               </p>
             </div>
 
             <Segmented
               options={JOB_TYPES}
               value={jobInputType}
-              onChange={(v) => setJobInputType(v as JobDescriptionInputType)}
+              onChange={(v) => setJobInputType(v)}
+              formatLabel={(v) => (v === JobDescriptionInputType.Url ? 'URL' : 'Text')}
               gridOnMobile={false}
             />
           </div>
 
-          <Field label="Company name (optional)" htmlFor="company" hint="Helps tailor the salutation">
+          <Field label="Company name (optional)" htmlFor="company" hint="Used in the greeting">
             <input
               id="company"
               type="text"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              placeholder="e.g. OpenAI, Stripe, Linear"
+              placeholder="e.g. Stripe, Shopify, Acme"
               className={inputClass}
             />
           </Field>
@@ -773,11 +777,11 @@ export const InputSection: React.FC<InputSectionProps> = ({
 
           {jobInputType === JobDescriptionInputType.Text ? (
             <div className="space-y-2.5">
-              <Field label="Job description text">
+              <Field label="Posting text">
                 <textarea
                   value={jobDescription}
                   onChange={(e) => setJobDescription(e.target.value)}
-                  placeholder="Paste the requirements, responsibilities, and about the company…"
+                  placeholder="Paste the job description, requirements, and company details…"
                   className={`${inputClass} min-h-[160px]`}
                 />
               </Field>
@@ -798,14 +802,14 @@ export const InputSection: React.FC<InputSectionProps> = ({
                     </button>
                   )}
                 </div>
-                <ExampleToggle title="Job Description" content={JOB_DESC_EXAMPLE} />
+                <ExampleToggle title="Job" content={JOB_DESC_EXAMPLE} />
               </div>
             </div>
           ) : (
             <div className="space-y-2.5">
               <Field
                 label="Job posting link (HTTPS)"
-                hint="Server-side reader active — bypasses CORS & strips tracking"
+                hint="Reads the job post for you"
               >
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
@@ -816,7 +820,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                       if (fetchedJobText) setFetchedJobText?.('');
                       if (fetchUrlError) setFetchUrlError(null);
                     }}
-                    placeholder="https://jobs.lever.co/company/job-id or careers URL"
+                    placeholder="https://jobs.lever.co/company/job-id"
                     className={`${inputClass} flex-1`}
                   />
                   <button
@@ -826,7 +830,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                     className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-950 hover:opacity-90 disabled:opacity-50 transition-opacity inline-flex items-center justify-center gap-1.5"
                   >
                     {isFetchingUrl && <SpinnerIcon className="w-3.5 h-3.5 animate-spin" />}
-                    <span>{isFetchingUrl ? 'Fetching…' : fetchedJobText ? 'Refresh Preview' : 'Fetch Preview'}</span>
+                    <span>{isFetchingUrl ? 'Loading…' : fetchedJobText ? 'Reload' : 'Load Job'}</span>
                   </button>
                 </div>
               </Field>
@@ -840,14 +844,14 @@ export const InputSection: React.FC<InputSectionProps> = ({
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="inline-flex items-center gap-1.5 font-medium text-emerald-800 dark:text-emerald-300 tabular-nums">
                       <CheckIcon className="w-3.5 h-3.5" />
-                      Job posting fetched ({fetchedJobText.split(/\s+/).filter(Boolean).length} words) — ATS & Vault active
+                      Loaded {fetchedJobText.split(/\s+/).filter(Boolean).length} words
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowFetchedPreview((v) => !v)}
                       className="font-semibold text-stone-600 dark:text-stone-300 hover:underline"
                     >
-                      {showFetchedPreview ? 'Hide text' : 'Preview text'}
+                      {showFetchedPreview ? 'Hide text' : 'Show text'}
                     </button>
                   </div>
                   {showFetchedPreview && (
@@ -874,17 +878,12 @@ export const InputSection: React.FC<InputSectionProps> = ({
         <div className="double-bezel-inner p-4 sm:p-6 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-mono text-[10px] tracking-widest uppercase text-stone-500 dark:text-stone-400 font-bold">
-                  Config · Prose Stylistics
-                </span>
-              </div>
               <h2 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-stone-700 dark:bg-stone-300" />
-                Narrative Tone
+                Tone
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                Tunes diction and pacing without fabricating or exaggerating facts
+                Adjusts writing style without changing facts.
               </p>
             </div>
             <Segmented options={TONES} value={tone} onChange={setTone} gridOnMobile={true} />
@@ -897,7 +896,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                   Target Length
                 </span>
                 <p className="text-[11px] text-stone-400 dark:text-stone-500">
-                  Guides paragraph depth with zero extra API calls
+                  Controls how short or detailed your letter is
                 </p>
               </div>
               <div
@@ -933,16 +932,13 @@ export const InputSection: React.FC<InputSectionProps> = ({
 
           {setCustomInstructions && (
             <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70">
-              <Field
-                label="Custom Instructions (Optional)"
-                hint="e.g. Emphasize cloud migration, mention referral from Alex, or keep under 250 words"
-              >
+              <Field label="Extra Instructions (Optional)">
                 <input
                   type="text"
                   maxLength={500}
                   value={customInstructions}
                   onChange={(e) => setCustomInstructions(e.target.value)}
-                  placeholder="Optional focus areas, referral name, or length preference…"
+                  placeholder="e.g. Highlight cloud migration, mention referral from Alex…"
                   className={inputClass}
                 />
               </Field>
@@ -958,11 +954,9 @@ export const InputSection: React.FC<InputSectionProps> = ({
         </div>
         <div>
           <span className="font-semibold text-teal-900 dark:text-teal-200 tracking-tight">
-            Privacy & Trust Architecture:{' '}
+            Your privacy:{' '}
           </span>
-          Your resume is parsed in-memory on your device and never uploaded as a document file.
-          Extracted text is processed strictly through CoverCraft's authenticated server proxy.
-          Drafts are saved locally in your browser only.
+          Your file is read in your browser and never uploaded. Only the text is sent when you generate a letter. Drafts stay saved on this device.
         </div>
       </div>
 
@@ -978,10 +972,10 @@ export const InputSection: React.FC<InputSectionProps> = ({
           {isLoading ? (
             <>
               <SpinnerIcon className="w-5 h-5 mr-2 animate-spin" />
-              {isFormatting ? 'Formatting resume…' : 'Synthesizing tailored letter…'}
+              {isFormatting ? 'Formatting resume…' : 'Writing your cover letter…'}
             </>
           ) : (
-            'Generate Tailored Cover Letter'
+            'Generate Cover Letter'
           )}
         </Button>
       ) : (
@@ -990,10 +984,10 @@ export const InputSection: React.FC<InputSectionProps> = ({
             <LockIcon className="w-5 h-5" />
           </div>
           <h3 className="text-base font-bold text-stone-900 dark:text-stone-50">
-            Sign in with Google to Generate
+            Sign in with Google to generate
           </h3>
           <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1.5 mb-6 max-w-sm mx-auto leading-relaxed">
-            One-click sign-in protects the API proxy. Your documents remain local on your machine.
+            Sign in to prevent spam and keep the app free. Your resume files stay on this device.
           </p>
           <div className="max-w-xs mx-auto">
             <GoogleButton size="large" fullWidth />

@@ -40,7 +40,7 @@ CoverCraft turns two unstructured documents — a resume (PDF, DOCX, or LaTeX `.
 | **User review checklist** | Interactive "Review before sending" checklist to verify role, claims, metrics, and tone before sending |
 | **Rate limiting** | Sliding-window quotas by verified Google user `sub` and client IP address; Upstash Redis / Vercel KV adapter support |
 | **Export & Local Draft Suite** | One-click safe clipboard copy, Rust WASM typographic PDF, Overleaf AST PDF, DOCX (`docx`), `.tex`, Packet ZIP, saved optional Letterhead contact header, atomic multi-draft persistence (`saveDraftItem` including generated outreach snippets), multi-tab sync, and JSON backup export/import |
-| **Outreach & Studio Experience** | **iOS 26/27 Liquid Glass** frosted blur & specular edge design across floating islands; dedicated cards for LinkedIn DM (live 300-char meter), Cold Email & Thank-You (parsed Subject line + 1-click Copy Subject + `mailto:`), and Why Us? answer; Focus Reader full-viewport mode with AI Rewrite; single-row Step Progress Rail; unified bottom Archive Dock (`Saved Drafts` search/sort · `Tracker` List/Kanban + Weekly Goal ring + tone response bars); optional `xl:` Split-Pane Studio; Length selector (`Concise`/`Standard`/`Detailed`); keyword/metric Highlight overlay; offline AI cliché detector; workspace auto-save; URL-mode `Fetch Preview` |
+| **Outreach & Studio Experience** | **iOS 26/27 Liquid Glass** frosted blur & optical specular edges (Smoked Obsidian dark mode, conic specular rim, two-tier progressive header blur veil, Chromium-only SDF pill refraction, scroll-reactive frost); dedicated cards for LinkedIn DM (live 300-char meter), Cold Email & Thank-You (parsed Subject line + 1-click Copy Subject + `mailto:`), and Why Us? answer; Focus View full-viewport mode with AI Rewrite; single-row Step Progress Rail; unified bottom Archive Dock (`Saved Drafts` search/sort · `Job Tracker` List/Board + Weekly Goal ring + tone response bars); optional `xl:` Split-Pane Studio; Length selector (`Concise`/`Standard`/`Detailed`); keyword/metric Highlight overlay; offline AI cliché detector; workspace auto-save; URL-mode `Load Job` preview |
 | **Power-User Vault & BYOK** | Multi-persona local Resume Vault (IndexedDB + offline semantic ranking) and optional Bring Your Own Key (Groq / OpenRouter, sessionStorage by default) accessible from the header Workspace menu |
 | **PWA & Daily Health Probe** | Installable offline app shell (`manifest.webmanifest`, `sw.js`), `.gitattributes` LF pin across Windows/CI, and daily scheduled GitHub Actions AI model health probe (`check:models`) |
 | **Dark / light theme** | Persisted preference, View-Transition wave from toggle, CSS ripple fallback |
@@ -213,6 +213,8 @@ bun run build
 
 ## Docs
 
+Root `README.md` is the single universal README in this repository (all nested READMEs were removed).
+
 | Path | Purpose |
 |---|---|
 | [`PROJECT-INFO.md`](PROJECT-INFO.md) | Definitive source of truth for AI audits, resumes, and portfolio framing (no code reading required) |
@@ -220,7 +222,7 @@ bun run build
 | [`AGENTS.md`](AGENTS.md) | Mandatory agent execution rules, versioning schema, and repository invariants |
 | [`docs/assets/`](docs/assets/) | Light and dark mode showcase screenshots referenced above |
 | [`docs/supabase-schema.sql`](docs/supabase-schema.sql) | Optional Postgres + `pgvector` schema & RLS policies for opt-in cloud sync |
-| [`docs/microservices/README.md`](docs/microservices/README.md) | Optional drop-in blueprints for external FastAPI embeddings & Rust/Tectonic LaTeX microservices |
+| [`docs/microservices/`](docs/microservices/) | Optional drop-in blueprints for external FastAPI embeddings & Rust/Tectonic LaTeX microservices |
 | [`docs/bugs-and-fixes/`](docs/bugs-and-fixes/) | Reusable bug-fix registry protocol and starter template kit |
 | [`docs/sandbox-browser/`](docs/sandbox-browser/) | Headless Playwright reference kit (active script: [`scripts/inspect-ui.cjs`](scripts/inspect-ui.cjs)) |
 

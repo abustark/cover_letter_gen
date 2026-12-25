@@ -29,8 +29,15 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
       <div
         className={`rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-400 leading-relaxed text-center ${className}`}
       >
-        Google sign-in isn't configured yet. Add your <code className="font-mono">VITE_GOOGLE_CLIENT_ID</code>{' '}
-        to <code className="font-mono">.env.local</code>.
+        {import.meta.env.DEV ? (
+          <>
+            Google sign-in isn&apos;t configured yet. Add your{' '}
+            <code className="font-mono">VITE_GOOGLE_CLIENT_ID</code> to{' '}
+            <code className="font-mono">.env.local</code>.
+          </>
+        ) : (
+          'Google sign-in is temporarily unavailable.'
+        )}
       </div>
     );
   }

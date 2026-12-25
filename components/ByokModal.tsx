@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ByokProvider } from '../types';
 import { loadByokConfig, saveByokConfig } from '../services/byok';
-import { CheckIcon, SparklesIcon } from './icons';
+import { CheckIcon } from './icons';
 
 interface ByokModalProps {
   isOpen: boolean;
@@ -48,7 +48,7 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
     if (!apiKey.trim()) {
       saveByokConfig(null);
       onChange?.(false);
-      setSavedMsg('BYOK key cleared — using CoverCraft free tier.');
+      setSavedMsg('Key cleared — using the default free option.');
       return;
     }
     saveByokConfig({
@@ -58,7 +58,7 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
       persist,
     });
     onChange?.(true);
-    setSavedMsg('Saved! Requests will route directly using your key.');
+    setSavedMsg('Saved! Your requests will use this key.');
     setTimeout(() => onClose(), 800);
   };
 
@@ -67,39 +67,41 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
     setApiKey('');
     setModel('');
     onChange?.(false);
-    setSavedMsg('Cleared BYOK key.');
+    setSavedMsg('Key cleared.');
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Bring Your Own API Key"
-      onClick={onClose}
+      aria-label="Custom API Key"
     >
       <div
-        className="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl liquid-glass p-5 sm:p-6 space-y-4"
+        aria-hidden="true"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/45"
+      />
+      <div
+        data-scrolled="true"
+        className="relative z-10 w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl liquid-glass p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="relative z-10 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">
-              <SparklesIcon className="w-3 h-3" />
-              Optional Power-User Mode
-            </div>
-            <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-              Bring Your Own Key (BYOK)
+            <h3 className="text-base font-bold text-stone-900 dark:text-stone-100">
+              Use Your Own API Key
             </h3>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 leading-relaxed">
-              Use your own Groq or OpenRouter key to bypass shared free-tier rate limits. Keys are sent only over HTTPS and never stored or logged on the server.
+            <p className="text-xs text-stone-600 dark:text-stone-300 mt-1 leading-relaxed">
+              Add your own Groq or OpenRouter key to skip shared limits. Your key is sent securely with each request and never saved on our server.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close BYOK modal"
-            className="text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 px-1.5 py-0.5 rounded-lg"
+            aria-label="Close API key popup"
+            className="text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 px-1.5 py-0.5 rounded-lg"
           >
             ✕
           </button>
@@ -107,29 +109,29 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
 
         <form onSubmit={handleSave} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
               Provider
             </label>
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200/70 dark:border-stone-700/70">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/40 dark:bg-white/8 border border-black/8 dark:border-white/10">
               {(['groq', 'openrouter'] as ByokProvider[]).map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => setProvider(p)}
-                  className={`py-1.5 rounded-lg font-semibold capitalize transition-colors ${
+                  className={`py-1.5 rounded-lg font-semibold transition-colors ${
                     provider === p
-                      ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs'
-                      : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
+                      ? 'bg-white/90 dark:bg-stone-900/90 text-stone-900 dark:text-stone-100 shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                   }`}
                 >
-                  {p === 'groq' ? 'Groq LPU' : 'OpenRouter'}
+                  {p === 'groq' ? 'Groq' : 'OpenRouter'}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
               API Key
             </label>
             <input
@@ -138,13 +140,13 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
               onChange={(e) => setApiKey(e.target.value)}
               placeholder={provider === 'groq' ? 'gsk_...' : 'sk-or-v1-...'}
               autoComplete="off"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              className="w-full px-3 py-2 rounded-xl bg-white/70 dark:bg-stone-950/70 border border-stone-300/80 dark:border-white/12 text-stone-900 dark:text-stone-100 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1.5">
-              Optional Model Override
+            <label className="block font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
+              Model (optional)
             </label>
             <input
               type="text"
@@ -155,11 +157,11 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
                   ? 'openai/gpt-oss-120b'
                   : 'nvidia/nemotron-3.5-lightning:free'
               }
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              className="w-full px-3 py-2 rounded-xl bg-white/70 dark:bg-stone-950/70 border border-stone-300/80 dark:border-white/12 text-stone-900 dark:text-stone-100 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-stone-600 dark:text-stone-400 cursor-pointer select-none">
+          <label className="flex items-center gap-2 text-stone-600 dark:text-stone-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={persist}
@@ -180,7 +182,7 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
             <button
               type="button"
               onClick={handleClear}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-red-600 dark:hover:text-red-400 transition-colors"
             >
               Clear Key
             </button>
@@ -188,7 +190,7 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-white/45 dark:hover:bg-white/10"
               >
                 Cancel
               </button>
@@ -201,6 +203,7 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
             </div>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );

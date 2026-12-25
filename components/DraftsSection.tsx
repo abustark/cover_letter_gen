@@ -52,7 +52,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
   };
 
   const handleClearAll = () => {
-    if (window.confirm('Are you sure you want to delete all saved drafts? This cannot be undone.')) {
+    if (window.confirm('Delete all saved drafts? This can’t be undone.')) {
       onClearAll();
       showFeedback('All drafts cleared.');
     }
@@ -61,7 +61,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
   const handleExport = () => {
     if (drafts.length === 0) return;
     exportDraftsBackup(drafts);
-    showFeedback(`Exported ${drafts.length} drafts as JSON backup.`);
+    showFeedback(`Exported ${drafts.length} ${drafts.length === 1 ? 'draft' : 'drafts'}.`);
   };
 
   const handleImportClick = () => {
@@ -82,9 +82,9 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
         if (onImportDrafts) {
           onImportDrafts(result.merged);
         }
-        showFeedback(`✓ Successfully imported ${result.addedCount} new drafts!`);
+        showFeedback(`✓ Imported ${result.addedCount} new ${result.addedCount === 1 ? 'draft' : 'drafts'}.`);
       } else {
-        showFeedback(`Import error: ${result.error || 'Invalid file format.'}`);
+        showFeedback(`Import error: ${result.error || 'Invalid backup file.'}`);
       }
     };
     reader.readAsText(file);
@@ -106,14 +106,9 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
 
         <div className="flex items-center justify-between pb-3 border-b border-stone-200/80 dark:border-stone-800/80">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-mono text-[10px] tracking-widest uppercase text-stone-500 dark:text-stone-400 font-bold">
-                Archive 04 · Local Repository
-              </span>
-            </div>
             <h2 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-stone-700 dark:bg-stone-300" />
-              Saved Drafts Library
+              Saved Drafts
             </h2>
           </div>
 
@@ -123,7 +118,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200/80 dark:border-stone-700/80 transition-colors shadow-2xs"
           >
             <UploadIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-400" />
-            <span>Import Backup</span>
+            <span>Import</span>
           </button>
         </div>
 
@@ -136,7 +131,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
         <div className="rounded-2xl border border-dashed border-stone-200 dark:border-stone-800 p-8 text-center bg-stone-50/40 dark:bg-stone-900/20">
           <FileIcon className="w-8 h-8 text-stone-400 mx-auto mb-2 opacity-50" />
           <p className="text-xs text-stone-500 dark:text-stone-400">
-            No local drafts saved yet. Letters you save or import will appear here.
+            No saved drafts yet. Drafts you save stay on this device.
           </p>
         </div>
       </div>
@@ -156,20 +151,15 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80 dark:border-stone-800/80">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-[10px] tracking-widest uppercase text-stone-500 dark:text-stone-400 font-bold">
-              Archive 04 · Local Repository
-            </span>
-          </div>
           <h2 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-stone-700 dark:bg-stone-300" />
-            Saved Drafts Library
+            Saved Drafts
             <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
               {drafts.length}
             </span>
           </h2>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Archived locally in your browser — reload any previous draft with one click
+            Saved on this device — click any card to open it again.
           </p>
         </div>
 
@@ -177,21 +167,21 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           <button
             type="button"
             onClick={handleExport}
-            title="Download JSON archive of all saved drafts"
+            title="Download a backup of all saved drafts"
             className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200/80 dark:border-stone-700/80 transition-colors shadow-2xs"
           >
             <DownloadIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-400" />
-            <span>Export Backup</span>
+            <span>Export</span>
           </button>
 
           <button
             type="button"
             onClick={handleImportClick}
-            title="Restore drafts from a JSON backup file"
+            title="Restore drafts from a backup file"
             className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200/80 dark:border-stone-700/80 transition-colors shadow-2xs"
           >
             <UploadIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-400" />
-            <span>Import Backup</span>
+            <span>Import</span>
           </button>
 
           <button
@@ -207,7 +197,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
             onClick={() => setIsCollapsed((o) => !o)}
             className="inline-flex items-center justify-center min-h-[34px] text-xs font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800"
           >
-            {isCollapsed ? 'Expand library' : 'Collapse'}
+            {isCollapsed ? 'Show' : 'Hide'}
           </button>
         </div>
       </div>
@@ -226,14 +216,14 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search saved drafts by company or text…"
-                className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-900 dark:text-stone-100 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-amber-500/35"
+                placeholder="Search saved drafts…"
+                className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500/35"
               />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'az')}
                 aria-label="Sort saved drafts"
-                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-200 backdrop-blur-sm"
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-200"
               >
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
@@ -293,7 +283,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                       <>
                         {draft.outreach['linkedin-dm'] && (
                           <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
-                            LI
+                            LinkedIn
                           </span>
                         )}
                         {draft.outreach['cold-email'] && (
@@ -308,7 +298,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                         )}
                         {draft.outreach['thank-you'] && (
                           <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
-                            TY
+                            Thank-You
                           </span>
                         )}
                       </>
@@ -319,7 +309,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                     )}
                   </div>
                   <span className="font-semibold text-accent2-600 dark:text-accent2-400 flex-shrink-0">
-                    Load draft →
+                    Open →
                   </span>
                 </div>
               </div>

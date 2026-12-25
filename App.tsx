@@ -230,7 +230,7 @@ const App: React.FC = () => {
     if (!coverLetter.trim()) return;
     const effectiveCompany =
       (loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName).trim() ||
-      'Target Company';
+      'Untitled Company';
     const id =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? crypto.randomUUID()
@@ -243,7 +243,7 @@ const App: React.FC = () => {
     const next = await saveApplication({
       id,
       companyName: effectiveCompany,
-      roleTitle: 'Target Role',
+      roleTitle: 'Role not set',
       jobUrl: jobInputType === JobDescriptionInputType.Url ? jobUrl.trim() || undefined : undefined,
       status: 'Applied',
       atsScoreAfter: ats?.score,
@@ -262,7 +262,7 @@ const App: React.FC = () => {
   const handleGenerate = useCallback(async () => {
     const token = getValidToken();
     if (!isAuthenticated || !token) {
-      setError('Please sign in with Google to generate your cover letter.');
+      setError('Sign in with Google to generate your cover letter.');
       document.getElementById('input-section')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
@@ -272,7 +272,7 @@ const App: React.FC = () => {
       (jobInputType === JobDescriptionInputType.Url && jobUrl.trim());
 
     if (!resume.trim() || !isJobInputValid) {
-      setError('Please provide your resume and the job details.');
+      setError('Add your resume and a job description or link first.');
       return;
     }
 
@@ -324,10 +324,10 @@ const App: React.FC = () => {
           document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
         }
       } else {
-        setError('Failed to generate a cover letter. The response was empty.');
+        setError('Couldn’t generate a cover letter — the response came back empty. Please try again.');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An unknown error occurred.');
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
       console.error('Generation error:', err);
     } finally {
       setIsLoading(false);
@@ -352,7 +352,12 @@ const App: React.FC = () => {
   }, [handleGenerate, isLoading, coverLetter]);
 
   return (
-    <div className="min-h-[100dvh] font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300 bg-ambient relative">
+    <div className="min-h-[100dvh] font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300 relative">
+      <div
+        aria-hidden="true"
+        className="ambient-canvas fixed inset-0 -z-10 pointer-events-none"
+      />
+
       <Header
         theme={theme}
         setTheme={setTheme}
@@ -363,7 +368,7 @@ const App: React.FC = () => {
       />
 
       <main
-        className={`container mx-auto px-4 md:px-6 py-7 sm:py-10 pb-28 transition-[max-width] duration-300 ${
+        className={`container mx-auto px-4 md:px-6 pt-24 sm:pt-28 pb-28 transition-[max-width] duration-300 ${
           layoutMode === 'split' ? 'max-w-5xl xl:max-w-[1440px]' : 'max-w-5xl'
         }`}
       >
@@ -371,9 +376,9 @@ const App: React.FC = () => {
         <div className="mb-8 sm:mb-10 text-center sm:text-left">
           <div className="hidden xl:flex justify-end mb-3">
             <div
-              className="inline-flex items-center p-0.5 rounded-full bg-stone-100/90 dark:bg-zinc-900/90 border border-stone-200/80 dark:border-zinc-700/80 shadow-2xs"
+              className="inline-flex items-center p-0.5 rounded-full bg-white/45 dark:bg-white/8 border border-black/8 dark:border-white/12 shadow-2xs"
               role="group"
-              aria-label="Desktop studio layout"
+              aria-label="Page layout"
             >
               {(['stacked', 'split'] as const).map((opt) => (
                 <button
@@ -382,13 +387,13 @@ const App: React.FC = () => {
                   onClick={() => setLayoutMode(opt)}
                   className={`min-h-[26px] px-2.5 rounded-full text-[11px] font-semibold capitalize transition-colors whitespace-nowrap ${
                     layoutMode === opt
-                      ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-2xs'
+                      ? 'bg-white/85 dark:bg-white/18 text-stone-900 dark:text-stone-100 shadow-2xs'
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                   title={
                     opt === 'split'
-                      ? 'Side-by-side inputs and live manuscript preview on wide screens'
-                      : 'Classic centered editorial stack'
+                      ? 'Show inputs and cover letter side by side'
+                      : 'Show sections stacked vertically'
                   }
                 >
                   {opt}
@@ -405,8 +410,7 @@ const App: React.FC = () => {
           </h1>
 
           <p className="mt-3.5 text-sm sm:text-base text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
-            Ground your verified experience directly in target role requirements. CoverCraft synthesizes an
-            authentic, tailored letter with zero hallucinated credentials — ready to review and send.
+            Match your real resume experience to the job description — ready to review, edit, and send without made-up credentials.
           </p>
         </div>
 
@@ -511,7 +515,7 @@ const App: React.FC = () => {
         <section id="archive-dock" className="mt-16 scroll-mt-24 space-y-5">
           <div
             role="tablist"
-            aria-label="Local archive and application tracker"
+            aria-label="Saved drafts and job tracker"
             className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1.5 p-1.5 rounded-2xl liquid-glass"
           >
             <button
@@ -519,14 +523,14 @@ const App: React.FC = () => {
               role="tab"
               aria-selected={activeDockTab === 'drafts'}
               onClick={() => setActiveDockTab('drafts')}
-              className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`relative z-10 inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 activeDockTab === 'drafts'
-                  ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-xs'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                  ? 'bg-white/68 dark:bg-white/15 border border-white/45 dark:border-white/15 text-stone-900 dark:text-stone-100 shadow-xs'
+                  : 'border border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
               }`}
             >
               <span>Saved Drafts</span>
-              <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-full bg-stone-200/80 dark:bg-zinc-700 text-stone-700 dark:text-stone-200">
+              <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-full bg-black/6 dark:bg-white/12 text-stone-700 dark:text-stone-200">
                 {drafts.length}
               </span>
             </button>
@@ -536,15 +540,14 @@ const App: React.FC = () => {
               role="tab"
               aria-selected={activeDockTab === 'tracker'}
               onClick={() => setActiveDockTab('tracker')}
-              className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`relative z-10 inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 activeDockTab === 'tracker'
-                  ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-xs'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                  ? 'bg-white/68 dark:bg-white/15 border border-white/45 dark:border-white/15 text-stone-900 dark:text-stone-100 shadow-xs'
+                  : 'border border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
               }`}
             >
-              <span className="sm:hidden">Tracker</span>
-              <span className="hidden sm:inline">Application Tracker & Analytics</span>
-              <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-full bg-stone-200/80 dark:bg-zinc-700 text-stone-700 dark:text-stone-200">
+              <span>Job Tracker</span>
+              <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-full bg-black/6 dark:bg-white/12 text-stone-700 dark:text-stone-200">
                 {applications.length}
               </span>
             </button>
@@ -602,20 +605,16 @@ const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-gray-200/80 dark:border-zinc-800/80 mt-20 bg-white/40 dark:bg-zinc-900/50 backdrop-blur-sm">
+      <footer className="border-t border-gray-200/70 dark:border-white/10 mt-20 bg-white/35 dark:bg-zinc-950/35">
         <div className="container mx-auto max-w-5xl px-4 py-8 text-xs text-gray-500 dark:text-gray-400 text-center flex flex-col items-center gap-2.5">
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.7.1
+              CoverCraft Studio v2.7.2
             </span>
-            <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
-            <span>Server-Verified Authentication</span>
-            <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
-            <span>SSRF Protected</span>
           </div>
           <span className="leading-relaxed">
-            Client-side parsing ensures documents never leave your machine · Drafts preserved locally
+            Resume files are read in your browser · Only extracted text is sent when generating · Drafts stay saved on this device
           </span>
           <span className="text-[11px] text-gray-400 dark:text-gray-500">
             © {new Date().getFullYear()} ABu. All rights reserved.

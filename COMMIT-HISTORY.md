@@ -7,11 +7,30 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.2`** (current head is `2.7.1` — see below)
+> - **`main` → `2.7.3`** (current head is `2.7.2` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.2 - true iOS 26/27 Liquid Glass header/UI, remove nested READMEs, and full copy/bug audit
+
+- **Date**: 2026-12-26
+- **Why**: owner requested deleting all 6 remaining nested READMEs so root `README.md` is the sole README, upgrading the UI to visibly translucent iOS 26/27 Liquid Glass (especially the floating header nav bar, informed by Telegram, Threads, X, and `D:\projects\abot`), and applying the full copy/wording cleanup & bug audit.
+- **Changes**:
+  - **Removed all 6 nested READMEs**: deleted `crates/ats_engine/README.md`, `crates/fetch_url/README.md`, `crates/pdf_engine/README.md`, `docs/bugs-and-fixes/README.md`, `docs/microservices/README.md`, and `docs/sandbox-browser/README.md`. Updated root `README.md` and `PROJECT-INFO.md` accordingly.
+  - **True iOS 26/27 Liquid Glass engine (`index.css`, `index.html`, `services/liquidGlass.ts`, `components/Header.tsx`, `App.tsx`)**:
+    - Replaced opaque `@layer utilities` glass rules with `@layer components` ultra-translucent light (`0.26–0.46`) & Smoked Obsidian dark (`0.28–0.40`, `brightness(0.92) contrast(1.08) saturate(2.0)`) glass featuring centered top-edge gleams, `conic-gradient` `::before` specular rims (`mask-composite: exclude`), `::after` caustic sheen, scroll-reactive `[data-scrolled="true"]` frosting, and reduced-transparency / reduced-motion / no-backdrop-filter fallbacks.
+    - Replaced `bg-ambient` + broken `background-attachment: fixed` with a fixed luminous `.ambient-canvas` orb & 24px dot texture behind the page.
+    - Switched `<header>` to `fixed top-0`, added the two-tier masked `.header-blur-veil` (`22px` + `9px`), moved the `.liquid-glass .liquid-glass-lens` plane onto a sibling `aria-hidden` layer so the account popover is no longer nested inside a backdrop root, and added progressive Chromium-only SDF rounded-pill bevel refraction via `services/liquidGlass.ts` (`colorInterpolationFilters="sRGB"`).
+    - Decoupled nested backdrop roots in `App.tsx`, `StepProgressRail.tsx` (removed `overflow-hidden` clipping), `ModeSelector.tsx`, `ByokModal.tsx`, `ResumeVaultModal.tsx`, `OutputSection.tsx`, `DraftsSection.tsx`, and `TrackerSection.tsx`.
+  - **Bug fixes & full copy/wording audit across all UI components**:
+    - Fixed `InputSection.tsx` bug where `JOB_TYPES = ['Text', 'URL']` mismatched `JobDescriptionInputType.Url` (`'Url'`), breaking the active tab highlight and URL `useEffect`.
+    - Gated `GoogleButton.tsx` `VITE_GOOGLE_CLIENT_ID` / `.env.local` setup message behind `import.meta.env.DEV`.
+    - Fixed Header false `"synchronize your drafts"` claim, aligned `OutputSection.tsx` checklist word count (`220–420 words`) with `styleAudit`, fixed `AnalyticsPanel.tsx` weekly goal wording (`added this week`), aligned `App.tsx` footer privacy note with extracted-text behavior, removed dev jargon/badges (`STUDIO`, `Rust AST Engine`, `IndexedDB`, `Server-Verified Authentication`, `SSRF Protected`, `Optional Power-User Mode`, `Persona`), simplified labels across `Header`, `ModeSelector`, `StepProgressRail`, `InputSection`, `AtsScoreCard`, `OutputSection`, `DraftsSection`, `TrackerSection`, `AnalyticsPanel`, `ByokModal`, `ResumeVaultModal`, and `UpdateNotification`.
+  - Added optional `formatLabel` prop to `Segmented` in `components/UI.tsx`.
+  - Updated `index.html` (`overflow-x-clip`, synced body bg `#faf9f5` / `#0e1014`, refreshed meta copy).
+  - Synchronized version metadata to `2.7.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.1 - remove HANDOFF.md and docs/README.md, unify root README, and refresh PROJECT-INFO.md for AI audits
 

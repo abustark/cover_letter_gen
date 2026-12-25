@@ -18,47 +18,46 @@ const MODE_OPTIONS: GenerationMode[] = [
 
 const MODE_META: Record<
   GenerationMode,
-  { label: string; badge: string; description: string }
+  { shortLabel: string; label: string; badge: string; description: string }
 > = {
   [GenerationMode.Standard]: {
-    label: 'Balanced Engine',
+    shortLabel: 'Balanced',
+    label: 'Balanced',
     badge: 'Recommended',
-    description: 'Crafts polished, high-conviction cover letters balanced for speed and clarity across general and senior roles.',
+    description: 'Polished, focused cover letters balanced for speed and clarity across most roles.',
   },
   [GenerationMode.Thinking]: {
-    label: 'Deep Reasoning Mode',
-    badge: 'High Precision',
-    description: 'Deeper narrative synthesis tailored for senior, principal, and cross-functional leadership roles.',
+    shortLabel: 'Thorough',
+    label: 'Thorough',
+    badge: 'Deep Fit',
+    description: 'More careful narrative matching for senior, lead, and cross-functional roles.',
   },
   [GenerationMode.LowLatency]: {
-    label: 'Quick Draft',
+    shortLabel: 'Fast',
+    label: 'Fast',
     badge: 'Fastest',
-    description: 'Instant generation designed for rapid iterations and clean starting drafts in seconds.',
+    description: 'Quick drafts in seconds for fast iterations and starting points.',
   },
   [GenerationMode.SearchGrounding]: {
-    label: 'URL Reader Engine',
-    badge: 'Web Grounded',
-    description: 'Directly reads and contextualizes job postings from career portals, bypassing manual copy-pasting.',
+    shortLabel: 'From URL',
+    label: 'From URL',
+    badge: 'Link Reader',
+    description: 'Reads job postings straight from a link — no copy-pasting needed.',
   },
 };
 
 export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode, disabled = false }) => {
   const meta = MODE_META[currentMode];
   return (
-    <div className="w-full space-y-3.5">
+    <div className="relative z-10 w-full space-y-3.5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         <div>
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className="font-mono text-[10px] tracking-widest uppercase text-stone-500 dark:text-stone-400 font-bold">
-              Synthesis Pipeline
-            </span>
-          </div>
           <div className="flex items-center gap-2">
             <span className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400" />
-              Synthesis Engine
+              Writing Mode
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wide bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 font-semibold">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wide bg-amber-500/14 text-amber-800 dark:text-amber-300 border border-amber-500/25 font-semibold">
               {meta.badge}
             </span>
           </div>
@@ -67,6 +66,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode
           options={MODE_OPTIONS}
           value={currentMode}
           onChange={setMode}
+          formatLabel={(m) => MODE_META[m].shortLabel}
           disabled={disabled}
           gridOnMobile={true}
         />
@@ -75,8 +75,8 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode
       <div
         className={`rounded-xl border p-3.5 flex items-start justify-between gap-3 transition-all duration-200 ${
           disabled
-            ? 'border-amber-300/80 dark:border-amber-700/70 bg-amber-50/60 dark:bg-amber-950/20'
-            : 'border-stone-200/80 dark:border-stone-800/80 bg-white/70 dark:bg-stone-900/50 backdrop-blur-sm shadow-xs'
+            ? 'border-amber-400/50 dark:border-amber-500/35 bg-amber-500/10'
+            : 'border-stone-200/60 dark:border-white/10 bg-white/38 dark:bg-white/6 shadow-2xs'
         }`}
       >
         <div className="flex items-start gap-2.5">
@@ -88,12 +88,12 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                {disabled ? 'URL Mode Active' : meta.label}
+                {disabled ? 'Reading from link' : meta.label}
               </span>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+            <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
               {disabled
-                ? 'Switch target job input to “Text” to select other synthesis modes.'
+                ? 'Switch Job Description to “Text” to pick another writing mode.'
                 : meta.description}
             </p>
           </div>

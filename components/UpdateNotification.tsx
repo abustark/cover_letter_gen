@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { RegenerateIcon, SparklesIcon } from './icons';
 
-export const CURRENT_APP_VERSION = '2.7.1';
+export const CURRENT_APP_VERSION = '2.7.2';
 
 export const UpdateNotification: React.FC = () => {
   const [newVersion, setNewVersion] = useState<string | null>(null);
@@ -66,7 +66,11 @@ export const UpdateNotification: React.FC = () => {
       aria-live="polite"
       className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 sm:max-w-sm sm:w-auto mx-auto sm:mx-0 animate-fade-in"
     >
-      <div className="liquid-glass text-stone-900 dark:text-stone-100 border border-amber-500/40 rounded-2xl p-4 flex flex-col gap-3">
+      <div
+        data-scrolled="true"
+        className="liquid-glass text-stone-900 dark:text-stone-100 border border-amber-500/40 rounded-2xl p-4"
+      >
+        <div className="relative z-10 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
@@ -98,7 +102,7 @@ export const UpdateNotification: React.FC = () => {
         </div>
 
         <p className="text-[11.5px] text-stone-600 dark:text-stone-400 leading-snug">
-          A new version has been deployed with fixes and performance improvements.
+          Refresh to get the latest fixes and improvements.
         </p>
 
         <div className="flex items-center gap-2 pt-1">
@@ -108,7 +112,7 @@ export const UpdateNotification: React.FC = () => {
             className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition-all shadow-sm active:scale-95"
           >
             <RegenerateIcon className="w-3.5 h-3.5" />
-            <span>Refresh to Update</span>
+            <span>Refresh Now</span>
           </button>
           <button
             type="button"
@@ -117,6 +121,7 @@ export const UpdateNotification: React.FC = () => {
           >
             Later
           </button>
+        </div>
         </div>
       </div>
     </div>

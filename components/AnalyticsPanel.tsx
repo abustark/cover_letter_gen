@@ -105,7 +105,8 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
   const ringOffset = ringCircumference * (1 - goalPct);
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl liquid-glass-subtle space-y-4">
+    <div className="p-4 sm:p-5 rounded-2xl liquid-glass-subtle">
+      <div className="relative z-10 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/60 dark:border-white/10">
         <div className="flex items-center gap-3.5">
           <div className="relative w-14 h-14 flex-shrink-0">
@@ -138,10 +139,10 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
           </div>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
-              Weekly Goal (Last 7 Days)
+              Weekly Goal
             </div>
             <div className="text-sm font-bold text-stone-900 dark:text-stone-50 tabular-nums mt-0.5">
-              {stats.thisWeekCount} / {weeklyGoal} applications sent
+              {stats.thisWeekCount} / {weeklyGoal} added this week
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400">
               {goalPct >= 1 ? 'Goal reached — keep the momentum!' : `${weeklyGoal - stats.thisWeekCount} more to hit your target`}
@@ -173,12 +174,12 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
         </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
-        <div className="p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200/60 dark:border-stone-800">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Tracked</div>
+        <div className="p-3 rounded-xl bg-white/70 dark:bg-stone-950/55 border border-stone-200/60 dark:border-white/10">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Total</div>
           <div className="text-xl font-bold text-stone-900 dark:text-stone-50 mt-0.5">{stats.total}</div>
         </div>
-        <div className="p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200/60 dark:border-stone-800">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Avg ATS</div>
+        <div className="p-3 rounded-xl bg-white/70 dark:bg-stone-950/55 border border-stone-200/60 dark:border-white/10">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Avg Match</div>
           <div className="text-xl font-bold text-amber-700 dark:text-amber-400 mt-0.5">
             {stats.avgScore > 0 ? `${stats.avgScore}%` : '—'}
           </div>
@@ -231,7 +232,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
       {stats.topMissing.length > 0 && (
         <div className="space-y-1.5">
           <div className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 font-semibold">
-            Top Missing Skills Across Targeted Jobs (What to Learn Next)
+            Most Common Missing Keywords
           </div>
           <div className="flex flex-wrap gap-1.5">
             {stats.topMissing.map(([kw, count]) => (
@@ -272,6 +273,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

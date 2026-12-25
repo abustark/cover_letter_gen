@@ -124,8 +124,8 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
     const now = new Date().toISOString();
     await onSave({
       id,
-      companyName: currentContext.companyName.trim() || 'Target Company',
-      roleTitle: newRole.trim() || 'Target Role',
+      companyName: currentContext.companyName.trim() || 'Untitled Company',
+      roleTitle: newRole.trim() || 'Role not set',
       jobUrl: currentContext.jobUrl.trim() || undefined,
       status: 'Applied',
       atsScoreAfter: currentContext.atsScore,
@@ -144,7 +144,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
 
   const handleCloudPush = async () => {
     if (!userSub) {
-      setSyncMessage('Sign in with Google to use optional cloud sync.');
+      setSyncMessage('Sign in with Google to back up online.');
       return;
     }
     const res = await pushToCloudSync(userSub, { applications, personas });
@@ -153,7 +153,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
 
   const handleCloudPull = async () => {
     if (!userSub) {
-      setSyncMessage('Sign in with Google to restore cloud backup.');
+      setSyncMessage('Sign in with Google to restore your online backup.');
       return;
     }
     const res = await pullFromCloudSync(userSub);
@@ -169,17 +169,9 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
     <section className={embedded ? 'space-y-4' : 'mt-14 space-y-4'}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80 dark:border-stone-800/80">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-[10px] tracking-widest uppercase text-sky-700 dark:text-sky-400 font-bold">
-              CRM 05 · Application Pipeline
-            </span>
-            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono uppercase bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/60 font-semibold">
-              IndexedDB
-            </span>
-          </div>
           <h2 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-sky-500" />
-            Job Application Tracker & Analytics
+            Job Tracker
           </h2>
         </div>
 
@@ -190,7 +182,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
             className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-2xs transition-colors flex-1 sm:flex-none whitespace-nowrap"
           >
             <SparklesIcon className="w-3.5 h-3.5" />
-            <span>{isAdding ? 'Close Form' : '+ Track Current Job'}</span>
+            <span>{isAdding ? 'Close Form' : 'Add Current Job'}</span>
           </button>
 
           {applications.length > 0 && (
@@ -200,7 +192,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                 onClick={() => setShowAnalytics((v) => !v)}
                 className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:bg-stone-200/80 dark:hover:bg-stone-700"
               >
-                {showAnalytics ? 'Hide Stats' : 'Analytics'}
+                {showAnalytics ? 'Hide Stats' : 'Show Stats'}
               </button>
               <button
                 type="button"
@@ -208,7 +200,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:bg-stone-200/80 dark:hover:bg-stone-700"
               >
                 <DownloadIcon className="w-3 h-3" />
-                <span>CSV</span>
+                <span>Export CSV</span>
               </button>
             </>
           )}
@@ -220,14 +212,14 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                 onClick={handleCloudPush}
                 className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60"
               >
-                Sync ↑
+                Back up
               </button>
               <button
                 type="button"
                 onClick={handleCloudPull}
                 className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/60"
               >
-                Restore ↓
+                Restore
               </button>
             </>
           )}
@@ -243,28 +235,43 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
       {isAdding && (
         <form
           onSubmit={handleTrackCurrent}
-          className="p-4 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/60 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"
+          className="p-4 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/60 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-end"
         >
-          <input
-            type="text"
-            value={newRole}
-            onChange={(e) => setNewRole(e.target.value)}
-            placeholder="Role title (e.g., Data Analyst)"
-            className="px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
-          />
-          <input
-            type="date"
-            value={newFollowUp}
-            onChange={(e) => setNewFollowUp(e.target.value)}
-            className="px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
-          />
-          <input
-            type="text"
-            value={newNotes}
-            onChange={(e) => setNewNotes(e.target.value)}
-            placeholder="Notes / recruiter name"
-            className="px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
-          />
+          <label className="space-y-1">
+            <span className="block text-[11px] font-semibold text-stone-600 dark:text-stone-300">
+              Job title
+            </span>
+            <input
+              type="text"
+              value={newRole}
+              onChange={(e) => setNewRole(e.target.value)}
+              placeholder="e.g. Data Analyst"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-[11px] font-semibold text-stone-600 dark:text-stone-300">
+              Follow-up date
+            </span>
+            <input
+              type="date"
+              value={newFollowUp}
+              onChange={(e) => setNewFollowUp(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-[11px] font-semibold text-stone-600 dark:text-stone-300">
+              Notes
+            </span>
+            <input
+              type="text"
+              value={newNotes}
+              onChange={(e) => setNewNotes(e.target.value)}
+              placeholder="Contact name or reminder"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+            />
+          </label>
           <div className="sm:col-span-3 flex flex-col-reverse sm:flex-row justify-end gap-2">
             <button
               type="button"
@@ -277,7 +284,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
               type="submit"
               className="px-4 py-2 sm:py-1.5 rounded-lg font-semibold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 truncate"
             >
-              Save to Tracker ({currentContext.companyName || 'Target Company'})
+              Add Job{currentContext.companyName.trim() ? ` (${currentContext.companyName.trim()})` : ''}
             </button>
           </div>
         </form>
@@ -293,7 +300,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search company, role, or notes…"
-              className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-900 dark:text-stone-100 backdrop-blur-sm"
+              className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-900 dark:text-stone-100"
             />
             <div className="inline-flex items-center p-1 rounded-xl bg-stone-100/90 dark:bg-zinc-900/80 border border-stone-200/80 dark:border-white/10 self-start sm:self-auto flex-shrink-0">
               {(['list', 'board'] as const).map((mode) => (
@@ -307,7 +314,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                       : 'text-stone-500 dark:text-stone-400'
                   }`}
                 >
-                  {mode === 'board' ? 'Kanban' : 'List'}
+                  {mode === 'board' ? 'Board' : 'List'}
                 </button>
               ))}
             </div>
@@ -363,8 +370,9 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                     });
                   }
                 }}
-                className="w-[240px] flex-shrink-0 rounded-2xl liquid-glass-subtle p-3 space-y-2.5 min-h-[180px]"
+                className="w-[240px] flex-shrink-0 rounded-2xl liquid-glass-subtle p-3 min-h-[180px]"
               >
+                <div className="relative z-10 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-stone-200/60 dark:border-white/10">
                   <span className="text-[11px] font-bold uppercase tracking-wider font-mono text-stone-700 dark:text-stone-200">
                     {colStatus}
@@ -376,7 +384,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
 
                 {colItems.length === 0 ? (
                   <p className="text-[11px] text-stone-400 text-center py-6 border border-dashed border-stone-300/70 dark:border-zinc-700/70 rounded-xl">
-                    Drop card here
+                    No jobs here
                   </p>
                 ) : (
                   colItems.map((app) => {
@@ -394,7 +402,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                           </h4>
                           {typeof app.atsScoreAfter === 'number' && (
                             <span className="text-[9.5px] font-mono tabular-nums px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex-shrink-0">
-                              {app.atsScoreAfter}%
+                              {app.atsScoreAfter}% match
                             </span>
                           )}
                         </div>
@@ -450,6 +458,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                     );
                   })
                 )}
+                </div>
               </div>
             );
           })}
@@ -457,8 +466,8 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
       ) : filtered.length === 0 ? (
         <div className="text-center py-8 px-4 rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400">
           {applications.length === 0
-            ? 'No applications tracked yet. Click "+ Track Current Job" after tailoring a letter to log status, ATS scores, and follow-up dates.'
-            : 'No applications match your current filter.'}
+            ? 'No jobs saved yet. Click “Add Current Job” to track status, keyword match, and follow-up dates.'
+            : 'No jobs match your search or filter.'}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -478,7 +487,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                     </h3>
                     {typeof app.atsScoreAfter === 'number' && (
                       <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
-                        {app.atsScoreAfter}% ATS
+                        {app.atsScoreAfter}% match
                       </span>
                     )}
                     {urgency && (
@@ -531,33 +540,53 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                   onSubmit={(e) => handleSaveEdit(app, e)}
                   className="pt-2 border-t border-stone-200/70 dark:border-stone-800 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"
                 >
-                  <input
-                    type="text"
-                    value={editCompany}
-                    onChange={(e) => setEditCompany(e.target.value)}
-                    placeholder="Company name"
-                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
-                  />
-                  <input
-                    type="text"
-                    value={editRole}
-                    onChange={(e) => setEditRole(e.target.value)}
-                    placeholder="Role title"
-                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
-                  />
-                  <input
-                    type="date"
-                    value={editFollowUp}
-                    onChange={(e) => setEditFollowUp(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
-                  />
-                  <input
-                    type="text"
-                    value={editNotes}
-                    onChange={(e) => setEditNotes(e.target.value)}
-                    placeholder="Notes / recruiter name"
-                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
-                  />
+                  <label className="space-y-1">
+                    <span className="block text-[10.5px] font-semibold text-stone-500 dark:text-stone-400">
+                      Company
+                    </span>
+                    <input
+                      type="text"
+                      value={editCompany}
+                      onChange={(e) => setEditCompany(e.target.value)}
+                      placeholder="Company name"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[10.5px] font-semibold text-stone-500 dark:text-stone-400">
+                      Job title
+                    </span>
+                    <input
+                      type="text"
+                      value={editRole}
+                      onChange={(e) => setEditRole(e.target.value)}
+                      placeholder="e.g. Data Analyst"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[10.5px] font-semibold text-stone-500 dark:text-stone-400">
+                      Follow-up date
+                    </span>
+                    <input
+                      type="date"
+                      value={editFollowUp}
+                      onChange={(e) => setEditFollowUp(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[10.5px] font-semibold text-stone-500 dark:text-stone-400">
+                      Notes
+                    </span>
+                    <input
+                      type="text"
+                      value={editNotes}
+                      onChange={(e) => setEditNotes(e.target.value)}
+                      placeholder="Contact name or reminder"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                    />
+                  </label>
                   <div className="sm:col-span-2 flex justify-end gap-1.5 pt-0.5">
                     <button
                       type="button"

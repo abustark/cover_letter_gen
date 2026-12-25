@@ -69,57 +69,63 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Multi-Persona Resume Vault"
-      onClick={onClose}
+      aria-label="Resume Vault"
     >
       <div
-        className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl liquid-glass p-5 sm:p-6 space-y-5"
+        aria-hidden="true"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/45"
+      />
+      <div
+        data-scrolled="true"
+        className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl liquid-glass p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="relative z-10 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">
               <SparklesIcon className="w-3 h-3" />
-              IndexedDB Local Vault
+              Saved on This Device
             </div>
             <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-              Resume Personas Vault
+              Saved Resumes
             </h3>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-              Store tailored base resumes (e.g., Data Analyst, ML Engineer, Full-Stack). When a job description is pasted, we auto-rank your closest match locally.
+            <p className="text-xs text-stone-600 dark:text-stone-300 mt-1">
+              Keep versions of your resume (like Data Analyst or Full-Stack). When you add a job description, we highlight the best match.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close vault modal"
-            className="text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 px-1.5 py-0.5 rounded-lg"
+            aria-label="Close resume vault"
+            className="text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 px-1.5 py-0.5 rounded-lg"
           >
             ✕
           </button>
         </div>
 
-        <form onSubmit={handleSaveCurrent} className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950/60 border border-stone-200/80 dark:border-stone-800 space-y-2.5 text-xs">
-          <div className="font-semibold text-stone-700 dark:text-stone-300">
-            Save Current Resume as Persona
+        <form onSubmit={handleSaveCurrent} className="p-3.5 rounded-xl bg-white/45 dark:bg-white/6 border border-black/8 dark:border-white/10 space-y-2.5 text-xs">
+          <div className="font-semibold text-stone-800 dark:text-stone-200">
+            Save Current Resume
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Persona name (e.g., Data Analyst)"
-              className="px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              placeholder="Label (e.g. Data Analyst)"
+              className="px-3 py-2 rounded-lg bg-white/75 dark:bg-stone-950/70 border border-stone-300/80 dark:border-white/12 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
             />
             <input
               type="text"
               value={roleFocus}
               onChange={(e) => setRoleFocus(e.target.value)}
-              placeholder="Focus (e.g., SQL, Python, BI)"
-              className="px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              placeholder="Key skills (e.g. SQL, Python)"
+              className="px-3 py-2 rounded-lg bg-white/75 dark:bg-stone-950/70 border border-stone-300/80 dark:border-white/12 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
             />
           </div>
           <button
@@ -128,45 +134,45 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-50 transition-colors"
           >
             <CheckIcon className="w-3.5 h-3.5" />
-            <span>{currentResume.trim() ? 'Save to Vault' : 'Paste or upload a resume first'}</span>
+            <span>{currentResume.trim() ? 'Save Resume' : 'Add a resume first'}</span>
           </button>
         </form>
 
         <div className="space-y-2.5">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-stone-400 font-semibold">
-            Saved Personas ({personas.length})
+          <div className="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 font-semibold">
+            Saved Resumes ({personas.length})
           </div>
           {ranked.length === 0 ? (
-            <p className="text-xs text-stone-500 dark:text-stone-400 py-4 text-center border border-dashed border-stone-300 dark:border-stone-700 rounded-xl">
-              No personas saved yet. Save your active resume above to switch instantly between target roles.
+            <p className="text-xs text-stone-600 dark:text-stone-300 py-4 text-center border border-dashed border-stone-300/80 dark:border-white/15 rounded-xl">
+              No saved resumes yet. Save the current one above to switch easily between roles.
             </p>
           ) : (
             ranked.map(({ persona, similarity }, idx) => (
               <div
                 key={persona.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950/40 hover:border-amber-400/70 transition-colors overflow-hidden"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-black/8 dark:border-white/10 bg-white/48 dark:bg-white/6 hover:border-amber-400/70 transition-colors overflow-hidden"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">
                       {persona.name}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/6 dark:bg-white/10 text-stone-700 dark:text-stone-200">
                       {persona.roleFocus}
                     </span>
                     {jobText.trim() && (
                       <span
                         className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded ${
                           idx === 0
-                            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60'
-                            : 'bg-stone-100 dark:bg-stone-800 text-stone-500'
+                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25'
+                            : 'bg-black/6 dark:bg-white/10 text-stone-600 dark:text-stone-300'
                         }`}
                       >
                         {idx === 0 ? `Best fit · ${similarity}%` : `${similarity}% match`}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-stone-400 mt-0.5 truncate">
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 truncate">
                     {persona.content.slice(0, 80)}…
                   </p>
                 </div>
@@ -184,8 +190,8 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeletePersona(persona.id)}
-                    aria-label="Delete persona"
-                    className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    aria-label="Delete saved resume"
+                    className="p-1.5 rounded-lg text-stone-500 hover:text-red-500 hover:bg-red-500/10"
                   >
                     <TrashIcon className="w-3.5 h-3.5" />
                   </button>
@@ -193,6 +199,7 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
               </div>
             ))
           )}
+        </div>
         </div>
       </div>
     </div>

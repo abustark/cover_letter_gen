@@ -50,8 +50,8 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
     {
       id: 'manuscript',
       number: '03',
-      label: 'Manuscript',
-      shortLabel: 'Draft',
+      label: 'Cover Letter',
+      shortLabel: 'Letter',
       completed: hasManuscript,
       onSelect: onJumpToManuscript,
     },
@@ -71,10 +71,10 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
 
   return (
     <nav
-      aria-label="Editorial workflow progress"
-      className="mb-6 relative overflow-hidden rounded-2xl liquid-glass"
+      aria-label="Cover letter steps"
+      className="mb-6 relative rounded-2xl liquid-glass"
     >
-      <div className="px-2 py-2.5 sm:px-4 sm:py-2.5 grid grid-cols-4 items-center gap-1 sm:flex sm:items-center sm:gap-2">
+      <div className="relative z-10 px-2 py-2.5 sm:px-4 sm:py-2.5 grid grid-cols-4 items-center gap-1 sm:flex sm:items-center sm:gap-2">
         {steps.map((step, idx) => {
           const isActive = idx === firstIncompleteIndex;
           return (
@@ -85,10 +85,10 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
                 aria-label={`${step.number} ${step.label}${step.completed ? ' (completed)' : ''}`}
                 className={`group flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-w-0 py-1 px-1 sm:px-3 sm:py-1.5 rounded-xl transition-all cursor-pointer active:scale-[0.97] ${
                   step.completed
-                    ? 'sm:bg-emerald-50/90 sm:dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 sm:border sm:border-emerald-200/80 sm:dark:border-emerald-800/60 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
+                    ? 'sm:bg-emerald-500/12 sm:dark:bg-emerald-400/12 text-emerald-800 dark:text-emerald-300 sm:border sm:border-emerald-500/25 sm:dark:border-emerald-400/25 hover:bg-emerald-500/15'
                     : isActive
-                    ? 'sm:bg-amber-50/90 sm:dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 sm:border sm:border-amber-300/80 sm:dark:border-amber-700/60 hover:bg-amber-50/70 dark:hover:bg-amber-950/30'
-                    : 'text-stone-500 dark:text-stone-400 sm:border sm:border-transparent hover:bg-stone-100/80 dark:hover:bg-zinc-800/60 hover:text-stone-800 dark:hover:text-stone-200'
+                    ? 'sm:bg-amber-500/14 sm:dark:bg-amber-400/14 text-amber-900 dark:text-amber-200 sm:border sm:border-amber-500/30 sm:dark:border-amber-400/25 hover:bg-amber-500/18'
+                    : 'text-stone-500 dark:text-stone-400 sm:border sm:border-transparent hover:bg-white/35 dark:hover:bg-white/8 hover:text-stone-800 dark:hover:text-stone-200'
                 }`}
               >
                 <span
@@ -122,13 +122,13 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
           );
         })}
 
-        <span className="hidden lg:inline-flex items-center ml-auto pl-2 font-mono text-[10px] tabular-nums text-stone-400 dark:text-stone-500 whitespace-nowrap">
-          {completedCount}/{steps.length} ready
+        <span className="hidden lg:inline-flex items-center ml-auto pl-2 font-mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400 whitespace-nowrap">
+          {completedCount}/{steps.length} done
         </span>
       </div>
 
       {/* Subtle bottom progress track */}
-      <div className="h-[2px] w-full bg-stone-100 dark:bg-zinc-800/80" aria-hidden="true">
+      <div className="h-[2px] w-full overflow-hidden rounded-b-2xl bg-stone-200/60 dark:bg-white/10" aria-hidden="true">
         <div
           className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-500 ease-out"
           style={{ width: `${progressPercent}%` }}

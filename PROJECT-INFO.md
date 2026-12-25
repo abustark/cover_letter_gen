@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.7.1** (Production release, December 2026) |
+| Current Version | **v2.7.2** (Production release, December 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -71,8 +71,8 @@ CoverCraft combines high-contrast editorial typography with tactile neutral dark
 ### 3.1 Design Palette & Theme Tokens (iOS 26/27 Liquid Glass + Editorial Stationery)
 - **Neutral Dark Gray Mode (`#101216` / `dark:bg-zinc-900`):** Cohesive neutral slate/zinc dark canvas with multi-point atmospheric ambient radial glows (`.bg-ambient`) so translucent frosted surfaces retain subtle chromatic depth.
 - **Warm Alabaster Light Mode (`#faf9f5`):** High-grade stationery paper tone reminiscent of physical letterpress paper.
-- **Liquid Glass Floating Surfaces (`.liquid-glass` & `.liquid-glass-subtle`):** Inspired by iOS 26/27 Liquid Glass (Telegram, X, Threads): `blur(26px) saturate(190%)`, translucent multi-stop tints, razor-sharp specular top/left inner rim highlights (`inset 0 1px 0`), and soft depth shadows — applied to the floating pill Header, popover menu, single-row `StepProgressRail`, ModeSelector strip, Output Action Deck, Focus Reader top bar, Archive Dock tabs, modals, and Update toast.
-- **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Translucent hardware-framed containers with specular rims enclosing crisp high-contrast form fields and document views.
+- **Liquid Glass Floating Surfaces (`.liquid-glass`, `.liquid-glass-lens`, `.liquid-glass-subtle`):** True translucent iOS 26/27 Liquid Glass (Telegram, X, Threads, and ABot-inspired) defined inside `@layer components` so Tailwind utility borders/shadows always override cleanly: ultra-translucent light tints (`0.26–0.46` alpha) and Smoked Obsidian dark tints (`0.28–0.40` alpha, `brightness(0.92) contrast(1.08) saturate(2.0)`), centered top-edge gleam (`radial-gradient(58% 2px at 50% 0%)`), `conic-gradient` `::before` specular rim (`mask-composite: exclude`), `::after` bottom caustic sheen, scroll-reactive `[data-scrolled="true"]` frosting, decoupled fixed header pill + sibling `.header-blur-veil` two-tier progressive scroll-edge blur (`22px` + `9px` masked gradient), and progressive Chromium-only SVG SDF rounded-pill bevel refraction (`services/liquidGlass.ts`, `colorInterpolationFilters="sRGB"`). Decoupled backdrop roots ensure the Header popover, modals, `ModeSelector`, `StepProgressRail`, and Focus View genuinely blur live content behind them, with full `@supports not (backdrop-filter)`, `prefers-reduced-transparency`, and `prefers-reduced-motion` fallbacks.
+- **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Translucent hardware-framed containers (`bg-white/62 dark:bg-zinc-900/48`) with specular rims enclosing crisp high-contrast form fields and document views.
 - **Stationery Paper Sheet (`.doc-surface-card` & `.paper-grain`):** Realistic letterpress paper profile with warm cotton grain (light mode), drop shadow, subtle hairline rules, `tabular-nums` alignment, and pre-token `.skeleton-shimmer` bars.
 - **View Transition Waves:** Seamless theme toggle transitions utilizing the browser `document.startViewTransition()` API with a concentric coordinate origin (`--theme-x`, `--theme-y`) and a CSS ripple fallback.
 
@@ -366,7 +366,7 @@ cover_letter_gen/
 ├── docs/                          # Architecture, Schema & QA Documentation (indexed in root README.md)
 │   ├── assets/                    # Light & dark mode README preview screenshots
 │   ├── bugs-and-fixes/            # Bug logging protocol & starter template
-│   ├── microservices/README.md    # Optional FastAPI embeddings & Rust/Tectonic blueprints
+│   ├── microservices/             # Optional FastAPI embeddings & Rust/Tectonic blueprints
 │   ├── sandbox-browser/           # Headless Playwright reference kit
 │   └── supabase-schema.sql        # Optional Postgres + pgvector schema & RLS policies
 ├── public/
@@ -400,6 +400,7 @@ cover_letter_gen/
 │   ├── jdExtractor.ts             # Offline heuristic detecting Company Name & Role Title from JD text
 │   ├── latexAst.ts                # Structured LaTeX AST parser & renderer
 │   ├── letterhead.ts              # Local-only saved contact letterhead helper for PDF/DOCX/TXT/MD exports
+│   ├── liquidGlass.ts             # Chromium-only Canvas SDF rounded-pill bevel displacement map hook
 │   ├── packetExportService.ts     # JSZip Application Packet bundler (cover letter + resume + prep)
 │   ├── pdfExportService.ts        # Editorial PDF export (Rust WASM + jsPDF fallback + letterhead)
 │   ├── resumeCleaner.ts           # Two-pass structuring utility (`cleanCrampedResumeText`)

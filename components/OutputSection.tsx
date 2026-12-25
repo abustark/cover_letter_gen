@@ -85,11 +85,19 @@ function parseEmailSubjectAndBody(raw: string): { subject: string | null; body: 
 }
 
 const CHECKLIST_ITEMS = [
-  { id: 'company_role', label: 'Target employer and exact job title are verified' },
-  { id: 'claims_match', label: 'All career accomplishments strictly match your resume' },
-  { id: 'no_invented', label: 'Zero invented metrics, degrees, or certifications' },
-  { id: 'tone_length', label: 'Length is focused (300-400 words) and tone is authentic' },
-  { id: 'contact_refs', label: 'Salutation, contact details, and dates are accurate' },
+  { id: 'company_role', label: 'Company name and job title are right' },
+  { id: 'claims_match', label: 'Every accomplishment matches your resume' },
+  { id: 'no_invented', label: 'No made-up numbers, degrees, or certificates' },
+  { id: 'tone_length', label: 'Length is focused (220–420 words) and tone fits the role' },
+  { id: 'contact_refs', label: 'Greeting, contact info, and dates are accurate' },
+];
+
+const REWRITE_OPTIONS: Array<{ id: RewriteAction; label: string; tip: string }> = [
+  { id: 'shorten', label: 'Shorten', tip: 'Trim extra words and tighten phrasing' },
+  { id: 'punchier', label: 'Stronger', tip: 'Use more direct, active language' },
+  { id: 'quantify', label: 'Quantify', tip: 'Emphasize numbers from your resume' },
+  { id: 'formal', label: 'Formal', tip: 'Make the tone more polished and formal' },
+  { id: 'warm', label: 'Warm', tip: 'Make the tone friendlier and more natural' },
 ];
 
 const renderWithLinks = (text: string) => {
@@ -500,8 +508,8 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   }, [coverLetter]);
 
   const docTitle = companyName?.trim()
-    ? `Tailored Application — ${companyName.trim()}`
-    : 'Tailored Cover Letter';
+    ? `Cover Letter — ${companyName.trim()}`
+    : 'Your Cover Letter';
 
   const manuscriptBody =
     activeFormat !== 'cover-letter' ? (() => {
@@ -653,7 +661,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   No {meta.label} draft yet.
                 </p>
                 <p className="text-[11.5px] text-stone-400 dark:text-stone-500">
-                  Tap <strong>Generate</strong> above to synthesize verified copy for this format.
+                  Tap <strong>Generate</strong> above to write a draft for this format.
                 </p>
               </div>
             )}
@@ -726,24 +734,21 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="font-mono text-[10px] tracking-widest uppercase text-emerald-700 dark:text-emerald-400 font-bold">
-              Output 03 · Final Manuscript
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 font-semibold">
-              Live Synthesis
+              Step 03 · Cover Letter
             </span>
           </div>
           <h2 className="text-lg sm:text-2xl font-display font-bold tracking-tight text-stone-900 dark:text-stone-50 flex items-center gap-2.5 leading-snug">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20 flex-shrink-0" />
             <span className="break-words">
-              {isLoading ? 'Synthesizing Application Letter…' : coverLetter ? docTitle : 'Document Studio'}
+              {isLoading ? 'Writing your cover letter…' : coverLetter ? docTitle : 'Cover Letter Preview'}
             </span>
           </h2>
           <p className="text-xs sm:text-[13px] text-stone-500 dark:text-stone-400 mt-1.5 leading-relaxed">
             {coverLetter
-              ? 'Stationery-grade formatting · Review, edit, copy, or export your complete application packet'
-              : 'Add your candidate credentials and target job above to draft'}
+              ? 'Review, edit, copy, or download your letter.'
+              : 'Add your resume and job description above to get started.'}
           </p>
-          {(generationMeta?.durationMs || coverLetterMatch || styleAudit) && !isLoading && coverLetter && (
+          {(coverLetterMatch || styleAudit) && !isLoading && coverLetter && (
             <div className="flex flex-wrap items-center gap-2 mt-2.5">
               {styleAudit && styleAudit.wordCount > 0 && (
                 <span
@@ -761,14 +766,9 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                     : '(Long)'}
                 </span>
               )}
-              {generationMeta?.durationMs && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
-                  ⚡ Drafted in {(generationMeta.durationMs / 1000).toFixed(1)}s
-                </span>
-              )}
               {coverLetterMatch && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
-                  ✓ {coverLetterMatch.matched_keywords.length} job keywords covered ({coverLetterMatch.score}% alignment)
+                  ✓ {coverLetterMatch.matched_keywords.length} keywords matched ({coverLetterMatch.score}%)
                 </span>
               )}
             </div>
@@ -776,7 +776,8 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
         </div>
 
         {coverLetter && !isLoading && (
-          <div className="w-full rounded-2xl liquid-glass p-3.5 sm:p-4 space-y-3.5">
+          <div className="w-full rounded-2xl liquid-glass p-3.5 sm:p-4">
+            <div className="relative z-10 space-y-3.5">
             {/* Group 1: Primary Manuscript Actions */}
             <div className="space-y-2">
               <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
@@ -832,7 +833,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsFocusMode(true)}
-                  title="Open distraction-free Focus Reader mode"
+                  title="Open distraction-free Focus View"
                   className="inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-700/90 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors active:scale-[0.98]"
                 >
                   <svg
@@ -847,7 +848,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   >
                     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
                   </svg>
-                  <span className="whitespace-nowrap">Focus Mode</span>
+                  <span className="whitespace-nowrap">Focus View</span>
                 </button>
               </div>
             </div>
@@ -856,13 +857,13 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
             <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70 flex flex-col lg:flex-row lg:items-end justify-between gap-3.5">
               <div className="space-y-2">
                 <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
-                  Download & Export
+                  Export
                 </div>
                 <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={handleDownloadPdf}
-                    title="Download editorial PDF"
+                    title="Download PDF"
                     className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 dark:hover:border-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors active:scale-[0.98]"
                   >
                     <DownloadIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-300 flex-shrink-0" />
@@ -872,7 +873,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleDownloadDocx}
-                    title="Download editable Word (.docx)"
+                    title="Download Word (.docx)"
                     className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 dark:hover:border-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors active:scale-[0.98]"
                   >
                     <FileIcon className="w-3.5 h-3.5 text-stone-600 dark:text-stone-300 flex-shrink-0" />
@@ -883,7 +884,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                     type="button"
                     onClick={handleDownloadPacketZip}
                     disabled={zipBusy}
-                    title="Download Application Packet ZIP (Cover Letter PDF + Resume PDF + Interview Cheat Sheet)"
+                    title="Download ZIP bundle (Cover Letter PDF + Resume PDF + Interview Q&A)"
                     className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-700/70 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-60 active:scale-[0.98]"
                   >
                     {zipBusy ? (
@@ -902,7 +903,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                     title="Download plain text (.txt)"
                     className="inline-flex items-center justify-center min-h-[38px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-mono font-semibold text-stone-700 dark:text-stone-200 bg-white/75 dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 transition-colors"
                   >
-                    .TXT
+                    TXT
                   </button>
 
                   <button
@@ -911,7 +912,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                     title="Download Markdown (.md)"
                     className="inline-flex items-center justify-center min-h-[38px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-mono font-semibold text-stone-700 dark:text-stone-200 bg-white/75 dark:bg-stone-800/70 border border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400 transition-colors"
                   >
-                    .MD
+                    MD
                   </button>
 
                   <button
@@ -985,10 +986,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-500 dark:text-stone-400">
-                    Saved Export Letterhead (Local Only)
+                    Contact Header (saved on this device)
                   </span>
                   <span className="text-[11px] text-stone-400">
-                    Added automatically to PDF & DOCX cover letter downloads
+                    Added automatically to PDF, Word, text, and Markdown downloads
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
@@ -1051,6 +1052,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 </div>
               </div>
             )}
+            </div>
           </div>
         )}
       </div>
@@ -1065,10 +1067,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               </span>
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-100 font-mono">
-                  Factuality & Alignment Audit
+                  Review Before Sending
                 </span>
                 <span className="text-xs text-stone-600 dark:text-stone-400 font-mono tabular-nums">
-                  {completedCount} of {CHECKLIST_ITEMS.length} verified ({progressPercent}%)
+                  {completedCount}/{CHECKLIST_ITEMS.length} checked
                 </span>
               </div>
             </div>
@@ -1183,18 +1185,18 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-mono text-[10px] tracking-widest uppercase text-amber-800 dark:text-amber-400 font-bold">
-                  Preparation · Interview Readiness
+                  Interview Prep
                 </span>
                 <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-200/60 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/80 font-semibold">
-                  5 STAR Question Profiles
+                  {interviewQuestions.length} Questions
                 </span>
               </div>
               <h3 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400" />
-                Targeted Interview Questions & STAR Responses
+                Practice Questions & Answer Outlines
               </h3>
               <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
-                Derived directly from your verified resume accomplishments and target role requirements
+                Based on your resume and this job description
               </p>
             </div>
 
@@ -1221,10 +1223,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 type="button"
                 onClick={() => setIsInterviewPrepOpen(false)}
                 className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 bg-white/90 dark:bg-stone-900/80 hover:bg-stone-100 dark:hover:bg-stone-800 border border-amber-300/70 dark:border-amber-800/70 transition-colors shadow-2xs whitespace-nowrap"
-                title="Collapse interview readiness card"
+                title="Close interview prep"
               >
                 <CloseIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>Hide Prep</span>
+                <span>Close</span>
               </button>
             </div>
           </div>
@@ -1266,7 +1268,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                         <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/40">
                           <span className="font-mono text-[10px] uppercase font-bold text-amber-800 dark:text-amber-300 block mb-1">
-                            Situation & Context
+                            Situation
                           </span>
                           <p className="text-stone-700 dark:text-stone-300 text-[11.5px]">
                             {q.star.situation}
@@ -1275,7 +1277,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
                         <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/40">
                           <span className="font-mono text-[10px] uppercase font-bold text-amber-800 dark:text-amber-300 block mb-1">
-                            Action & Execution
+                            Action
                           </span>
                           <p className="text-stone-700 dark:text-stone-300 text-[11.5px]">
                             {q.star.action}
@@ -1284,7 +1286,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
                         <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/40">
                           <span className="font-mono text-[10px] uppercase font-bold text-emerald-800 dark:text-emerald-400 block mb-1">
-                            Verified Result & Impact
+                            Result
                           </span>
                           <p className="text-stone-700 dark:text-stone-300 text-[11.5px]">
                             {q.star.result}
@@ -1317,29 +1319,20 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 ) : (
                   <SparklesIcon className="w-3.5 h-3.5" />
                 )}
-                <span>{aiQuestions ? 'Refresh AI Coach Q&A' : 'Upgrade with AI Coach'}</span>
+                <span>{aiQuestions ? 'Regenerate AI Questions' : 'Personalize with AI'}</span>
               </button>
 
-              <div className="flex items-center justify-between sm:justify-end gap-3">
-                {aiPrepError && (
-                  <span className="text-[11px] text-amber-800 dark:text-amber-300">{aiPrepError}</span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setIsInterviewPrepOpen(false)}
-                  className="text-xs font-semibold text-amber-900/80 dark:text-amber-300/90 hover:text-stone-900 dark:hover:text-stone-100 px-2.5 py-1.5 rounded-lg hover:bg-amber-200/50 dark:hover:bg-amber-900/40 transition-colors whitespace-nowrap ml-auto"
-                >
-                  Collapse Prep ↑
-                </button>
-              </div>
+              {aiPrepError && (
+                <span className="text-[11px] text-amber-800 dark:text-amber-300">{aiPrepError}</span>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* Luxury Document Surface Container */}
+      {/* Letter Container */}
       <div className="double-bezel">
-        <div className="double-bezel-inner overflow-hidden min-h-[55vh] relative doc-surface-card bg-stone-50/50 dark:bg-stone-950/60">
+        <div className="double-bezel-inner overflow-hidden min-h-[55vh] relative doc-surface-card">
           {/* Subtle Top Rule */}
           <div className="h-0.5 bg-stone-200/80 dark:bg-stone-800/80" />
 
@@ -1350,10 +1343,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 <SpinnerIcon className="w-6 h-6 animate-spin text-accent-600 dark:text-accent-400" />
               </div>
               <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">
-                Synthesizing Career Narrative…
+                Writing your cover letter…
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-sm">
-                Grounding your verified resume achievements directly in the role specifications.
+                Matching your experience to the job description.
               </p>
 
               {/* Editorial Manuscript Skeleton Shimmer */}
@@ -1382,7 +1375,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 !
               </div>
               <h3 className="font-bold text-base text-gray-900 dark:text-gray-100 mb-1">
-                Generation Encountered an Issue
+                Couldn’t generate your letter
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mb-5 leading-relaxed">
                 {error}
@@ -1391,7 +1384,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 onClick={onRegenerate}
                 className="inline-flex items-center gap-1.5 bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all shadow-md active:scale-95"
               >
-                <RegenerateIcon className="w-4 h-4 mr-1" /> Retry Generation
+                <RegenerateIcon className="w-4 h-4 mr-1" /> Try Again
               </button>
             </div>
           )}
@@ -1403,10 +1396,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 <FileIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <p className="text-sm sm:text-base font-bold text-stone-800 dark:text-stone-200">
-                Your Cover Letter Will Appear Here
+                Your cover letter will appear here
               </p>
               <p className="text-xs mt-1.5 text-stone-400 dark:text-stone-500 max-w-sm leading-relaxed">
-                Provide your candidate resume and target role above, then click Generate to produce a tailored letter.
+                Add your resume and job description above, then click Generate Cover Letter.
               </p>
             </div>
           )}
@@ -1499,19 +1492,18 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] tracking-wider font-bold mr-0.5 whitespace-nowrap">
                     AI Rewrite:
                   </span>
-                  {(['shorten', 'punchier', 'quantify', 'formal', 'warm'] as RewriteAction[]).map(
-                    (act) => (
-                      <button
-                        key={act}
-                        type="button"
-                        disabled={rewriteBusy}
-                        onClick={() => handleRewriteAction(act)}
-                        className="min-h-[34px] px-3 py-1.5 rounded-lg font-semibold capitalize whitespace-nowrap bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
-                      >
-                        {act}
-                      </button>
-                    )
-                  )}
+                  {REWRITE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={rewriteBusy}
+                      title={opt.tip}
+                      onClick={() => handleRewriteAction(opt.id)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                   {rewriteBusy && <SpinnerIcon className="w-3.5 h-3.5 animate-spin text-amber-600 flex-shrink-0" />}
                 </div>
               )}
@@ -1523,12 +1515,12 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
               )}
 
               <div aria-live="polite" className="sr-only">
-                {!isLoading && coverLetter ? 'Cover letter generation complete.' : ''}
+                {!isLoading && coverLetter ? 'Cover letter ready.' : ''}
               </div>
 
               {isFocusMode ? (
                 <div className="doc-surface py-16 text-center text-xs font-mono text-stone-400 dark:text-stone-500">
-                  Editing in Focus Reader Mode… Press Esc to return.
+                  Open in Focus View… Press Esc to return.
                 </div>
               ) : (
                 manuscriptBody
@@ -1538,23 +1530,27 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
         </div>
       </div>
 
-      {/* Distraction-Free Focus Reader Overlay */}
+      {/* Distraction-Free Focus View Overlay */}
       {isFocusMode && coverLetter && (
         <div
-          className="fixed inset-0 z-50 bg-stone-100/95 dark:bg-zinc-950/95 backdrop-blur-md overflow-y-auto px-4 py-5 sm:px-8 sm:py-8 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-stone-100/72 dark:bg-[#0e1014]/76 backdrop-blur-md overflow-y-auto px-4 py-5 sm:px-8 sm:py-8 animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
-          aria-label="Focus Reader Mode"
+          aria-label="Focus View"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsFocusMode(false);
           }}
         >
           <div className="max-w-[78ch] mx-auto space-y-4 pb-10">
-            <div className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-2 p-3 sm:px-4 rounded-2xl liquid-glass">
+            <div
+              data-scrolled="true"
+              className="sticky top-2 z-10 p-3 sm:px-4 rounded-2xl liquid-glass"
+            >
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10px] tracking-widest uppercase font-bold text-amber-700 dark:text-amber-400">
-                    Focus Reader
+                    Focus View
                   </span>
                   {activeFormat === 'cover-letter' && wordCount > 0 && (
                     <span className="font-mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">
@@ -1602,8 +1598,9 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:opacity-90 transition-opacity"
                 >
                   <CloseIcon className="w-3.5 h-3.5" />
-                  <span>Exit Focus</span>
+                  <span>Exit Focus View</span>
                 </button>
+              </div>
               </div>
             </div>
 
@@ -1612,19 +1609,18 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] tracking-wider font-bold mr-0.5 whitespace-nowrap">
                   AI Rewrite:
                 </span>
-                {(['shorten', 'punchier', 'quantify', 'formal', 'warm'] as RewriteAction[]).map(
-                  (act) => (
-                    <button
-                      key={act}
-                      type="button"
-                      disabled={rewriteBusy}
-                      onClick={() => handleRewriteAction(act)}
-                      className="min-h-[34px] px-3 py-1.5 rounded-lg font-semibold capitalize whitespace-nowrap bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
-                    >
-                      {act}
-                    </button>
-                  )
-                )}
+                {REWRITE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={rewriteBusy}
+                    title={opt.tip}
+                    onClick={() => handleRewriteAction(opt.id)}
+                    className="min-h-[34px] px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
+                  >
+                    {opt.label}
+                  </button>
+                ))}
                 {rewriteBusy && <SpinnerIcon className="w-3.5 h-3.5 animate-spin text-amber-600 flex-shrink-0" />}
                 {rewriteNotice && (
                   <span className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">
