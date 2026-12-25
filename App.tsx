@@ -25,6 +25,7 @@ import {
   ApplicationRecord,
   GenerationMode,
   JobDescriptionInputType,
+  OutreachSnippets,
   ResumePersona,
   Theme,
   Draft,
@@ -48,6 +49,8 @@ const App: React.FC = () => {
   // Outputs & State
   const [coverLetter, setCoverLetter] = useState('');
   const [previousCoverLetter, setPreviousCoverLetter] = useState<string | null>(null);
+  const [outreachDrafts, setOutreachDrafts] = useState<OutreachSnippets>({});
+  const [fetchedJobText, setFetchedJobText] = useState('');
   const [generationMeta, setGenerationMeta] = useState<{
     provider?: string;
     model?: string;
@@ -133,6 +136,8 @@ const App: React.FC = () => {
       companyName: effectiveCompany || 'Untitled Draft',
       coverLetter,
       createdAt: new Date().toISOString(),
+      outreach:
+        Object.keys(outreachDrafts).length > 0 ? { ...outreachDrafts } : undefined,
     };
     const result = saveDraftItem(newDraft);
     if (result.success) {
@@ -159,6 +164,7 @@ const App: React.FC = () => {
 
   const handleLoadDraft = (draft: Draft) => {
     setCoverLetter(draft.coverLetter);
+    setOutreachDrafts(draft.outreach ? { ...draft.outreach } : {});
     setLoadedDraftCompanyName(draft.companyName === 'Untitled Draft' ? '' : draft.companyName);
     // Preserves companyName in Input 02 without overwriting it
     document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -166,7 +172,42 @@ const App: React.FC = () => {
 
   const handleCloseDraft = () => {
     setCoverLetter('');
+    setOutreachDrafts({});
     setLoadedDraftCompanyName(null);
+  };
+
+  const effectiveJobText =
+    jobInputType === JobDescriptionInputType.Text ? jobDescription : fetchedJobText;
+
+  const handleTrackCurrentLetter = async () => {
+    if (!coverLetter.trim()) return;
+    const effectiveCompany =
+      (loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName).trim() ||
+      'Target Company';
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `app-${Date.now()}`;
+    const now = new Date().toISOString();
+    const ats =
+      resume.trim() && effectiveJobText.trim()
+        ? analyzeAtsSync(resume, effectiveJobText)
+        : null;
+    const next = await saveApplication({
+      id,
+      companyName: effectiveCompany,
+      roleTitle: 'Target Role',
+      jobUrl: jobInputType === JobDescriptionInputType.Url ? jobUrl.trim() || undefined : undefined,
+      status: 'Applied',
+      atsScoreAfter: ats?.score,
+      missingKeywords: ats?.missing_keywords,
+      coverLetter,
+      createdAt: now,
+      updatedAt: now,
+    });
+    setApplications(next);
+    setActiveDockTab('tracker');
+    document.getElementById('archive-dock')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleGenerate = useCallback(async () => {
@@ -193,6 +234,7 @@ const App: React.FC = () => {
       return '';
     });
     setGenerationMeta(null);
+    setOutreachDrafts({});
     setLoadedDraftCompanyName(null);
     setStorageNotice(null);
 
@@ -384,6 +426,8 @@ const App: React.FC = () => {
               setTone={setTone}
               customInstructions={customInstructions}
               setCustomInstructions={setCustomInstructions}
+              fetchedJobText={fetchedJobText}
+              setFetchedJobText={setFetchedJobText}
             />
           </div>
 
@@ -399,9 +443,12 @@ const App: React.FC = () => {
               onRegenerate={handleGenerate}
               onSave={handleSaveDraft}
               onClose={handleCloseDraft}
+              onTrackLetter={handleTrackCurrentLetter}
+              outreachDrafts={outreachDrafts}
+              onOutreachDraftsChange={setOutreachDrafts}
               companyName={loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName}
               resumeText={resume}
-              jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : jobUrl}
+              jobText={effectiveJobText || jobUrl}
               tone={tone}
               generationMeta={generationMeta}
             />
@@ -489,12 +536,12 @@ const App: React.FC = () => {
                 jobUrl: jobInputType === JobDescriptionInputType.Url ? jobUrl : '',
                 coverLetter,
                 atsScore:
-                  resume.trim() && jobDescription.trim()
-                    ? analyzeAtsSync(resume, jobDescription).score
+                  resume.trim() && effectiveJobText.trim()
+                    ? analyzeAtsSync(resume, effectiveJobText).score
                     : undefined,
                 missingKeywords:
-                  resume.trim() && jobDescription.trim()
-                    ? analyzeAtsSync(resume, jobDescription).missing_keywords
+                  resume.trim() && effectiveJobText.trim()
+                    ? analyzeAtsSync(resume, effectiveJobText).missing_keywords
                     : undefined,
               }}
             />
@@ -508,7 +555,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.6.7
+              CoverCraft Studio v2.6.8
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>
@@ -540,7 +587,7 @@ const App: React.FC = () => {
         onClose={() => setIsVaultOpen(false)}
         personas={personas}
         currentResume={resume}
-        jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : jobUrl}
+        jobText={effectiveJobText || jobUrl}
         onSavePersona={async (p) => {
           setPersonas(await savePersona(p));
         }}

@@ -24,6 +24,37 @@ interface TrackerSectionProps {
 
 const ALL_STATUSES: ApplicationStatus[] = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
 
+function getFollowUpUrgency(
+  followUpDate: string | undefined,
+  status: ApplicationStatus
+): { label: string; className: string } | null {
+  if (!followUpDate || status === 'Offer' || status === 'Rejected') return null;
+  const target = new Date(`${followUpDate}T00:00:00`);
+  if (isNaN(target.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) {
+    return {
+      label: `Overdue ${Math.abs(diffDays)}d`,
+      className: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70',
+    };
+  }
+  if (diffDays === 0) {
+    return {
+      label: 'Due Today',
+      className: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300/80 dark:border-amber-700/70',
+    };
+  }
+  if (diffDays <= 3) {
+    return {
+      label: `Due in ${diffDays}d`,
+      className: 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200/80 dark:border-sky-800/70',
+    };
+  }
+  return null;
+}
+
 export const TrackerSection: React.FC<TrackerSectionProps> = ({
   applications,
   personas,
@@ -42,6 +73,32 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
   const [newRole, setNewRole] = useState('');
   const [newFollowUp, setNewFollowUp] = useState('');
   const [newNotes, setNewNotes] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editCompany, setEditCompany] = useState('');
+  const [editRole, setEditRole] = useState('');
+  const [editFollowUp, setEditFollowUp] = useState('');
+  const [editNotes, setEditNotes] = useState('');
+
+  const startEdit = (app: ApplicationRecord) => {
+    setEditingId(app.id);
+    setEditCompany(app.companyName);
+    setEditRole(app.roleTitle);
+    setEditFollowUp(app.followUpDate || '');
+    setEditNotes(app.notes || '');
+  };
+
+  const handleSaveEdit = async (app: ApplicationRecord, e: React.FormEvent) => {
+    e.preventDefault();
+    await onSave({
+      ...app,
+      companyName: editCompany.trim() || app.companyName,
+      roleTitle: editRole.trim() || app.roleTitle,
+      followUpDate: editFollowUp || undefined,
+      notes: editNotes.trim() || undefined,
+      updatedAt: new Date().toISOString(),
+    });
+    setEditingId(null);
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -262,7 +319,10 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {filtered.map((app) => (
+          {filtered.map((app) => {
+            const urgency = getFollowUpUrgency(app.followUpDate, app.status);
+            const isEditing = editingId === app.id;
+            return (
             <div
               key={app.id}
               className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 space-y-2.5 overflow-hidden"
@@ -274,8 +334,13 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                       {app.companyName}
                     </h3>
                     {typeof app.atsScoreAfter === 'number' && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                      <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
                         {app.atsScoreAfter}% ATS
+                      </span>
+                    )}
+                    {urgency && (
+                      <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border tabular-nums ${urgency.className}`}>
+                        {urgency.label}
                       </span>
                     )}
                   </div>
@@ -302,6 +367,13 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                   </select>
                   <button
                     type="button"
+                    onClick={() => (isEditing ? setEditingId(null) : startEdit(app))}
+                    className="px-2 py-1 rounded-lg text-[11px] font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200/80 dark:border-stone-700/80"
+                  >
+                    {isEditing ? 'Close' : 'Edit'}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onDelete(app.id)}
                     aria-label="Delete application"
                     className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
@@ -311,23 +383,76 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
                 </div>
               </div>
 
-              {app.notes && (
-                <p className="text-[11px] text-stone-600 dark:text-stone-400 line-clamp-2">
-                  {app.notes}
-                </p>
-              )}
-              {app.jobUrl && (
-                <a
-                  href={app.jobUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block text-[10.5px] text-amber-700 dark:text-amber-400 hover:underline truncate max-w-full"
+              {isEditing ? (
+                <form
+                  onSubmit={(e) => handleSaveEdit(app, e)}
+                  className="pt-2 border-t border-stone-200/70 dark:border-stone-800 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"
                 >
-                  {app.jobUrl}
-                </a>
+                  <input
+                    type="text"
+                    value={editCompany}
+                    onChange={(e) => setEditCompany(e.target.value)}
+                    placeholder="Company name"
+                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <input
+                    type="text"
+                    value={editRole}
+                    onChange={(e) => setEditRole(e.target.value)}
+                    placeholder="Role title"
+                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <input
+                    type="date"
+                    value={editFollowUp}
+                    onChange={(e) => setEditFollowUp(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <input
+                    type="text"
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    placeholder="Notes / recruiter name"
+                    className="px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <div className="sm:col-span-2 flex justify-end gap-1.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="px-2.5 py-1 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-3 py-1 rounded-lg font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  {app.notes && (
+                    <p className="text-[11px] text-stone-600 dark:text-stone-400 line-clamp-2">
+                      {app.notes}
+                    </p>
+                  )}
+                  {app.jobUrl && (
+                    <a
+                      href={app.jobUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block text-[10.5px] text-amber-700 dark:text-amber-400 hover:underline truncate max-w-full"
+                    >
+                      {app.jobUrl}
+                    </a>
+                  )}
+                </>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

@@ -7,11 +7,28 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.6.8`** (current head is `2.6.7` — see below)
+> - **`main` → `2.6.9`** (current head is `2.6.8` — see below)
 
 ---
 
 ## Commit History
+
+### 2.6.8 - complete polish and optional suite (BYOK format, Focus rewrite, Track CTA, Tracker edit, outreach drafts, letterhead, URL preview, tests, CI v5, docs)
+
+- **Date**: 2026-12-26
+- **Why**: owner asked to implement every polish item and optional feature identified in the repository audit in easy → hard order.
+- **Changes**:
+  - **BYOK on AI Auto-Format (`services/geminiService.ts`)**: attached `buildByokHeaders()` to `formatResumeText` for full parity with other AI endpoints.
+  - **Focus Reader AI Rewrite parity (`components/OutputSection.tsx`)**: targeted `#cover-letter-focus-editor` while in Focus Mode and rendered the `AI Rewrite` bar inside the Focus overlay.
+  - **Regression & feature tests (`test/v268Features.test.ts`, `api/openrouter.ts`)**: exported `stripThinkTags` and `looksLikeScratchpad` (keeping `api/openrouter.ts` 100% self-contained) and added unit tests covering `<think>` stripping, character-count scratchpad rejection, `Draft.outreach` validation, and letterhead formatting.
+  - **CI Actions upgrade (`.github/workflows/ci.yml`, `.github/workflows/model-health.yml`)**: upgraded `actions/checkout@v5` and `actions/setup-node@v5` (Node 22 LTS) to clear Node 20 runtime deprecation warnings.
+  - **Docs sync (`README.md`, `HANDOFF.md`, `PROJECT-INFO.md`)**: updated `HANDOFF.md` from `v2.5.9` → `v2.6.8` and refreshed `README.md` features, test count, outreach routing, and toolchain specs.
+  - **One-click `Track` CTA (`components/OutputSection.tsx`, `App.tsx`)**: added `Track` button in the Output Action Deck logging the current letter/company/ATS score directly into Tracker and switching to the Tracker tab.
+  - **Tracker inline edit & follow-up badges (`components/TrackerSection.tsx`)**: added `Overdue` / `Due Today` / `Due in Xd` badges plus inline editing for company, role, follow-up date, and notes.
+  - **Persist outreach snippets in saved drafts (`types.ts`, `services/draftStorage.ts`, `components/DraftsSection.tsx`, `components/OutputSection.tsx`, `App.tsx`)**: added optional `Draft.outreach`, lifted outreach state into `App.tsx`, restored snippets on draft load, and showed `LI` / `Email` / `Why Us` / `TY` badges on saved cards.
+  - **Saved Export Letterhead (`services/letterhead.ts`, `services/pdfExportService.ts`, `components/OutputSection.tsx`)**: added local-only contact letterhead fields (`fullName`, `email`, `phone`, `location`, `linkedinUrl`) automatically prepended to PDF (jsPDF + WASM) and DOCX cover letter exports.
+  - **URL-mode `Fetch Preview` (`components/InputSection.tsx`, `App.tsx`)**: added explicit `Fetch Preview` button for HTTPS job URLs, displaying word count + collapsible preview text and feeding fetched postings into ATS scoring, Resume Vault ranking, and Interview Prep.
+  - Synchronized version metadata to `2.6.8` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.7 - fix outreach gibberish, redesign outreach cards, and add inline Interview Prep collapse
 

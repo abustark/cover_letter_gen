@@ -1,49 +1,42 @@
 # CoverCraft — Agent & Harness Handoff
 
-> **Last Updated:** 2026-12-08 | **Current Version:** `v2.5.9` | **Head Branch:** `main` (`origin/main`)  
+> **Last Updated:** 2026-12-26 | **Current Version:** `v2.6.8` | **Head Branch:** `main` (`origin/main`)  
 > **Live Site:** https://coverltr.vercel.app/ | **Repo:** https://github.com/abustark/cover_letter_gen
 
 ---
 
 ## 1. Current Standing
 
-- **Production Status:** Deployed on Vercel with a clean working tree.
-- **Verification Gates:** Last full local CI pass (`bun run typecheck`, `bun test` — 64/64 tests across 8 files, `npm run build`) passed cleanly at `v2.5.7` (`92ea41f`). Subsequent changes (`v2.5.8` JPEG OG image compression & `v2.5.9` docs synchronization) touched only static assets/markdown/meta tags.
+- **Production Status:** Deployed on Vercel with a clean working tree and passing GitHub Actions CI (`Typecheck, Test & Build` + `Build Rust WASM ATS Engine`) and 5/5 daily `AI Model Health Probe` runs.
+- **Line Endings & CI:** `.gitattributes` pins `* text=auto eol=lf` across Windows dev and Ubuntu CI; `ci.yml` uses the active `https://wasm-bindgen.github.io/wasm-pack/installer/init.sh` installer with `set -euo pipefail`, and both workflows use `actions/checkout@v5` + `actions/setup-node@v5` (Node 22).
 - **Active AI Providers (Server-Only, `api/openrouter.ts`):**
-  - **Primary (Groq LPU):** `qwen/qwen3.8-27b` (fast formatting/bullet synthesis) & `openai/gpt-oss-120b` (cover letters).
-  - **Fallback (OpenRouter `:free`):** `nvidia/nemotron-3.5-lightning:free` (prioritized with `reasoning: { effort: 'none' }` for sub-second non-reasoning output), `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, and Gemma free fallbacks.
-  - All API keys (`GROQ_API_KEY`, `OPENROUTER_API_KEY`) live strictly server-side; only `VITE_GOOGLE_CLIENT_ID` is exposed to the client.
+  - **Primary (Groq LPU):** `qwen/qwen3.8-27b` (fast formatting, bullet synthesis, outreach) & `openai/gpt-oss-120b` (cover letters, explicit `reasoning_effort`).
+  - **Fallback (OpenRouter `:free`):** `nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, and Gemma free fallbacks.
+  - All server secrets (`GROQ_API_KEY`, `OPENROUTER_API_KEY`, `UPSTASH_REDIS_REST_*`) live strictly server-side. Client `import.meta.env` exposes only public identifiers (`VITE_GOOGLE_CLIENT_ID`, optional `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`).
 
 ---
 
-## 2. Summary of Work Completed (`v2.4.1` → `v2.5.9`)
+## 2. Key Work Completed (`v2.5.10` → `v2.6.8`)
 
-### Resume Parsing, Export & ATS Intelligence
-- **LaTeX & Text Extraction (`services/resumeExportService.ts`, `services/resumeCleaner.ts`):**
-  - Fixed inline uppercase section header parsing (`cleanCrampedResumeText`), stripped nested `\href{\underline{...}}`, math delimiters (`$|$`), and stray escapes, and fixed escaped-space regex (`/(?<!\\)\\(?=[ \t\n])/g`) so `\\` line breaks never leave orphan backslashes (`v2.4.3`, `v2.4.4`, `v2.5.1`).
-- **Executive PDF & `.tex` Exporters (`services/resumeExportService.ts`):**
-  - Calibrated PDF and LaTeX outputs to the user's Charter / Slate-Navy reference template (`0.5in` margins, `22pt` centered name, `RGB(25,45,70)` headers, `0.9pt` rules, full-italic `Technologies:` rows, `R²` superscript support) (`v2.4.5`).
-- **ATS Alignment Injector & AI Tailor (`components/AtsScoreCard.tsx`, `api/openrouter.ts`, `server/prompts.ts`):**
-  - Added multi-variant domain-classified offline phrasing (`Cycle Style`) + `suggest-bullet` AI synthesis endpoint (`v2.4.5`).
-  - Fixed 502 error on `AI Tailor` by replacing defunct Groq models with `qwen/qwen3.8-27b`, raising `max_tokens` from `180` to `600`, adding `reasoning: { effort: 'none' }` on Nemotron, and prioritizing active free models (`v2.4.6`, `v2.4.7`).
-  - Resolved TypeScript build errors in `api/openrouter.ts` and `AtsScoreCard.tsx` (`v2.5.0`).
-
-### Authentication, Persistence & UI Polish
-- **Offline Multi-Draft Persistence (`services/draftStorage.ts`, `App.tsx`):** Fixed sequential draft saving (`v2.4.2`), added atomic `deleteDraftItem()`, incremental `QuotaExceededError` pruning, and persisted JSON draft imports (`v2.5.6`).
-- **Social Previews & Meta Tags (`public/og-image.jpg`, `index.html`):** Replaced legacy v1 preview with a `1200x630` (~100 KB) dark-obsidian & warm-bronze JPEG banner and updated OpenGraph/Twitter meta tags for WhatsApp, LinkedIn, X/Twitter, and Instagram (`v2.5.7`, `v2.5.8`).
-- **Google One Tap & FedCM (`services/auth.tsx`, `components/GoogleButton.tsx`):**
-  - Enabled `useGoogleOneTapLogin` with `use_fedcm_for_prompt: true` and switched `GoogleButton` to `<GoogleLogin use_fedcm_for_button={true} />` so desktop/Android Chrome uses native FedCM account choosers instead of legacy popups (`v2.4.8`, `v2.4.10`).
-  - Fixed the white iframe backdrop in dark mode (`style={{ colorScheme: 'light' }}` + `rounded-full overflow-hidden`, `v2.5.2`) and locked `theme="filled_black"` so toggling Light/Dark never re-renders the Google iframe or shifts the `"Sign in with Google"` font (`v2.5.4`).
-- **Update Toast & Typography (`components/UpdateNotification.tsx`, `vercel.json`, `App.tsx`, `index.css`, `index.html`):**
-  - Added `Cache-Control: no-cache, no-store, must-revalidate` for `/version.json` and `/index.html`, plus pre-reload cache refresh on `"Refresh to Update"` (`v2.4.10`).
-  - Restored warm bronze accent (`text-accent-700 dark:text-accent-400`) on `"commands attention."` (`v2.4.9`), loaded true `Source Serif 4` italic, and locked `html, body` font smoothing (`v2.5.3`).
+- **Studio Expansion (`v2.5.10`–`v2.6.1`):**
+  - ATS v2 (synonyms, multi-word phrases, semantic fit), factuality claim cross-check, inline editor + word diff, Packet ZIP export, IndexedDB multi-persona Resume Vault + Application Tracker & Analytics, optional BYOK (`sessionStorage` default), PWA shell (`manifest.webmanifest`, `sw.js`), Zod validation schemas, telemetry logger, daily model health probe, `check:api` bundler check, and split `docx`/`mammoth` vendor chunks.
+- **Editorial UI & Mobile Polish (`v2.6.2`–`v2.6.6`):**
+  - Added `AGENTS.md` Rule 7 (easy-to-hard implementation order), `.paper-grain`, `.skeleton-shimmer`, `.scroll-fade-x`, `tabular-nums`, Focus Reader overlay, unified bottom Archive Dock (`Saved Drafts` · `Tracker`), single-row `StepProgressRail`, optional `xl:` Split-Pane Studio, redesigned grouped **Tailored Application Action Deck** with labeled `PDF` / `DOCX` / `ZIP` / `Regenerate` / `Close` buttons, removed the hero tagline pill, and moved **Resume Vault** & **BYOK Key** into the top-right Header menu.
+- **CI Fix & Outreach Overhaul (`v2.6.3`, `v2.6.7`):**
+  - Added `.gitattributes` LF pin + normalized working tree files; fixed 404 `wasm-pack` installer URL in `.github/workflows/ci.yml`.
+  - Fixed outreach character-counting gibberish (`52 space / 53 A...`) by switching outreach to `qwen/qwen3.8-27b`, raising `maxTokens` to `1200`, sending explicit `reasoning_effort: 'low'` on Groq `gpt-oss`, adding `stripThinkTags()` + `looksLikeScratchpad()`, redesigning outreach cards (live LinkedIn char meter, parsed email Subject bar + Copy Subject, Regenerate), and adding inline `Hide Prep` / `Collapse Prep ↑` controls in Interview Prep.
+- **Polish & Optional Feature Suite (`v2.6.8`):**
+  - Attached `buildByokHeaders()` to `formatResumeText`; wired `AI Rewrite` chips + textarea selection inside Focus Reader Mode; added `test/v268Features.test.ts`; bumped CI actions to v5 / Node 22; synced `README.md` & `HANDOFF.md`.
+  - Added 1-click **`Track`** button in Output Action Deck, inline **Edit** + follow-up urgency badges (`Overdue` / `Due Today` / `Due in Xd`) in Tracker, saved outreach snippets inside `Draft.outreach` (with `LI` / `Email` / `Why Us` / `TY` badges), optional saved **Letterhead** contact header for PDF/DOCX exports (`services/letterhead.ts`), and **URL-mode `Fetch Preview`** button feeding fetched postings straight into ATS scoring, Resume Vault ranking, and Interview Prep.
 
 ---
 
 ## 3. Mandatory Rules for Any New Agent / Harness
 
-Read `AGENTS.md` before making any changes. Key invariants:
-1. **Immediate Commit & Push:** Commit and push immediately after completing requested changes unless told otherwise.
-2. **No Unprompted Gates:** Do not run `bun test`, `bun run typecheck`, or `bun run build` without explicit user permission (and remind the user in your reply if not run).
-3. **Strict Versioning (`2.x.y`, third number max `.10`):** One version bump per response turn. Keep all 4 locations in sync: `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `COMMIT-HISTORY.md` (plus `PROJECT-INFO.md`).
-4. **Self-Contained `api/` Endpoints:** Never import from subdirectories inside `api/`; shared testable logic belongs in `server/`.
+Read `AGENTS.md` before making changes:
+1. **User Request Supremacy** — direct user instructions override defaults.
+2. **Immediate Commit & Push** after requested changes unless told otherwise.
+3. **No Unprompted Gates** — never run `bun test`, `bun run typecheck`, `bun run build`, or `inspect-ui` without explicit user proceed (and remind in summary if not run).
+4. **Easy-to-Hard Order** — sort multi-item implementations from easy/fast to hard.
+5. **Strict Versioning (`2.x.y`, max `.10`)** — one version per turn synced across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
+6. **Self-Contained `api/` Endpoints** — zero relative imports inside `api/openrouter.ts` or `api/fetch-url.ts`.

@@ -11,7 +11,7 @@ import {
   CloseIcon,
 } from './icons';
 import { JobDescriptionInputType, Tone } from '../types';
-import { formatResumeText } from '../services/geminiService';
+import { fetchJobDescriptionFromUrl, formatResumeText } from '../services/geminiService';
 import { cleanCrampedResumeText, injectPhraseIntoResume } from '../services/resumeCleaner';
 import {
   downloadAtsResumePdf,
@@ -110,6 +110,8 @@ interface InputSectionProps {
   setTone: (tone: Tone) => void;
   customInstructions?: string;
   setCustomInstructions?: (value: string) => void;
+  fetchedJobText?: string;
+  setFetchedJobText?: (value: string) => void;
 }
 
 export const InputSection: React.FC<InputSectionProps> = ({
@@ -129,6 +131,8 @@ export const InputSection: React.FC<InputSectionProps> = ({
   setTone,
   customInstructions = '',
   setCustomInstructions,
+  fetchedJobText = '',
+  setFetchedJobText,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileParsing, setFileParsing] = useState(false);
@@ -140,6 +144,33 @@ export const InputSection: React.FC<InputSectionProps> = ({
   const [injectedLines, setInjectedLines] = useState<Array<{ id: string; keyword: string; phrase: string }>>([]);
   const [rawLatexSource, setRawLatexSource] = useState<string | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isFetchingUrl, setIsFetchingUrl] = useState(false);
+  const [fetchUrlError, setFetchUrlError] = useState<string | null>(null);
+  const [showFetchedPreview, setShowFetchedPreview] = useState(false);
+
+  const handleFetchUrlPreview = async () => {
+    const trimmed = jobUrl.trim();
+    if (!trimmed) {
+      setFetchUrlError('Enter a valid HTTPS job posting URL first.');
+      return;
+    }
+    const token = getValidToken();
+    if (!isAuthenticated || !token) {
+      setFetchUrlError('Sign in with Google to preview job postings from URLs.');
+      return;
+    }
+    setIsFetchingUrl(true);
+    setFetchUrlError(null);
+    try {
+      const text = await fetchJobDescriptionFromUrl(trimmed, token);
+      setFetchedJobText?.(text);
+      setShowFetchedPreview(false);
+    } catch (err) {
+      setFetchUrlError(err instanceof Error ? err.message : 'Could not fetch posting preview.');
+    } finally {
+      setIsFetchingUrl(false);
+    }
+  };
 
   const { isAuthenticated, signInError, getValidToken } = useAuth();
 
@@ -711,18 +742,62 @@ export const InputSection: React.FC<InputSectionProps> = ({
               </div>
             </div>
           ) : (
-            <Field
-              label="Job posting link (HTTPS)"
-              hint="Server-side reader active — bypasses CORS & strips tracking"
-            >
-              <input
-                type="url"
-                value={jobUrl}
-                onChange={(e) => setJobUrl(e.target.value)}
-                placeholder="https://jobs.lever.co/company/job-id or careers URL"
-                className={inputClass}
-              />
-            </Field>
+            <div className="space-y-2.5">
+              <Field
+                label="Job posting link (HTTPS)"
+                hint="Server-side reader active — bypasses CORS & strips tracking"
+              >
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="url"
+                    value={jobUrl}
+                    onChange={(e) => {
+                      setJobUrl(e.target.value);
+                      if (fetchedJobText) setFetchedJobText?.('');
+                      if (fetchUrlError) setFetchUrlError(null);
+                    }}
+                    placeholder="https://jobs.lever.co/company/job-id or careers URL"
+                    className={`${inputClass} flex-1`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleFetchUrlPreview}
+                    disabled={isFetchingUrl || !jobUrl.trim()}
+                    className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-950 hover:opacity-90 disabled:opacity-50 transition-opacity inline-flex items-center justify-center gap-1.5"
+                  >
+                    {isFetchingUrl && <SpinnerIcon className="w-3.5 h-3.5 animate-spin" />}
+                    <span>{isFetchingUrl ? 'Fetching…' : fetchedJobText ? 'Refresh Preview' : 'Fetch Preview'}</span>
+                  </button>
+                </div>
+              </Field>
+
+              {fetchUrlError && (
+                <p className="text-xs text-red-600 dark:text-red-400 font-medium">{fetchUrlError}</p>
+              )}
+
+              {fetchedJobText && (
+                <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/25 p-3 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-emerald-800 dark:text-emerald-300 tabular-nums">
+                      <CheckIcon className="w-3.5 h-3.5" />
+                      Job posting fetched ({fetchedJobText.split(/\s+/).filter(Boolean).length} words) — ATS & Vault active
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowFetchedPreview((v) => !v)}
+                      className="font-semibold text-stone-600 dark:text-stone-300 hover:underline"
+                    >
+                      {showFetchedPreview ? 'Hide text' : 'Preview text'}
+                    </button>
+                  </div>
+                  {showFetchedPreview && (
+                    <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed p-2.5 rounded-lg bg-white/80 dark:bg-stone-950/60 border border-stone-200/70 dark:border-stone-800 text-stone-700 dark:text-stone-300">
+                      {fetchedJobText}
+                    </pre>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -730,7 +805,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
       {/* ATS Intelligence & Keyword Gap (Rust/WASM) */}
       <AtsScoreCard
         resumeText={resume}
-        jobText={jobDescription}
+        jobText={jobInputType === JobDescriptionInputType.Text ? jobDescription : fetchedJobText}
         onInjectPhrase={handleInjectPhrase}
       />
 

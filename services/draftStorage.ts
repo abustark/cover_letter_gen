@@ -10,6 +10,14 @@ export const MAX_DRAFTS_COUNT = 30;
 export function isValidDraft(item: unknown): item is Draft {
   if (!item || typeof item !== 'object') return false;
   const d = item as Record<string, unknown>;
+  const hasValidOutreach =
+    d.outreach === undefined ||
+    (d.outreach !== null &&
+      typeof d.outreach === 'object' &&
+      !Array.isArray(d.outreach) &&
+      Object.values(d.outreach as Record<string, unknown>).every(
+        (v) => v === undefined || typeof v === 'string'
+      ));
   return (
     typeof d.id === 'string' &&
     d.id.trim().length > 0 &&
@@ -17,7 +25,8 @@ export function isValidDraft(item: unknown): item is Draft {
     typeof d.coverLetter === 'string' &&
     d.coverLetter.trim().length > 0 &&
     typeof d.createdAt === 'string' &&
-    !isNaN(Date.parse(d.createdAt))
+    !isNaN(Date.parse(d.createdAt)) &&
+    hasValidOutreach
   );
 }
 

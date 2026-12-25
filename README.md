@@ -39,9 +39,12 @@ CoverCraft turns two unstructured documents — a resume (PDF, DOCX, or LaTeX `.
 | **Resume Intake & Heuristic Structuring** | Client-side PDF/DOCX/`.tex` parsing (zero server uploads); layout-aware Y-coordinate tracking in `pdfjs-dist`; `cleanCrampedResumeText` two-pass structuring; in-place formatting without re-upload |
 | **User review checklist** | Interactive "Review before sending" checklist to verify role, claims, metrics, and tone before sending |
 | **Rate limiting** | Sliding-window quotas by verified Google user `sub` and client IP address; Upstash Redis / Vercel KV adapter support |
-| **Export & Local Draft Suite** | One-click safe clipboard copy, Rust WASM typographic PDF, Overleaf AST PDF, DOCX (`docx`), `.tex`, atomic multi-draft local persistence (`saveDraftItem`) with multi-tab sync and JSON backup export/import |
+| **Export & Local Draft Suite** | One-click safe clipboard copy, Rust WASM typographic PDF, Overleaf AST PDF, DOCX (`docx`), `.tex`, Packet ZIP, saved optional Letterhead contact header, atomic multi-draft persistence (`saveDraftItem` including generated outreach snippets), multi-tab sync, and JSON backup export/import |
+| **Outreach & Studio Experience** | Dedicated cards for LinkedIn DM (live 300-char meter), Cold Email & Thank-You (parsed Subject line + 1-click copy), and Why Us? answer; Focus Reader full-viewport mode with AI Rewrite; single-row Step Progress Rail; unified bottom Archive Dock (`Saved Drafts` · `Tracker & Analytics`); optional `xl:` Split-Pane Studio; inline Tracker editing & follow-up urgency badges; URL-mode live preview fetch |
+| **Power-User Vault & BYOK** | Multi-persona local Resume Vault (IndexedDB + offline semantic ranking) and optional Bring Your Own Key (Groq / OpenRouter, sessionStorage by default) accessible from the header Workspace menu |
+| **PWA & Daily Health Probe** | Installable offline app shell (`manifest.webmanifest`, `sw.js`), `.gitattributes` LF pin across Windows/CI, and daily scheduled GitHub Actions AI model health probe (`check:models`) |
 | **Dark / light theme** | Persisted preference, View-Transition wave from toggle, CSS ripple fallback |
-| **Automated testing & CI** | 62-test suite in Bun (`bun test` across 8 test suites), Playwright zero-overflow inspection, GitHub Actions CI with Bun setup |
+| **Automated testing & CI** | 10 test suites in Bun (`bun test`, including `v2.5.10` & `v2.6.8` regression suites), self-contained API check (`check:api`), GitHub Actions CI (`ubuntu-latest` with Actions v5 / Node 22 + Rust WASM build) |
 
 ---
 
@@ -83,7 +86,7 @@ Browser (React SPA)
 | **Deep reasoning (Thinking)** | `openai/gpt-oss-120b` (`reasoning_effort: medium`) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Low-latency MoE reasoning for senior & executive roles |
 | **Quick draft (Low Latency)** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Instant rapid-iteration drafting |
 | **From URL** | `openai/gpt-oss-120b` (`reasoning_effort: low`) | `nvidia/nemotron-3.5-lightning:free` | Digesting scraped web job postings |
-| **Resume formatting & AI Tailor** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Structured section cleanup & ATS keyword bullet synthesis |
+| **Resume formatting, AI Tailor & Outreach** | `qwen/qwen3.8-27b` | `nvidia/nemotron-3.5-lightning:free` | Structured section cleanup, ATS keyword bullets, LinkedIn DM / Cold Email / Why Us? / Thank-You (with `<think>` stripping & scratchpad rejection) |
 | **Chain Fallbacks** | `openai/gpt-oss-120b`, `qwen/qwen3.8-27b` | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, `google/gemma-4-26b-a4b-it:free` | Resilient automatic failover across free pools |
 
 ---
@@ -92,7 +95,7 @@ Browser (React SPA)
 
 | Layer | Choice |
 |---|---|
-| Toolchain / Runner | **Bun** 1.4+ (primary package manager & test runner) · Node.js 20+ (runtime compatibility) |
+| Toolchain / Runner | **Bun** 1.4+ (primary package manager & test runner) · Node.js 22 LTS (runtime compatibility & CI) |
 | UI | React 19, React DOM 19 |
 | Build | Vite 6, `@vitejs/plugin-react` |
 | Styling | Tailwind CSS v4 (`@tailwindcss/vite`), neutral dark gray & warm alabaster double-bezel themes |

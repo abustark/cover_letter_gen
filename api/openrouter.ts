@@ -709,11 +709,11 @@ function buildProviderRequestPayload(
   return payload;
 }
 
-function stripThinkTags(text: string): string {
+export function stripThinkTags(text: string): string {
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
-function looksLikeScratchpad(text: string): boolean {
+export function looksLikeScratchpad(text: string): boolean {
   if (!text) return true;
   // Detect character-by-character counting dumps (e.g. "52 space\n53 A\n54 t...")
   const charCountLines = (text.match(/^\s*\d+\s+(?:space|newline|tab|period|comma|dash|hyphen|quote|punct|[A-Za-z0-9.,!?'"\-:;()/&+%$#@])\s*$/gim) || []).length;

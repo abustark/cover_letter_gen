@@ -238,11 +238,38 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                   </IconButton>
                 </div>
 
-                <div className="mt-3.5 pt-2.5 border-t border-gray-100 dark:border-gray-800/60 flex items-center justify-between text-[11px] text-gray-400 dark:text-gray-500">
-                  <span className="line-clamp-1 italic text-gray-400">
-                    {draft.coverLetter.slice(0, 45)}…
-                  </span>
-                  <span className="font-semibold text-accent2-600 dark:text-accent2-400 ml-2 flex-shrink-0">
+                <div className="mt-3.5 pt-2.5 border-t border-gray-100 dark:border-gray-800/60 flex items-center justify-between gap-2 text-[11px] text-gray-400 dark:text-gray-500">
+                  <div className="flex items-center gap-1 min-w-0 overflow-hidden">
+                    {draft.outreach && Object.keys(draft.outreach).some((k) => Boolean(draft.outreach?.[k as keyof typeof draft.outreach])) ? (
+                      <>
+                        {draft.outreach['linkedin-dm'] && (
+                          <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+                            LI
+                          </span>
+                        )}
+                        {draft.outreach['cold-email'] && (
+                          <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/60">
+                            Email
+                          </span>
+                        )}
+                        {draft.outreach['short-answer'] && (
+                          <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-semibold bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/70 dark:border-stone-700/70">
+                            Why Us
+                          </span>
+                        )}
+                        {draft.outreach['thank-you'] && (
+                          <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                            TY
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="line-clamp-1 italic text-gray-400">
+                        {draft.coverLetter.slice(0, 45)}…
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-semibold text-accent2-600 dark:text-accent2-400 flex-shrink-0">
                     Load draft →
                   </span>
                 </div>

@@ -11,6 +11,12 @@ import {
   CloseIcon,
 } from './icons';
 import { downloadEditorialPdf } from '../services/pdfExportService';
+import {
+  formatLetterheadLines,
+  hasLetterheadContent,
+  loadLetterhead,
+  saveLetterhead,
+} from '../services/letterhead';
 import { generateInterviewQuestions, InterviewQuestion } from '../services/interviewPrepService';
 import { analyzeAtsSync } from '../services/atsEngine';
 import { verifyCoverLetterFactuality } from '../services/factualityVerifier';
@@ -22,7 +28,7 @@ import {
   rewriteSelectedText,
 } from '../services/geminiService';
 import { useAuth } from '../services/auth';
-import { OutreachFormat, RewriteAction, Tone } from '../types';
+import { LetterheadConfig, OutreachFormat, OutreachSnippets, RewriteAction, Tone } from '../types';
 
 interface OutputSectionProps {
   coverLetter: string;
@@ -33,6 +39,9 @@ interface OutputSectionProps {
   onRegenerate: () => void;
   onSave: () => boolean | void;
   onClose?: () => void;
+  onTrackLetter?: () => void | Promise<void>;
+  outreachDrafts?: OutreachSnippets;
+  onOutreachDraftsChange?: (next: OutreachSnippets) => void;
   companyName: string;
   resumeText?: string;
   jobText?: string;
@@ -112,6 +121,9 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   onRegenerate,
   onSave,
   onClose,
+  onTrackLetter,
+  outreachDrafts,
+  onOutreachDraftsChange,
   companyName,
   isLoading,
   error,
@@ -124,6 +136,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const { isAuthenticated, getValidToken } = useAuth();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [tracked, setTracked] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [isChecklistOpen, setIsChecklistOpen] = useState(true);
   const [isInterviewPrepOpen, setIsInterviewPrepOpen] = useState(false);
@@ -131,7 +144,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const [copiedAllPrep, setCopiedAllPrep] = useState(false);
   const [viewMode, setViewMode] = useState<'preview' | 'edit' | 'diff'>('preview');
   const [activeFormat, setActiveFormat] = useState<OutreachFormat>('cover-letter');
-  const [outreachCache, setOutreachCache] = useState<Record<string, string>>({});
+  const [localOutreachCache, setLocalOutreachCache] = useState<OutreachSnippets>({});
   const [outreachLoading, setOutreachLoading] = useState(false);
   const [rewriteBusy, setRewriteBusy] = useState(false);
   const [rewriteNotice, setRewriteNotice] = useState<string | null>(null);
@@ -142,11 +155,16 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const [zipBusy, setZipBusy] = useState(false);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [copiedSubject, setCopiedSubject] = useState(false);
+  const [isLetterheadOpen, setIsLetterheadOpen] = useState(false);
+  const [letterhead, setLetterhead] = useState<LetterheadConfig>(() => loadLetterhead());
+  const [letterheadSaved, setLetterheadSaved] = useState(false);
 
-  // Clear cached outreach drafts when the target job, company, or resume changes
-  useEffect(() => {
-    setOutreachCache({});
-  }, [resumeText, jobText, companyName]);
+  const outreachCache: OutreachSnippets = outreachDrafts ?? localOutreachCache;
+  const setOutreachEntry = (fmt: Exclude<OutreachFormat, 'cover-letter'>, text: string) => {
+    const next: OutreachSnippets = { ...outreachCache, [fmt]: text };
+    if (onOutreachDraftsChange) onOutreachDraftsChange(next);
+    else setLocalOutreachCache(next);
+  };
 
   const wordCount = useMemo(
     () => (coverLetter?.trim() ? coverLetter.trim().split(/\s+/).length : 0),
@@ -220,7 +238,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
     setRewriteNotice(null);
     try {
       const text = await generateOutreachDraft(fmt, resumeText, jobText, companyName, tone as Tone, token);
-      setOutreachCache((prev) => ({ ...prev, [fmt]: text }));
+      setOutreachEntry(fmt, text);
     } catch (err) {
       setRewriteNotice(err instanceof Error ? err.message : 'Could not generate this format.');
     } finally {
@@ -245,7 +263,9 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
       setRewriteNotice('Sign in with Google to use AI inline rewrites.');
       return;
     }
-    const ta = document.getElementById('cover-letter-inline-editor') as HTMLTextAreaElement | null;
+    const ta = document.getElementById(
+      isFocusMode ? 'cover-letter-focus-editor' : 'cover-letter-inline-editor'
+    ) as HTMLTextAreaElement | null;
     const selStart = ta?.selectionStart ?? 0;
     const selEnd = ta?.selectionEnd ?? 0;
     const hasSelection = selEnd > selStart;
@@ -336,23 +356,56 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
   const handleDownloadPdf = async () => {
     if (!coverLetter) return;
-    await downloadEditorialPdf(coverLetter, companyName);
+    await downloadEditorialPdf(coverLetter, companyName, letterhead);
+  };
+
+  const handleSaveLetterhead = () => {
+    saveLetterhead(letterhead);
+    setLetterheadSaved(true);
+    setTimeout(() => setLetterheadSaved(false), 1800);
+  };
+
+  const handleTrackWithFeedback = async () => {
+    if (!onTrackLetter) return;
+    await onTrackLetter();
+    setTracked(true);
+    setTimeout(() => setTracked(false), 2000);
   };
 
   const handleDownloadDocx = async () => {
     if (!coverLetter) return;
     const { Document, Packer, Paragraph, TextRun } = await import('docx');
+    const headerLines = formatLetterheadLines(letterhead);
+    const children: InstanceType<typeof Paragraph>[] = [];
+    if (headerLines?.nameLine) {
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: headerLines.nameLine, size: 32, bold: true, font: 'Times New Roman' })],
+          spacing: { after: 60 },
+        })
+      );
+    }
+    if (headerLines?.metaLine) {
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: headerLines.metaLine, size: 20, color: '5F5A55', font: 'Times New Roman' })],
+          spacing: { after: 200 },
+        })
+      );
+    }
+    for (const line of coverLetter.split('\n')) {
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: line, size: 24, font: 'Times New Roman' })],
+          spacing: { after: 120 },
+        })
+      );
+    }
     const doc = new Document({
       sections: [
         {
           properties: {},
-          children: coverLetter.split('\n').map(
-            (line) =>
-              new Paragraph({
-                children: [new TextRun({ text: line, size: 24, font: 'Times New Roman' })],
-                spacing: { after: 120 },
-              })
-          ),
+          children,
         },
       ],
     });
@@ -751,6 +804,25 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                       {zipBusy ? '…' : 'ZIP'}
                     </span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsLetterheadOpen((v) => !v)}
+                    title="Configure saved contact letterhead for PDF and DOCX exports"
+                    className={`col-span-3 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                      hasLetterheadContent(letterhead)
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/35 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
+                        : 'bg-stone-50 dark:bg-stone-800/70 text-stone-600 dark:text-stone-300 border-stone-200/90 dark:border-stone-700/90 hover:border-stone-400'
+                    }`}
+                  >
+                    <span>
+                      {isLetterheadOpen
+                        ? 'Hide Letterhead'
+                        : hasLetterheadContent(letterhead)
+                        ? 'Letterhead ✓'
+                        : 'Letterhead'}
+                    </span>
+                  </button>
                 </div>
               </div>
 
@@ -758,7 +830,23 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 <div className="text-[10px] font-mono uppercase tracking-widest font-bold text-stone-400 dark:text-stone-500">
                   Manage
                 </div>
-                <div className={`grid gap-2 ${onClose ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:items-center`}>
+                <div className={`grid gap-2 ${onClose && onTrackLetter ? 'grid-cols-3' : onClose || onTrackLetter ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:items-center`}>
+                  {onTrackLetter && (
+                    <button
+                      type="button"
+                      onClick={handleTrackWithFeedback}
+                      title="Save this application into the local Tracker"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/90 dark:border-sky-800/70 hover:bg-sky-100/80 dark:hover:bg-sky-900/50 transition-colors active:scale-[0.98]"
+                    >
+                      {tracked ? (
+                        <CheckIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                      ) : (
+                        <SparklesIcon className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 flex-shrink-0" />
+                      )}
+                      <span className="whitespace-nowrap">{tracked ? 'Tracked!' : 'Track'}</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={onRegenerate}
@@ -777,12 +865,83 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                       className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100/80 dark:hover:bg-rose-950/50 transition-colors select-none active:scale-[0.98]"
                     >
                       <CloseIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span className="whitespace-nowrap">Close draft</span>
+                      <span className="whitespace-nowrap">Close</span>
                     </button>
                   )}
                 </div>
               </div>
             </div>
+
+            {isLetterheadOpen && (
+              <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800/70 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-500 dark:text-stone-400">
+                    Saved Export Letterhead (Local Only)
+                  </span>
+                  <span className="text-[11px] text-stone-400">
+                    Added automatically to PDF & DOCX cover letter downloads
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  <input
+                    type="text"
+                    value={letterhead.fullName}
+                    onChange={(e) => setLetterhead((prev) => ({ ...prev, fullName: e.target.value }))}
+                    placeholder="Full name"
+                    className="px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <input
+                    type="email"
+                    value={letterhead.email}
+                    onChange={(e) => setLetterhead((prev) => ({ ...prev, email: e.target.value }))}
+                    placeholder="Email address"
+                    className="px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <input
+                    type="text"
+                    value={letterhead.phone}
+                    onChange={(e) => setLetterhead((prev) => ({ ...prev, phone: e.target.value }))}
+                    placeholder="Phone"
+                    className="px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <input
+                    type="text"
+                    value={letterhead.location}
+                    onChange={(e) => setLetterhead((prev) => ({ ...prev, location: e.target.value }))}
+                    placeholder="City, Country"
+                    className="px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                  <input
+                    type="text"
+                    value={letterhead.linkedinUrl}
+                    onChange={(e) => setLetterhead((prev) => ({ ...prev, linkedinUrl: e.target.value }))}
+                    placeholder="linkedin.com/in/..."
+                    className="px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                  />
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const empty = { fullName: '', email: '', phone: '', location: '', linkedinUrl: '' };
+                      setLetterhead(empty);
+                      saveLetterhead(empty);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-stone-500 hover:text-red-600 dark:hover:text-red-400"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveLetterhead}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950"
+                  >
+                    {letterheadSaved && <CheckIcon className="w-3.5 h-3.5" />}
+                    <span>{letterheadSaved ? 'Saved!' : 'Save Letterhead'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -1294,6 +1453,33 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 </button>
               </div>
             </div>
+
+            {activeFormat === 'cover-letter' && viewMode === 'edit' && !isLoading && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] tracking-wider font-bold mr-0.5 whitespace-nowrap">
+                  AI Rewrite:
+                </span>
+                {(['shorten', 'punchier', 'quantify', 'formal', 'warm'] as RewriteAction[]).map(
+                  (act) => (
+                    <button
+                      key={act}
+                      type="button"
+                      disabled={rewriteBusy}
+                      onClick={() => handleRewriteAction(act)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-lg font-semibold capitalize whitespace-nowrap bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
+                    >
+                      {act}
+                    </button>
+                  )
+                )}
+                {rewriteBusy && <SpinnerIcon className="w-3.5 h-3.5 animate-spin text-amber-600 flex-shrink-0" />}
+                {rewriteNotice && (
+                  <span className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">
+                    {rewriteNotice}
+                  </span>
+                )}
+              </div>
+            )}
 
             {manuscriptBody}
           </div>

@@ -230,6 +230,7 @@ export const formatResumeText = async (rawText: string, token: string): Promise<
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
+      ...buildByokHeaders(),
     },
     body: JSON.stringify({
       type: 'format',

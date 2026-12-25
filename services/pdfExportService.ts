@@ -6,11 +6,15 @@
  * 2. Fallback: Dynamic jsPDF layout engine configured with matching editorial margins and typography.
  */
 
+import { LetterheadConfig } from '../types';
+import { formatLetterheadLines } from './letterhead';
+
 export interface EditorialPdfOptions {
   content: string;
   companyName?: string;
   candidateName?: string;
   dateStr?: string;
+  letterhead?: LetterheadConfig | null;
 }
 
 let wasmModulePromise: Promise<unknown> | null = null;
@@ -40,16 +44,20 @@ async function getPdfWasmModule(): Promise<any> {
  * Generates an editorial PDF Blob using either the Rust WASM engine or jsPDF
  */
 export async function generateEditorialPdfBlob(options: EditorialPdfOptions): Promise<Blob> {
-  const { content, companyName, candidateName, dateStr } = options;
+  const { content, companyName, candidateName, dateStr, letterhead } = options;
+  const formattedHeader = formatLetterheadLines(letterhead);
+  const wasmContent = formattedHeader
+    ? `${[formattedHeader.nameLine, formattedHeader.metaLine].filter(Boolean).join('\n')}\n\n${content}`
+    : content;
 
   // Try Rust WebAssembly first
   try {
     const wasm = await getPdfWasmModule();
     if (wasm && typeof wasm.generate_editorial_pdf_wasm === 'function') {
       const config = {
-        content,
+        content: wasmContent,
         recipient_company: companyName || undefined,
-        candidate_name: candidateName || undefined,
+        candidate_name: formattedHeader?.nameLine || candidateName || undefined,
         date_str: dateStr || undefined,
         font_size_pt: 11.0,
         line_height_pt: 16.5,
@@ -76,6 +84,31 @@ export async function generateEditorialPdfBlob(options: EditorialPdfOptions): Pr
   const printableWidth = pageWidth - margin * 2;
 
   let y = margin;
+
+  // Optional candidate letterhead contact header
+  if (formattedHeader) {
+    if (formattedHeader.nameLine) {
+      doc.setFont('times', 'bold');
+      doc.setFontSize(17);
+      doc.setTextColor(25, 25, 25);
+      doc.text(formattedHeader.nameLine, margin, y);
+      y += 18;
+    }
+    if (formattedHeader.metaLine) {
+      doc.setFont('times', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(95, 90, 85);
+      const metaLines = doc.splitTextToSize(formattedHeader.metaLine, printableWidth);
+      for (const line of metaLines) {
+        doc.text(line, margin, y);
+        y += 13;
+      }
+    }
+    doc.setDrawColor(164, 120, 62); // Warm bronze divider rule
+    doc.setLineWidth(0.75);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 20;
+  }
 
   // Header banner if company is provided
   if (companyName && companyName.trim()) {
@@ -121,11 +154,12 @@ export async function generateEditorialPdfBlob(options: EditorialPdfOptions): Pr
  */
 export async function downloadEditorialPdf(
   content: string,
-  companyName?: string
+  companyName?: string,
+  letterhead?: LetterheadConfig | null
 ): Promise<void> {
   if (!content) return;
 
-  const blob = await generateEditorialPdfBlob({ content, companyName });
+  const blob = await generateEditorialPdfBlob({ content, companyName, letterhead });
   const url = URL.createObjectURL(blob);
   const sanitized = (companyName || '').replace(/[^a-zA-Z0-9]/g, '_');
   const filename = sanitized ? `Cover_Letter_${sanitized}.pdf` : 'Cover_Letter.pdf';
