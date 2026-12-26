@@ -150,13 +150,13 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] self-start sm:self-center">
-          <span className="text-stone-400 font-mono uppercase text-[10px]">Target:</span>
+        <div className="inline-flex items-center gap-1.5 text-[11px] self-start sm:self-center ml-[70px] sm:ml-0 px-2 py-1 rounded-xl bg-white/45 dark:bg-white/[0.05] border border-black/6 dark:border-white/10">
+          <span className="text-stone-500 dark:text-stone-400 font-mono uppercase text-[10px] pl-1">Target</span>
           <button
             type="button"
             onClick={() => updateWeeklyGoal(weeklyGoal - 1)}
             aria-label="Decrease weekly goal"
-            className="w-7 h-7 rounded-lg bg-white/70 dark:bg-zinc-800/80 border border-stone-200/80 dark:border-white/10 font-bold text-stone-700 dark:text-stone-200"
+            className="w-7 h-7 rounded-lg bg-white/75 dark:bg-white/[0.08] border border-black/8 dark:border-white/12 font-bold text-stone-700 dark:text-stone-200 hover:bg-white dark:hover:bg-white/[0.14] transition-colors cursor-pointer"
           >
             −
           </button>
@@ -167,31 +167,31 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ applications }) 
             type="button"
             onClick={() => updateWeeklyGoal(weeklyGoal + 1)}
             aria-label="Increase weekly goal"
-            className="w-7 h-7 rounded-lg bg-white/70 dark:bg-zinc-800/80 border border-stone-200/80 dark:border-white/10 font-bold text-stone-700 dark:text-stone-200"
+            className="w-7 h-7 rounded-lg bg-white/75 dark:bg-white/[0.08] border border-black/8 dark:border-white/12 font-bold text-stone-700 dark:text-stone-200 hover:bg-white dark:hover:bg-white/[0.14] transition-colors cursor-pointer"
           >
             +
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
-        <div className="p-3 rounded-xl bg-white/70 dark:bg-stone-950/55 border border-stone-200/60 dark:border-white/10">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Total</div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 tabular-nums">
+        <div className="p-3.5 rounded-xl bg-white/55 dark:bg-white/[0.045] border border-black/6 dark:border-white/10">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400">Total</div>
           <div className="text-xl font-bold text-stone-900 dark:text-stone-50 mt-0.5">{stats.total}</div>
         </div>
-        <div className="p-3 rounded-xl bg-white/70 dark:bg-stone-950/55 border border-stone-200/60 dark:border-white/10">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Avg Match</div>
+        <div className="p-3.5 rounded-xl bg-white/55 dark:bg-white/[0.045] border border-black/6 dark:border-white/10">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400">Avg Match</div>
           <div className="text-xl font-bold text-amber-700 dark:text-amber-400 mt-0.5">
             {stats.avgScore > 0 ? `${stats.avgScore}%` : '—'}
           </div>
         </div>
-        <div className="p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200/60 dark:border-stone-800">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Interviews</div>
+        <div className="p-3.5 rounded-xl bg-white/55 dark:bg-white/[0.045] border border-black/6 dark:border-white/10">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400">Interviews</div>
           <div className="text-xl font-bold text-sky-600 dark:text-sky-400 mt-0.5">
             {stats.statusCounts.Interview}
           </div>
         </div>
-        <div className="p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200/60 dark:border-stone-800">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Response Rate</div>
+        <div className="p-3.5 rounded-xl bg-white/55 dark:bg-white/[0.045] border border-black/6 dark:border-white/10">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400">Response Rate</div>
           <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
             {stats.responseRate}%
           </div>

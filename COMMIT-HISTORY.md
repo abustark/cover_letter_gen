@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.1`** (current head is `2.8.0` — see below)
+> - **`main` → `2.8.2`** (current head is `2.8.1` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.1 - add Job Tracker description and polish mobile buttons and AnalyticsPanel glass
+
+- **Date**: 2026-12-26
+- **Summary**: added a concise helper description under **Job Tracker**, upgraded header action button sizing/glass styling, aligned the Weekly Goal Target stepper on mobile, and unified all 4 KPI stat cards into matching translucent glass surfaces.
+- **Changes**:
+  - `components/TrackerSection.tsx`: added subtitle describing local job tracking; bumped action buttons to `min-h-[38px] rounded-xl gap-2` with matching translucent surfaces.
+  - `components/AnalyticsPanel.tsx`: wrapped Target `− / +` stepper inside a sleek pill aligned under the goal text on mobile; unified all 4 KPI cards (`Total`, `Avg Match`, `Interviews`, `Response Rate`) to `bg-white/55 dark:bg-white/[0.045] border border-black/6 dark:border-white/10`.
+  - Synchronized version metadata to `2.8.1` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.0 - calibrate in-browser PDF typography to exact Charter/Slate-Navy .tex reference
 
