@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.0`** (current head is `2.7.10` — see below)
+> - **`main` → `2.8.1`** (current head is `2.8.0` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.0 - calibrate in-browser PDF typography to exact Charter/Slate-Navy .tex reference
+
+- **Date**: 2026-12-26
+- **Summary**: matched the instant in-browser PDF compiler font sizes (`10pt` body/bullets/headings), bullet indent (`13pt`), leading (`11.8pt`), and Education entry gap (`5pt`) directly to the reference `.tex` specification (whose preamble in `generateLatexFromResumeText` already matches verbatim).
+- **Changes**:
+  - `services/resumeExportService.ts`: calibrated `drawContactHeader` and `compileLatexSourceToPdf` metrics to match the `0.5in` Charter/Slate-Navy LaTeX template (`10pt` uniform `\small` body, `13pt` bullet indent, `11.8–12.2pt` leading, `5pt` Education spacing).
+  - Synchronized version metadata to `2.8.0` (rollover from `2.7.10`) across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.10 - add one-click Open in Overleaf LaTeX export and allow CSP form-action
 

@@ -119,7 +119,7 @@ function drawContactHeader(
 
   if (contactParts.length > 0) {
     doc.setFont('times', 'normal');
-    doc.setFontSize(9.5);
+    doc.setFontSize(10);
 
     const dotSep = '  ·  ';
     const sepWidth = doc.getTextWidth(dotSep);
@@ -342,10 +342,10 @@ function compileLatexSourceToPdf(doc: any, texSource: string): void {
       const bodyStr = categoryMatch[2];
 
       doc.setFont('times', 'bold');
-      doc.setFontSize(9.5);
+      doc.setFontSize(10);
       doc.setTextColor(...REF_TEXT);
 
-      const indent = 11;
+      const indent = 13;
       const catWidth = doc.getTextWidth(`${category} `);
       const firstLineMax = printableWidth - indent - catWidth;
 
@@ -356,32 +356,32 @@ function compileLatexSourceToPdf(doc: any, texSource: string): void {
       const wrappedRest = remainingAfterFirst ? doc.splitTextToSize(remainingAfterFirst, printableWidth - indent) : [];
 
       const totalLines = 1 + wrappedRest.length;
-      checkPageBreak(totalLines * 11.2 + 2);
+      checkPageBreak(totalLines * 11.8 + 2);
 
-      doc.text('•', REF_MARGIN + 2, y);
+      doc.text('•', REF_MARGIN + 3, y);
       doc.setFont('times', 'bold');
       doc.text(category, REF_MARGIN + indent, y);
       doc.setFont('times', 'normal');
       if (firstSeg[0]) doc.text(firstSeg[0], REF_MARGIN + indent + catWidth, y);
 
       for (const rLine of wrappedRest) {
-        y += 11.2;
+        y += 11.8;
         doc.text(rLine, REF_MARGIN + indent, y);
       }
-      y += 11.8;
+      y += 12.2;
       return;
     }
 
     doc.setFont('times', isFullItalic ? 'italic' : 'normal');
-    doc.setFontSize(9.5);
+    doc.setFontSize(10);
     doc.setTextColor(...REF_TEXT);
 
-    const indent = 11;
+    const indent = 13;
     const wrapped = doc.splitTextToSize(plain, printableWidth - indent);
-    checkPageBreak(wrapped.length * 11.2 + 2);
-    doc.text('•', REF_MARGIN + 2, y);
+    checkPageBreak(wrapped.length * 11.8 + 2);
+    doc.text('•', REF_MARGIN + 3, y);
     doc.text(wrapped, REF_MARGIN + indent, y);
-    y += wrapped.length * 11.2 + 1.2;
+    y += wrapped.length * 11.8 + 1.0;
   };
 
   for (const sec of sections) {
@@ -427,7 +427,7 @@ function compileLatexSourceToPdf(doc: any, texSource: string): void {
 
         checkPageBreak(24);
         doc.setFont('times', 'bold');
-        doc.setFontSize(9.8);
+        doc.setFontSize(10);
         doc.setTextColor(...REF_TEXT);
         doc.text(mainRole, REF_MARGIN, y);
 
@@ -439,17 +439,17 @@ function compileLatexSourceToPdf(doc: any, texSource: string): void {
 
         doc.setFont('times', 'normal');
         doc.text(dates, pageWidth - REF_MARGIN, y, { align: 'right' });
-        y += 11.4;
+        y += 12.0;
 
         doc.setFont('times', 'italic');
-        doc.setFontSize(9.5);
+        doc.setFontSize(10);
         doc.text(company, REF_MARGIN, y);
         doc.text(location, pageWidth - REF_MARGIN, y, { align: 'right' });
-        y += 11.8;
+        y += 12.2;
 
         const bullets = extractItems(tail);
         for (const b of bullets) renderBulletText(b);
-        if (bullets.length === 0 && scIdx < subChunks.length - 1) y += 3;
+        if (bullets.length === 0 && scIdx < subChunks.length - 1) y += 5;
       }
       continue;
     }
@@ -487,7 +487,7 @@ function compileLatexSourceToPdf(doc: any, texSource: string): void {
 
         checkPageBreak(18);
         doc.setFont('times', 'bold');
-        doc.setFontSize(9.8);
+        doc.setFontSize(10);
         doc.setTextColor(...REF_TEXT);
 
         if (projUrl && typeof doc.textWithLink === 'function') {
@@ -497,9 +497,9 @@ function compileLatexSourceToPdf(doc: any, texSource: string): void {
         }
 
         doc.setFont('times', 'italic');
-        doc.setFontSize(9.5);
+        doc.setFontSize(10);
         doc.text(year, pageWidth - REF_MARGIN, y, { align: 'right' });
-        y += 11.4;
+        y += 12.0;
 
         const bullets = extractItems(tail);
         for (const b of bullets) renderBulletText(b);
@@ -523,13 +523,13 @@ function compileLatexSourceToPdf(doc: any, texSource: string): void {
     const cleanParagraph = stripLatexFormattingToPlain(secContent);
     if (cleanParagraph) {
       doc.setFont('times', 'normal');
-      doc.setFontSize(9.5);
+      doc.setFontSize(10);
       doc.setTextColor(...REF_TEXT);
 
       const wrapped = doc.splitTextToSize(cleanParagraph, printableWidth);
-      checkPageBreak(wrapped.length * 11.2 + 3);
+      checkPageBreak(wrapped.length * 11.8 + 3);
       doc.text(wrapped, REF_MARGIN, y);
-      y += wrapped.length * 11.2 + 3;
+      y += wrapped.length * 11.8 + 3;
     }
   }
 }
