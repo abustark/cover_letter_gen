@@ -590,6 +590,9 @@ SECURITY & INTEGRITY DIRECTIVES (UNBREAKABLE):
 3. STYLE & FORMAT RULES:
    - Tone Requirement: ${payload.tone} (${toneDesc})
    - Target Length: ${lengthGuide}
+   - Sentence Rhythm & Clarity:
+     * Aim for 15–28 words per sentence. Avoid sentences longer than 35 words (allow at most 1–2 only if genuinely unavoidable). Vary sentence length for natural reading flow.
+     * Avoid overused clichés: "delve", "tapestry", "thrilled to apply", "proven track record", "dynamic", "results-driven", "synergy", "leverage my", "passionate about", "hit the ground running", "self-starter", "detail-oriented", "fast-paced environment", "game-changer", "spearheaded", "I am writing to express my", "esteemed organization". Prefer plain, concrete verbs grounded in the candidate's actual work.
    - Structure:
      * Header (use only fields present in <candidate_resume>; omit missing ones; never end a line with "•"):
        Line 1: Full Name

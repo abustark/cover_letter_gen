@@ -677,7 +677,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
         rows={isFocusMode ? 22 : 18}
         value={coverLetter}
         onChange={(e) => onUpdateCoverLetter(e.target.value)}
-        className="doc-surface block w-full px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] sm:text-[16px] font-serif bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-amber-300/80 dark:border-amber-700/60 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+        className="doc-surface scroll-mt-24 block w-full px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] sm:text-[16px] font-serif bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-amber-300/80 dark:border-amber-700/60 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
       />
     ) : viewMode === 'diff' && previousCoverLetter ? (
       <article className="doc-surface px-5 sm:px-10 py-6 sm:py-10 text-stone-900 dark:text-stone-100 leading-8 text-[15px] whitespace-pre-wrap font-serif bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80 space-y-3">
@@ -1131,12 +1131,37 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                     <span className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-600 dark:text-stone-300">
                       Style & AI Cliché Check
                     </span>
-                    <span className="text-[10.5px] font-mono tabular-nums text-amber-700 dark:text-amber-400">
-                      {styleAudit.cliches.length} cliché{styleAudit.cliches.length === 1 ? '' : 's'}
-                      {styleAudit.longSentenceCount > 0
-                        ? ` · ${styleAudit.longSentenceCount} long sentence${styleAudit.longSentenceCount === 1 ? '' : 's'}`
-                        : ''}
-                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[10.5px] font-mono tabular-nums text-amber-700 dark:text-amber-400">
+                        {styleAudit.cliches.length} cliché{styleAudit.cliches.length === 1 ? '' : 's'}
+                        {styleAudit.longSentenceCount > 0
+                          ? ` · ${styleAudit.longSentenceCount} long sentence${styleAudit.longSentenceCount === 1 ? '' : 's'}`
+                          : ''}
+                      </span>
+                      {onUpdateCoverLetter && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveFormat('cover-letter');
+                            setViewMode('edit');
+                            requestAnimationFrame(() => {
+                              requestAnimationFrame(() => {
+                                const editor =
+                                  document.getElementById('cover-letter-inline-editor') ||
+                                  document.getElementById('cover-letter-focus-editor');
+                                if (editor) {
+                                  editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                  editor.focus({ preventScroll: true });
+                                }
+                              });
+                            });
+                          }}
+                          className="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-amber-100/90 hover:bg-amber-200/90 dark:bg-amber-900/50 dark:hover:bg-amber-800/60 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70 transition-colors cursor-pointer"
+                        >
+                          Fix in Edit
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {styleAudit.cliches.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
@@ -1150,14 +1175,32 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                       ))}
                     </div>
                   )}
+                  {styleAudit.longSentences.length > 0 && (
+                    <ul className="space-y-1.5 pt-0.5">
+                      {styleAudit.longSentences.map((item, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[11px] bg-amber-50/75 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-stone-700 dark:text-stone-300"
+                        >
+                          <span className="font-serif italic leading-snug">“{item.preview}”</span>
+                          <span className="shrink-0 font-mono text-[10px] tabular-nums text-amber-800 dark:text-amber-300">
+                            {item.wordCount} words
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
 
               {factuality && factuality.claims.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-stone-200/60 dark:border-stone-800/60 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-600 dark:text-stone-300">
-                      Automated Claim Cross-Check
+                    <span
+                      title="Verifies percentages, currencies ($, ₹, INR, £, €), multipliers, R² scores, counts, durations, and years in the draft against your resume."
+                      className="text-[10.5px] font-mono uppercase tracking-wider font-bold text-stone-600 dark:text-stone-300 cursor-help underline decoration-dotted decoration-stone-400/70 underline-offset-2"
+                    >
+                      Number & Fact Check
                     </span>
                     <span className="text-[10.5px] font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
                       {factuality.confidenceScore}% grounded ({factuality.verifiedCount} verified

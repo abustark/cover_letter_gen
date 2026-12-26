@@ -7,11 +7,27 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.6`** (current head is `2.8.5` — see below)
+> - **`main` → `2.8.7`** (current head is `2.8.6` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.6 - tighten style/fact checks, show long sentences, and prevent clichés in prompts
+
+- **Date**: 2026-12-26
+- **Summary**: upgraded the post-generation Style & Factuality Audit UX (zero extra API tokens) and added sentence-rhythm and anti-cliché rules directly to the cover letter system prompts.
+- **Changes**:
+  - `api/openrouter.ts`, `server/prompts.ts`: added `Sentence Rhythm & Clarity` rules instructing generation to target 15–28 words per sentence (avoiding >35 words, at most 1–2 if unavoidable) and avoid common cover-letter clichés in favor of plain, concrete verbs grounded in the resume.
+  - `services/factualityVerifier.ts`:
+    - Added `longSentences: LongSentenceFlag[]` (`preview` + `wordCount`) to `StyleAuditReport` while keeping `longSentenceCount`; split sentences on blank-line breaks as well as terminal punctuation so header/greeting lines do not merge into body sentences.
+    - Tightened `verifyCoverLetterFactuality` matching with unit/boundary checks (`98%` requires `%`/`percent` instead of matching bare `"98"` in phone numbers/addresses; multipliers, `R²` scores, currencies, durations, comma-separated counts, and years use exact boundary matching).
+    - Extended claim extraction for `₹`/`INR`/`£`/`€` currencies (with optional `lakh`/`crore`/`k`/`m`/`b`), `R²`/`R^2` decimal scores, comma-separated counts (deduplicated against currency/duration matches), and `N(+)? years/months/users/clients/engineers/associates/teams/projects/pipelines/tests`.
+  - `components/OutputSection.tsx`:
+    - Renamed `Automated Claim Cross-Check` to **`Number & Fact Check`** with an explanatory tooltip.
+    - Listed flagged long sentences with a quoted short preview and exact word count inside `Style & AI Cliché Check`.
+    - Added a one-click **`Fix in Edit`** button beside flagged clichés / long sentences that switches to `cover-letter` Edit mode and scrolls/focuses `#cover-letter-inline-editor` (with `scroll-mt-24` clearance).
+  - Synchronized version metadata to `2.8.6` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.5 - re-scroll to cover letter sheet after Action Deck and checklist mount
 
