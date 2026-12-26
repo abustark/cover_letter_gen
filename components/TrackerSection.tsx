@@ -169,9 +169,12 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
     <section className={embedded ? 'space-y-4' : 'mt-14 space-y-4'}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80 dark:border-stone-800/80">
         <div>
-          <h2 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
+          <h2 className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2 flex-wrap">
             <span className="w-2 h-2 rounded-full bg-sky-500" />
-            Job Tracker
+            <span>Job Tracker</span>
+            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono uppercase bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 font-semibold">
+              IndexedDB
+            </span>
           </h2>
         </div>
 

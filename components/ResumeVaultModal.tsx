@@ -89,7 +89,7 @@ export const ResumeVaultModal: React.FC<ResumeVaultModalProps> = ({
           <div>
             <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">
               <SparklesIcon className="w-3 h-3" />
-              Saved on This Device
+              IndexedDB · On This Device
             </div>
             <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 mt-0.5">
               Saved Resumes

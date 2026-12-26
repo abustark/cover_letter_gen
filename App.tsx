@@ -610,11 +610,15 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.7.4
+              CoverCraft Studio v2.7.5
             </span>
+            <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
+            <span>Server-Verified Authentication</span>
+            <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
+            <span>SSRF Protected</span>
           </div>
           <span className="leading-relaxed">
-            Resume files are read in your browser · Only extracted text is sent when generating · Drafts stay saved on this device
+            Client-side PDF/DOCX/.tex parsing · Extracted text sent only on generate · Drafts &amp; tracker stored locally (IndexedDB/localStorage)
           </span>
           <span className="text-[11px] text-gray-400 dark:text-gray-500">
             © {new Date().getFullYear()} ABu. All rights reserved.

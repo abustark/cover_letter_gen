@@ -7,11 +7,22 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.5`** (current head is `2.7.4` — see below)
+> - **`main` → `2.7.6`** (current head is `2.7.5` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.5 - apply PhD-reviewed Precision Hybrid copy, restore tech footer badges, and clarify Writing Mode vs Tone
+
+- **Date**: 2026-12-26
+- **Why**: owner requested a Tech & English PhD-level review balancing everyday usability and recruiter/portfolio signal, restoring the techy footer credibility badges accurately, and clarifying Writing Mode vs. Tone with short subtitles.
+- **Changes**:
+  - `components/Header.tsx`: restored `STUDIO` pill next to `CoverCraft` (matching footer `CoverCraft Studio`) while keeping the redundant tagline removed.
+  - `components/ModeSelector.tsx` & `components/InputSection.tsx`: added one-line subtitle under **Writing Mode** (*"Choose model speed, depth, or link reading — facts stay grounded in your resume."*) and sharpened **Tone** subtitle (*"Adjusts voice and style without changing the model or your facts."*).
+  - `components/AtsScoreCard.tsx`, `components/OutputSection.tsx`, `components/TrackerSection.tsx`, `components/ByokModal.tsx`, `components/ResumeVaultModal.tsx`: adopted Precision Hybrid secondary badges (`ATS Match` + truthful `Local Engine`, `Factuality Check`, `IndexedDB`, `Optional · BYOK`, `IndexedDB · On This Device`) while keeping primary headings plain and scannable. Avoided falsely claiming `Rust AST` or live WASM (since `public/wasm/ats_engine_bg.wasm` is not currently bundled).
+  - `App.tsx`: restored `Server-Verified Authentication · SSRF Protected` footer pills and updated privacy line to truthful technical copy (*"Client-side PDF/DOCX/.tex parsing · Extracted text sent only on generate · Drafts & tracker stored locally (IndexedDB/localStorage)"*).
+  - Synchronized version metadata to `2.7.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.4 - add mandatory post-push GitHub CI check rule to AGENTS.md
 

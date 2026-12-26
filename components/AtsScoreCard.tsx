@@ -236,7 +236,10 @@ export const AtsScoreCard: React.FC<AtsScoreCardProps> = ({
           <div className="w-full sm:w-auto">
             <div className="flex items-center justify-between sm:justify-start gap-2 mb-1 flex-wrap">
               <span className="font-mono text-[10px] tracking-widest uppercase text-amber-700 dark:text-amber-400 font-bold">
-                Keyword Match
+                ATS Match
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 dark:bg-amber-400/10 text-amber-800 dark:text-amber-300 border border-amber-500/25 dark:border-amber-400/20">
+                Local Engine
               </span>
             </div>
 

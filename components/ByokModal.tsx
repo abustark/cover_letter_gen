@@ -90,6 +90,9 @@ export const ByokModal: React.FC<ByokModalProps> = ({ isOpen, onClose, onChange 
         <div className="relative z-10 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold mb-0.5">
+              Optional · BYOK
+            </div>
             <h3 className="text-base font-bold text-stone-900 dark:text-stone-100">
               Use Your Own API Key
             </h3>

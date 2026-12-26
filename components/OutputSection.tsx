@@ -1072,6 +1072,9 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-100 font-mono">
                   Review Before Sending
                 </span>
+                <span className="font-mono text-[9.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 font-semibold">
+                  Factuality Check
+                </span>
                 <span className="text-xs text-stone-600 dark:text-stone-400 font-mono tabular-nums">
                   {completedCount}/{CHECKLIST_ITEMS.length} checked
                 </span>

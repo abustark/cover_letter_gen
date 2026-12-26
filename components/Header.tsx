@@ -183,9 +183,14 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               </div>
 
-              <span className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-50 truncate">
-                CoverCraft
-              </span>
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-50 truncate">
+                  CoverCraft
+                </span>
+                <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-[9.5px] font-mono uppercase tracking-wider bg-white/45 dark:bg-white/8 text-stone-600 dark:text-stone-300 border border-black/8 dark:border-white/12">
+                  STUDIO
+                </span>
+              </div>
             </div>
 
             {/* Controls: Desktop Theme Button + Unified Avatar Menu */}

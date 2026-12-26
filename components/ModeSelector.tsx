@@ -61,6 +61,9 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, setMode
               {meta.badge}
             </span>
           </div>
+          <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
+            Choose model speed, depth, or link reading — facts stay grounded in your resume.
+          </p>
         </div>
         <Segmented
           options={MODE_OPTIONS}

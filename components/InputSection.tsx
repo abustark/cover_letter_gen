@@ -883,7 +883,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 Tone
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                Adjusts writing style without changing facts.
+                Adjusts voice and style without changing the model or your facts.
               </p>
             </div>
             <Segmented options={TONES} value={tone} onChange={setTone} gridOnMobile={true} />
