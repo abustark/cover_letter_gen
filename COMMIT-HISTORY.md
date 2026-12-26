@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.7`** (current head is `2.7.6` — see below)
+> - **`main` → `2.7.8`** (current head is `2.7.7` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.7 - restore AGENTS.md and confirm stray files absent
+
+- **Date**: 2026-12-26
+- **Summary**: restored `AGENTS.md` verbatim from `0003693` and confirmed `.cursorrules` and `HANDOFF.md` are absent from the repository.
+- **Changes**:
+  - Restored `AGENTS.md` byte-for-byte from `0003693` without modifications.
+  - Updated `README.md` and `PROJECT-INFO.md` directory indexes to list `AGENTS.md` alongside `UI-DESIGN-LANGUAGE.md`.
+  - Synchronized version metadata to `2.7.7` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.6 - clean repository docs and add standalone UI-DESIGN-LANGUAGE.md
 

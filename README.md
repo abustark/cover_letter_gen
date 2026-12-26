@@ -219,6 +219,7 @@ Root `README.md` is the single universal README in this repository (all nested R
 |---|---|
 | [`PROJECT-INFO.md`](PROJECT-INFO.md) | Technical architecture, security contract, design system, and project reference |
 | [`UI-DESIGN-LANGUAGE.md`](UI-DESIGN-LANGUAGE.md) | Injectable Liquid Glass & editorial design language, tokens, optical recipes, and microcopy standard |
+| [`AGENTS.md`](AGENTS.md) | Repository workflow conventions, versioning schema, and invariants |
 | [`COMMIT-HISTORY.md`](COMMIT-HISTORY.md) | Chronological versioned commit log (`2.0.0` → current) and `Next version` tracker |
 | [`docs/assets/`](docs/assets/) | Light and dark mode showcase screenshots referenced above |
 | [`docs/supabase-schema.sql`](docs/supabase-schema.sql) | Optional Postgres + `pgvector` schema & RLS policies for opt-in cloud sync |

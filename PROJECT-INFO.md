@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.7.6** (Production release, December 2026) |
+| Current Version | **v2.7.7** (Production release, December 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -433,6 +433,7 @@ cover_letter_gen/
 ├── vercel.json                    # Vercel function maxDuration, CSP, and HTTP security headers
 ├── vite-env.d.ts                  # Vite client type declarations
 ├── vite.config.ts                 # Vite config with dev-server API proxy & split vendor chunks
+├── AGENTS.md                      # Repository workflow & invariants
 ├── UI-DESIGN-LANGUAGE.md          # Injectable Liquid Glass & editorial design system reference
 ├── COMMIT-HISTORY.md              # Exhaustive chronological commit history & version log
 ├── LICENSE                        # Copyright license
