@@ -18,6 +18,8 @@ These rules are mandatory for any AI agent working in this repository.
 
 7. **Easy-to-hard implementation order.** Whenever a request asks to implement multiple features, fixes, or upgrades, always sort the items from **easy / fast → hard** and implement them strictly in that order.
 
+8. **Check GitHub CI after pushing.** After pushing to `main` (without running local gates unprompted per Rule 3), check the latest GitHub Actions CI run status (e.g., `gh run list -L 3` / `gh run view <id> --log-failed`) to make sure the push did not break CI or block Vercel deploys. If CI fails, diagnose and fix the failure under the same version number. (If checking CI is interrupted or unavailable, report that clearly.)
+
 ## Commit Naming & Versioning (strict)
 
 1. Every commit follows this versioning structure: `2.0.1`, `2.0.2`, ..., `2.0.9`, `2.0.10` ➔ rolls over to `2.1.0`; then `2.1.1`, ..., `2.1.10` ➔ rolls over to `2.2.0`, etc. The third number NEVER exceeds `.10`.
@@ -30,7 +32,8 @@ These rules are mandatory for any AI agent working in this repository.
 1. Read the user's request.
 2. Update files / write code / fix bugs as asked.
 3. Commit and push immediately upon completion (following versioning rules) unless the user explicitly stated not to commit.
-4. In the response, summarize the file updates made, report the commit/push status, and (only if gates were not run during that turn) remind the user that running tests/gates is available.
+4. Check GitHub Actions CI status for the pushed commit (Rule 8). If it fails, fix and re-push under the same version number.
+5. In the response, summarize the file updates made, report the commit/push and CI status, and (only if local gates were not run during that turn) remind the user that running local tests/gates is available.
 
 ## Architectural & Repository Invariants
 

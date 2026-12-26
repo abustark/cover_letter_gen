@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.4`** (current head is `2.7.3` — see below)
+> - **`main` → `2.7.5`** (current head is `2.7.4` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.4 - add mandatory post-push GitHub CI check rule to AGENTS.md
+
+- **Date**: 2026-12-26
+- **Why**: owner asked to add a rule to always check GitHub Actions CI after pushing so broken builds (like `v2.6.10`–`v2.7.2` silently blocking Vercel deploys) are caught immediately.
+- **Changes**:
+  - `AGENTS.md`: added Execution Rule 8 (**Check GitHub CI after pushing**) and updated Order of Operations to verify the pushed commit's CI run while keeping Rule 3 (no unprompted local gates).
+  - Synchronized version metadata to `2.7.4` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.3 - fix TypeScript error in OutputSection highlightPreview blocking CI and Vercel deploys
 
