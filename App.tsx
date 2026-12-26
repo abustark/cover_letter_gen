@@ -96,6 +96,7 @@ const App: React.FC = () => {
   const [isByokOpen, setIsByokOpen] = useState(false);
   const [byokActive, setByokActive] = useState(() => Boolean(loadByokConfig()?.apiKey));
   const [activeDockTab, setActiveDockTab] = useState<'drafts' | 'tracker'>('drafts');
+  const [showOptionsHint, setShowOptionsHint] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'stacked' | 'split'>(() => {
     try {
       return localStorage.getItem('covercraft_layout_mode') === 'split' ? 'split' : 'stacked';
@@ -259,6 +260,22 @@ const App: React.FC = () => {
     document.getElementById('archive-dock')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // Auto-dismiss floating "options above" hint after 8 seconds
+  useEffect(() => {
+    if (!showOptionsHint) return;
+    const t = window.setTimeout(() => setShowOptionsHint(false), 8000);
+    return () => window.clearTimeout(t);
+  }, [showOptionsHint]);
+
+  const scrollToLetterSheet = () => {
+    window.requestAnimationFrame(() => {
+      const target =
+        document.getElementById('cover-letter-sheet') ||
+        document.getElementById('output-section');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   const handleGenerate = useCallback(async () => {
     const token = getValidToken();
     if (!isAuthenticated || !token) {
@@ -278,6 +295,7 @@ const App: React.FC = () => {
 
     setIsLoading(true);
     setError(null);
+    setShowOptionsHint(false);
     setCoverLetter((prev) => {
       if (prev.trim()) setPreviousCoverLetter(prev);
       return '';
@@ -306,7 +324,7 @@ const App: React.FC = () => {
           setCoverLetter(partialText);
             if (!scrolledToOutput) {
               scrolledToOutput = true;
-              document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
+              scrollToLetterSheet();
             }
           },
           length
@@ -321,8 +339,9 @@ const App: React.FC = () => {
           durationMs: response.durationMs,
         });
         if (!scrolledToOutput) {
-          document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
+          scrollToLetterSheet();
         }
+        setShowOptionsHint(true);
       } else {
         setError('Couldn’t generate a cover letter — the response came back empty. Please try again.');
       }
@@ -610,7 +629,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.8.3
+              CoverCraft Studio v2.8.4
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>
@@ -634,6 +653,46 @@ const App: React.FC = () => {
           </a>
         </div>
       </footer>
+
+      {showOptionsHint && !isLoading && coverLetter && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[min(26rem,calc(100vw-2rem))] animate-in fade-in slide-in-from-bottom-2 duration-200"
+        >
+          <div
+            data-scrolled="true"
+            className="liquid-glass rounded-full border border-amber-500/35 px-3.5 py-2 shadow-xl"
+          >
+            <div className="relative z-10 flex items-center justify-between gap-2.5 text-xs">
+              <span className="inline-flex items-center gap-2 min-w-0 text-stone-800 dark:text-stone-100 font-medium">
+                <SparklesIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                <span className="truncate">Options above: save, export &amp; prep</span>
+              </span>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowOptionsHint(false);
+                    document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Options ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowOptionsHint(false)}
+                  aria-label="Dismiss tip"
+                  className="w-6 h-6 rounded-full inline-flex items-center justify-center text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <UpdateNotification />
 

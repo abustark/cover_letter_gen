@@ -722,7 +722,10 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
         </div>
       </article>
     ) : (
-      <article className="doc-surface px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80">
+      <article
+        id="cover-letter-sheet"
+        className="doc-surface scroll-mt-24 px-5 sm:px-12 py-8 sm:py-14 text-stone-900 dark:text-stone-100 leading-8 sm:leading-9 text-[15px] sm:text-[16px] whitespace-pre-wrap font-serif tracking-normal selection:bg-amber-100 dark:selection:bg-stone-700 bg-[#fffdfa] dark:bg-stone-900 paper-grain rounded-xl shadow-xs border border-stone-200/80 dark:border-stone-800/80"
+      >
         {highlightPreview(coverLetter)}
         {isLoading && (
           <span className="inline-block w-2 h-4 ml-1 align-middle bg-amber-600 dark:bg-amber-400 animate-pulse rounded-xs" />
