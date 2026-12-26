@@ -4,19 +4,28 @@ This document tracks every commit following the `2.0.x` versioning schema:
 
 - Sequence: `2.0.1`, `2.0.2`, ..., `2.0.9`, `2.0.10` ➔ `2.1.0`, `2.1.1`, ..., `2.1.10` ➔ `2.2.0`, etc. The third number never exceeds `.10`.
 - Format: `<version> - <short sentence>`
-- **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
+- **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.6`** (current head is `2.7.5` — see below)
+> - **`main` → `2.7.7`** (current head is `2.7.6` — see below)
 
 ---
 
 ## Commit History
 
-### 2.7.5 - apply PhD-reviewed Precision Hybrid copy, restore tech footer badges, and clarify Writing Mode vs Tone
+### 2.7.6 - clean repository docs and add standalone UI-DESIGN-LANGUAGE.md
 
 - **Date**: 2026-12-26
-- **Why**: owner requested a Tech & English PhD-level review balancing everyday usability and recruiter/portfolio signal, restoring the techy footer credibility badges accurately, and clarifying Writing Mode vs. Tone with short subtitles.
+- **Summary**: removed internal workflow notes and cross-repo references, streamlined project docs for clarity, and documented the complete Liquid Glass & editorial system in a standalone reusable reference.
+- **Changes**:
+  - Removed internal workflow instructions file and cleaned outdated internal/cross-repo wording across `README.md`, `PROJECT-INFO.md`, `COMMIT-HISTORY.md`, `index.css`, `docs/bugs-and-fixes/`, and `docs/sandbox-browser/` (renamed legacy browser override env var → `CHROME_PATH` in the sandbox launcher kit).
+  - Created `UI-DESIGN-LANGUAGE.md` capturing color tokens, typography stack, `@layer components` Liquid Glass & blur-veil optical CSS recipes, Chromium SDF refraction pattern, backdrop-root rules, theme wave transition, Precision Hybrid copywriting standard, and a reusable starter checklist.
+  - Synchronized version metadata to `2.7.6` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
+
+### 2.7.5 - apply Precision Hybrid copy, restore tech footer badges, and clarify Writing Mode vs Tone
+
+- **Date**: 2026-12-26
+- **Summary**: a editorial and technical copy review balancing everyday usability and recruiter/portfolio signal, restoring the techy footer credibility badges accurately, and clarifying Writing Mode vs. Tone with short subtitles.
 - **Changes**:
   - `components/Header.tsx`: restored `STUDIO` pill next to `CoverCraft` (matching footer `CoverCraft Studio`) while keeping the redundant tagline removed.
   - `components/ModeSelector.tsx` & `components/InputSection.tsx`: added one-line subtitle under **Writing Mode** (*"Choose model speed, depth, or link reading — facts stay grounded in your resume."*) and sharpened **Tone** subtitle (*"Adjusts voice and style without changing the model or your facts."*).
@@ -24,18 +33,17 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - `App.tsx`: restored `Server-Verified Authentication · SSRF Protected` footer pills and updated privacy line to truthful technical copy (*"Client-side PDF/DOCX/.tex parsing · Extracted text sent only on generate · Drafts & tracker stored locally (IndexedDB/localStorage)"*).
   - Synchronized version metadata to `2.7.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
-### 2.7.4 - add mandatory post-push GitHub CI check rule to AGENTS.md
+### 2.7.4 - add post-push GitHub CI verification rule
 
 - **Date**: 2026-12-26
-- **Why**: owner asked to add a rule to always check GitHub Actions CI after pushing so broken builds (like `v2.6.10`–`v2.7.2` silently blocking Vercel deploys) are caught immediately.
+- **Summary**: add a rule to always check GitHub Actions CI after pushing so broken builds (like `v2.6.10`–`v2.7.2` silently blocking Vercel deploys) are caught immediately.
 - **Changes**:
-  - `AGENTS.md`: added Execution Rule 8 (**Check GitHub CI after pushing**) and updated Order of Operations to verify the pushed commit's CI run while keeping Rule 3 (no unprompted local gates).
   - Synchronized version metadata to `2.7.4` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.3 - fix TypeScript error in OutputSection highlightPreview blocking CI and Vercel deploys
 
 - **Date**: 2026-12-26
-- **Why**: every commit since `v2.6.10` (`f4762c4` through `14d0512`) failed GitHub Actions CI (`tsc --noEmit` exit code 2) — and blocked Vercel production builds from deploying either Liquid Glass UI revamp — due to `Set<unknown>` type inference in `components/OutputSection.tsx` `highlightPreview`.
+- **Summary**: every commit since `v2.6.10` (`f4762c4` through `14d0512`) failed GitHub Actions CI (`tsc --noEmit` exit code 2) — and blocked Vercel production builds from deploying either Liquid Glass UI revamp — due to `Set<unknown>` type inference in `components/OutputSection.tsx` `highlightPreview`.
 - **Changes**:
   - `components/OutputSection.tsx`: explicitly typed `rawKeywords: string[]` and `new Set<string>(...)` in `highlightPreview`, fixing all 4 TS2339 errors on lines 180, 181, and 190.
   - Synchronized version metadata to `2.7.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
@@ -43,7 +51,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.7.2 - true iOS 26/27 Liquid Glass header/UI, remove nested READMEs, and full copy/bug audit
 
 - **Date**: 2026-12-26
-- **Why**: owner requested deleting all 6 remaining nested READMEs so root `README.md` is the sole README, upgrading the UI to visibly translucent iOS 26/27 Liquid Glass (especially the floating header nav bar, informed by Telegram, Threads, X, and `D:\projects\abot`), and applying the full copy/wording cleanup & bug audit.
+- **Summary**: deleting all 6 remaining nested READMEs so root `README.md` is the sole README, upgrading the UI to visibly translucent iOS 26/27 Liquid Glass (especially the floating header nav bar, informed by Telegram, Threads, X), and applying the full copy/wording cleanup & bug audit.
 - **Changes**:
   - **Removed all 6 nested READMEs**: deleted `crates/ats_engine/README.md`, `crates/fetch_url/README.md`, `crates/pdf_engine/README.md`, `docs/bugs-and-fixes/README.md`, `docs/microservices/README.md`, and `docs/sandbox-browser/README.md`. Updated root `README.md` and `PROJECT-INFO.md` accordingly.
   - **True iOS 26/27 Liquid Glass engine (`index.css`, `index.html`, `services/liquidGlass.ts`, `components/Header.tsx`, `App.tsx`)**:
@@ -59,10 +67,10 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - Updated `index.html` (`overflow-x-clip`, synced body bg `#faf9f5` / `#0e1014`, refreshed meta copy).
   - Synchronized version metadata to `2.7.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
-### 2.7.1 - remove HANDOFF.md and docs/README.md, unify root README, and refresh PROJECT-INFO.md for AI audits
+### 2.7.1 - remove legacy handoff and docs/README.md, unify root README, and refresh PROJECT-INFO.md
 
 - **Date**: 2026-12-26
-- **Why**: owner asked to delete `HANDOFF.md`, keep a single universal root `README.md` (removing duplicate `docs/README.md`), and refresh `PROJECT-INFO.md` strictly for its role as a resume/portfolio AI audit source of truth.
+- **Summary**: delete `HANDOFF.md`, keep a single universal root `README.md` (removing duplicate `docs/README.md`), and refresh `PROJECT-INFO.md` strictly as the concise architecture and portfolio reference.
 - **Changes**:
   - Deleted `HANDOFF.md` and `docs/README.md`.
   - `README.md`: absorbed the full docs/kits index table directly into the root universal `README.md` and removed links to deleted files.
@@ -72,7 +80,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.7.0 - organize docs index and synchronize all project documentation to v2.7.0
 
 - **Date**: 2026-12-26
-- **Why**: owner requested a thorough repository layout audit and complete synchronization of `PROJECT-INFO.md`, `README.md`, `HANDOFF.md`, `AGENTS.md`, `docs/README.md`, `.env.example`, and `COMMIT-HISTORY.md`.
+- **Summary**: a thorough repository layout audit and complete synchronization of `PROJECT-INFO.md`, `README.md`, `HANDOFF.md`, `docs/README.md`, `.env.example`, and `COMMIT-HISTORY.md`.
 - **Changes**:
   - Verified every top-level directory (`api/`, `components/`, `crates/`, `docs/`, `public/`, `scripts/`, `server/`, `services/`, `test/`) is cleanly structured with zero orphaned or misplaced tracked files.
   - `PROJECT-INFO.md`: updated version to `v2.7.0`, runtime to Node 22 LTS / Actions v5, test count to exact `75 tests across 10 suites`, rate limiting (`UPSTASH_REDIS_REST_*` / `KV_REST_API_*` in live `api/*.ts`), `Content-Security-Policy`, iOS 26/27 Liquid Glass design tokens, Outreach & `Length` routing, CLI commands (`check:api`, `check:models`, `build:wasm`), and complete up-to-date repository file tree.
@@ -80,13 +88,12 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - `HANDOFF.md`: updated to `v2.7.0` covering all milestones through `v2.6.10` and live Vercel Redis env status.
   - `docs/README.md`: added `supabase-schema.sql`, `microservices/README.md`, and top-level doc index.
   - `.env.example`: replaced deprecated `Llama 3.3 70B` note with `qwen/qwen3.8-27b`, added `KV_REST_API_*`, optional `VITE_SUPABASE_*`, and optional `AXIOM_*` entries.
-  - `AGENTS.md`: updated Architectural Invariants to list all 6 `server/` modules and all 6 version-sync locations.
   - Synchronized version metadata to `2.7.0` (rollover from `2.6.10`) across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
 ### 2.6.10 - iOS 26/27 Liquid Glass UI redesign and full zero-token UX/feature suite
 
 - **Date**: 2026-12-26
-- **Why**: owner requested implementing every brainstormed idea that uses zero extra free-API tokens (excluding A/B comparison) alongside an iOS 26/27 Liquid Glass transparent blur & specular-edge aesthetic inspired by Telegram, X, and Threads.
+- **Summary**: implementing every brainstormed idea that uses zero extra free-API tokens (excluding A/B comparison) alongside an iOS 26/27 Liquid Glass transparent blur & specular-edge aesthetic inspired by Telegram, X, and Threads.
 - **Changes**:
   - **Liquid Glass design system (`index.css`, `Header.tsx`, `StepProgressRail.tsx`, `OutputSection.tsx`, `ByokModal.tsx`, `ResumeVaultModal.tsx`, `UpdateNotification.tsx`, `App.tsx`)**: added `.liquid-glass` / `.liquid-glass-subtle` tokens (`blur(26px) saturate(190%)`, multi-layered optical specular rim highlights, ambient depth shadows) and richer `.bg-ambient` gradients; applied across the floating pill header, account popover, step progress rail, mode selector strip, Output Action Deck, Focus Reader top bar, Archive Dock tabs, modals, update toast, and refined `.double-bezel` cards.
   - **Easy zero-token UX wins**: live word-count/read-time/length-target badge, one-click `mailto:` button on Cold Email & Thank-You cards, `Clear` buttons + live JD word count, Saved Drafts search + sort (`Newest / Oldest / A–Z`), `.TXT` / `.MD` exports, and desktop Keyboard Shortcuts cheat sheet in the Header menu.
@@ -97,7 +104,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.9 - wire Upstash Redis rate limiting in self-contained APIs and add CSP header
 
 - **Date**: 2026-12-26
-- **Why**: owner asked to implement the two remaining hardening items from the security audit (durable Upstash Redis rate limiting across Vercel cold starts and a `Content-Security-Policy` header in `vercel.json`).
+- **Summary**: implement the two remaining hardening items from the security audit (durable Upstash Redis rate limiting across Vercel cold starts and a `Content-Security-Policy` header in `vercel.json`).
 - **Changes**:
   - `api/openrouter.ts` & `api/fetch-url.ts`: discovered both self-contained endpoints only ran the in-memory `Map` limiter (even though `server/rateLimiter.ts` already supported Upstash Redis). Added self-contained `checkUpstashRateLimit()` REST pipeline helpers (`INCR`, `EXPIRE ... NX`, `TTL`) with a 2.5s timeout supporting `UPSTASH_REDIS_REST_URL`/`KV_REST_API_URL` and `UPSTASH_REDIS_REST_TOKEN`/`KV_REST_API_TOKEN`, gracefully falling back to in-memory limiting when unset or unreachable.
   - `vercel.json`: added a tailored `Content-Security-Policy` header allowing `'self'`, `'wasm-unsafe-eval'` (Rust WASM engines), Google Identity/FedCM/One Tap (`accounts.google.com`, `oauth2.googleapis.com`, `*.googleusercontent.com`), Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), optional Supabase sync (`*.supabase.co`), and `blob:` workers (`pdfjs-dist`), while setting `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, and `upgrade-insecure-requests`.
@@ -106,7 +113,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.8 - complete polish and optional suite (BYOK format, Focus rewrite, Track CTA, Tracker edit, outreach drafts, letterhead, URL preview, tests, CI v5, docs)
 
 - **Date**: 2026-12-26
-- **Why**: owner asked to implement every polish item and optional feature identified in the repository audit in easy → hard order.
+- **Summary**: implement every polish item and optional feature identified in the repository audit in easy → hard order.
 - **Changes**:
   - **BYOK on AI Auto-Format (`services/geminiService.ts`)**: attached `buildByokHeaders()` to `formatResumeText` for full parity with other AI endpoints.
   - **Focus Reader AI Rewrite parity (`components/OutputSection.tsx`)**: targeted `#cover-letter-focus-editor` while in Focus Mode and rendered the `AI Rewrite` bar inside the Focus overlay.
@@ -123,7 +130,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.7 - fix outreach gibberish, redesign outreach cards, and add inline Interview Prep collapse
 
 - **Date**: 2026-12-20
-- **Why**: owner shared screenshots showing LinkedIn DM / outreach tabs outputting raw character-counting scratchpad (`52 space\n53 A\n54 t...`), requested a cleaner design for the format switcher & outreach cards, and asked for a collapse/`Hide Prep` button directly inside the Interview Prep card.
+- **Summary**: screenshots showing LinkedIn DM / outreach tabs outputting raw character-counting scratchpad (`52 space\n53 A\n54 t...`), requested a cleaner design for the format switcher & outreach cards, and asked for a collapse/`Hide Prep` button directly inside the Interview Prep card.
 - **Changes**:
   - `api/openrouter.ts`: fixed the exact root cause of gibberish in all 4 outreach formats (`linkedin-dm`, `cold-email`, `short-answer`, `thank-you`) — routed outreach to `qwen/qwen3.8-27b` (`GROQ_BULLET_MODEL`) with `maxTokens: 1200`, explicitly passed `reasoning_effort: 'low'` for Groq `gpt-oss` instead of omitting it (which silently defaulted to heavy `medium` reasoning), rewrote the `linkedin-dm` prompt to target ~35–42 words without triggering character-counting loops, stripped `<think>` tags, and added `looksLikeScratchpad()` detection so chain-of-thought/character-count dumps are rejected and automatically failed over to the next model instead of rendered to the user.
   - `components/OutputSection.tsx`: redesigned the **Output Format** switcher (`OUTPUT FORMAT` + balanced mobile grid: full-width `Cover Letter` row above `LinkedIn DM | Cold Email` and `Why Us? | Thank-You`), built dedicated outreach cards with format badges, `Regenerate` + `Copy` buttons, live LinkedIn DM `X / 300 characters` meter bar, auto-parsed email `Subject Line` box with 1-click `Copy Subject`, shimmer loading bars, and cache invalidation on job/company/resume change. Added **`Hide Prep`** in the Interview Prep card header next to `Copy All Q&A` plus a **`Collapse Prep ↑`** footer control.
@@ -132,7 +139,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.6 - remove hero tagline pill and move Resume Vault and BYOK Key to header menu
 
 - **Date**: 2026-12-20
-- **Why**: owner asked to remove the redundant `Editorial Studio · Factually Grounded` badge above the hero heading and relocate `Resume Vault` and `BYOK Key` into a cleaner home in the top-right header menu.
+- **Summary**: remove the redundant `Editorial Studio · Factually Grounded` badge above the hero heading and relocate `Resume Vault` and `BYOK Key` into a cleaner home in the top-right header menu.
 - **Changes**:
   - `components/Header.tsx`: added a **Workspace** section inside the top-right account/settings popover with dedicated, labeled rows for **Resume Vault** (saved base resumes + count badge) and **BYOK Key** (Groq/OpenRouter key + `Active`/`Optional` status pill).
   - `App.tsx`: removed `Editorial Studio · Factually Grounded`, moved `Resume Vault` and `BYOK Key` triggers into `<Header />`, kept the wide-desktop-only `Stacked / Split` layout toggle right-aligned on `xl:`, and tightened hero spacing (`mb-8 sm:mb-10`).
@@ -141,7 +148,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.5 - redesign StepProgressRail as single-row editorial stepper
 
 - **Date**: 2026-12-20
-- **Why**: owner requested a single-row compact card design for the `Resume · Target Job · Manuscript · Track` progress rail above the Synthesis Engine card.
+- **Summary**: a single-row compact card design for the `Resume · Target Job · Manuscript · Track` progress rail above the Synthesis Engine card.
 - **Changes**:
   - `components/StepProgressRail.tsx`: replaced the mobile 2×2 boxed grid with a sleek single-row 4-column stepper card (numbered/checkmark node above concise label on mobile; full horizontal connected rail + `X/4 ready` counter on `sm:`/`lg:`) featuring a subtle animated bottom progress track (`amber → emerald`).
   - Synchronized version metadata to `2.6.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
@@ -149,7 +156,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.4 - declutter mobile UI and redesign Tailored Application action deck
 
 - **Date**: 2026-12-20
-- **Why**: owner reported the mobile layout felt congested — especially the **Tailored Application** action bar where 9 controls (`Save`, `Copy`, `Interview Prep`, `Focus`, unlabeled `PDF`/`DOCX`/`Regenerate` icons, `ZIP`, `Close`) were packed into a single small rectangle.
+- **Summary**: the mobile layout felt congested — especially the **Tailored Application** action bar where 9 controls (`Save`, `Copy`, `Interview Prep`, `Focus`, unlabeled `PDF`/`DOCX`/`Regenerate` icons, `ZIP`, `Close`) were packed into a single small rectangle.
 - **Changes**:
   - `components/OutputSection.tsx`: replaced the cramped single-pill action bar with a full-width, spacious grouped **Action Deck** (`Actions`: Save Draft, Copy Text, Interview Prep, Focus Mode; `Download & Export`: labeled PDF, DOCX, ZIP buttons; `Manage`: labeled Regenerate, Close draft buttons) with `min-h-[40px]` touch targets and clean 2-/3-column mobile grids; replaced clipped horizontal scrolling on outreach tabs and AI Rewrite chips with clearly wrapped, tappable pills (`min-h-[34–36px]`); increased manuscript outer padding and vertical rhythm; removed unused `IconButton` import.
   - `components/StepProgressRail.tsx`: switched mobile layout from clipped horizontal scroll to a clean, fully visible 2×2 grid (`min-h-[38px]` tap targets) while keeping the horizontal rail on `sm:`.
@@ -162,18 +169,17 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.3 - add LF .gitattributes and fix broken wasm-pack CI installer URL
 
 - **Date**: 2026-12-20
-- **Why**: owner asked to permanently prevent Windows CRLF vs Ubuntu CI line-ending drift and fix recurring CI failures. Inspecting GitHub Actions runs (`2.5.10`–`2.6.2`) showed `Typecheck, Test & Build` passing while `Build Rust WASM ATS Engine` failed on every run because `https://rustwasm.github.io/wasm-pack/installer/init-wasm-pack.sh` returned HTTP 404 (silently swallowed by `curl | sh` without `pipefail`, causing exit 127 on `wasm-pack build`).
+- **Summary**: permanently prevent Windows CRLF vs Ubuntu CI line-ending drift and fix recurring CI failures. Inspecting GitHub Actions runs (`2.5.10`–`2.6.2`) showed `Typecheck, Test & Build` passing while `Build Rust WASM ATS Engine` failed on every run because `https://rustwasm.github.io/wasm-pack/installer/init-wasm-pack.sh` returned HTTP 404 (silently swallowed by `curl | sh` without `pipefail`, causing exit 127 on `wasm-pack build`).
 - **Changes**:
   - `.gitattributes` (new): pinned all text files to LF (`* text=auto eol=lf`), kept binary asset rules, and converted the 10 CRLF/mixed local working-tree files to LF.
   - `.github/workflows/ci.yml`: switched `wasm-pack` install to the live official `https://wasm-bindgen.github.io/wasm-pack/installer/init.sh` with `set -euo pipefail` and an immediate `wasm-pack --version` sanity check.
   - Synchronized version metadata to `2.6.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, and `PROJECT-INFO.md`.
 
-### 2.6.2 - add easy-to-hard agent rule and UI polish revamp (focus mode, dock, progress rail, split-pane)
+### 2.6.2 - UI polish revamp (focus mode, dock, progress rail, split-pane)
 
 - **Date**: 2026-12-20
-- **Why**: codify the owner's easy-to-hard implementation order rule in `AGENTS.md` and ship all 5 UI-only editorial polish upgrades (no backend changes) in easy → hard order.
+- **Summary**: ship all 5 UI-only editorial polish upgrades (no backend changes) in easy → hard order.
 - **Changes**:
-  - `AGENTS.md`: added Execution Rule **7** requiring multi-feature implementations/upgrades to be sorted and implemented strictly from easy/fast to hard.
   - `index.css`, `components/AtsScoreCard.tsx`, `components/AnalyticsPanel.tsx`, `components/TrackerSection.tsx`, `components/DraftsSection.tsx`, `components/OutputSection.tsx`: added `.paper-grain` light-mode manuscript texture, `.skeleton-shimmer` pre-token loading skeleton bars, `.scroll-fade-x` mobile horizontal scroll edge masks (cleared at `sm:`), and `tabular-nums` alignment across scores, timers, counters, and analytics stats.
   - `components/OutputSection.tsx`: added distraction-free **Focus Reader** full-viewport modal overlay (`Focus` toolbar button, `Preview/Edit` switcher, `Copy`, `Escape` to exit, body scroll lock, single active editor DOM node) plus `splitPane` top-spacing support.
   - `App.tsx`, `components/DraftsSection.tsx`, `components/TrackerSection.tsx`: merged bottom sections into a unified tabbed **Archive Dock** (`Saved Drafts` · `Application Tracker & Analytics`) with `tabular-nums` count badges and `embedded` layout support.
@@ -184,7 +190,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.1 - split docx/mammoth vendor chunks and clean resumeExportService import warning
 
 - **Date**: 2026-12-20
-- **Why**: resolve the two non-blocking Vite/Rollup build notices reported during `v2.6.0` verification (`docx` + `mammoth` combined at 849 kB, and mixed static/dynamic import of `services/resumeExportService.ts`).
+- **Summary**: resolve the two non-blocking Vite/Rollup build notices reported during `v2.6.0` verification (`docx` + `mammoth` combined at 849 kB, and mixed static/dynamic import of `services/resumeExportService.ts`).
 - **Changes**:
   - `vite.config.ts`: split `docx` and `mammoth` into separate `manualChunks` so upload parsing and `.docx` export download independently with smaller chunks.
   - `services/packetExportService.ts`: switched `generateAtsResumePdfBlob` to a static import matching `components/InputSection.tsx`.
@@ -193,7 +199,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.6.0 - align responsive mobile and desktop UI across all new v2.5.10 features
 
 - **Date**: 2026-12-20
-- **Why**: owner asked to audit and align all new v2.5.10 options and controls dynamically across both mobile and desktop viewports.
+- **Summary**: audit and align all new v2.5.10 options and controls dynamically across both mobile and desktop viewports.
 - **Changes**:
   - `components/OutputSection.tsx`: centered/balanced mobile action bar (`hidden sm:block` dividers, styled `ZIP` badge), single-row horizontally scrollable outreach format tabs & AI rewrite strip on mobile, equal 3-column `Preview / Edit / Compare` grid, active-tab Copy support + LinkedIn DM `X / 300 chars` counter & copy button, tighter mobile padding (`p-3 sm:p-10 md:p-12`), and full-width mobile AI Coach CTA.
   - `components/AtsScoreCard.tsx`: separated `aiMode` (`single` vs `multi`) spinner state so `3 Angles` no longer spins `AI Tailor`, and organized Injector footer into a crisp 2-row responsive grid (`grid-cols-3` + full-stretch `Auto-Inject`).
@@ -205,7 +211,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.10 - full-stack studio upgrade: ATS v2, verifier, editor/diff, CRM, vault, analytics, BYOK, PWA, Zod, CI
 
 - **Date**: 2026-12-19
-- **Why**: owner requested implementing the entire brainstormed easy-to-hard roadmap across frontend, backend, data, stack, and CI/DX.
+- **Summary**: implementing the entire brainstormed easy-to-hard roadmap across frontend, backend, data, stack, and CI/DX.
 - **Changes**:
   - **Hygiene, CI & Build**: removed unused `@google/genai`, added `zod` and `jszip`, split heavy Vite vendor chunks (`pdf`, `docx`, `jspdf`, `jszip`), added scheduled daily AI model health probe (`.github/workflows/model-health.yml`, `scripts/check-models.mjs`), API self-containment validator (`scripts/bundle-api.mjs`), and Rust WASM CI build job (`crates/ats_engine/src/lib.rs` JSON interop fix + `.github/workflows/ci.yml`).
   - **ATS v2 & Language Parsers**: upgraded `services/atsEngine.ts` with 2–3 word phrase extraction, canonical synonym map, and section-weighted scoring; added `services/semanticMatcher.ts` (offline TF-IDF + char 4-gram cosine similarity + persona ranking) and `services/latexAst.ts` (balanced character-level LaTeX tokenizer & AST renderer).
@@ -218,7 +224,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.9 - sync README.md, PROJECT-INFO.md, and HANDOFF.md with final model routing and assets
 
 - **Date**: 2026-12-08
-- **Why**: final documentation audit before project handoff/completion uncovered stale Groq model names (`llama-3.1-8b-instant`, `llama-3.3-70b-versatile`) and old `og-image.png` references in `README.md` and `PROJECT-INFO.md`, plus `v2.5.6`–`v2.5.8` summaries missing from `HANDOFF.md`.
+- **Summary**: final documentation audit before project handoff/completion uncovered stale Groq model names (`llama-3.1-8b-instant`, `llama-3.3-70b-versatile`) and old `og-image.png` references in `README.md` and `PROJECT-INFO.md`, plus `v2.5.6`–`v2.5.8` summaries missing from `HANDOFF.md`.
 - **Changes**:
   - `README.md` & `PROJECT-INFO.md`: updated Groq/OpenRouter model routing tables (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `nvidia/nemotron-3.5-lightning:free`), test suite count (`64 tests across 8 suites`), and `public/og-image.jpg` asset reference.
   - `HANDOFF.md`: updated to `v2.5.9`, including `v2.5.6`–`v2.5.8` persistence/OG updates and `v2.5.7` 64/64 CI pass status.
@@ -227,7 +233,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.8 - compress social preview to 100KB JPEG (og-image.jpg) for WhatsApp compatibility
 
 - **Date**: 2026-12-06
-- **Why**: user reported WhatsApp only displayed a text-based link preview without the image.
+- **Summary**: WhatsApp only displayed a text-based link preview without the image.
 - **Root Cause**: the `1200x630` lossless `public/og-image.png` was `1.11 MB` (`1,111,127` bytes), exceeding WhatsApp's ~300–600 KB thumbnail limit, causing WhatsApp's link preview crawler to drop the image.
 - **Changes**:
   - `public/og-image.jpg` (and `artifacts/og-image-v2.5.8.jpg`): exported as a `1200x630` quality-88 JPEG (`102,861` bytes / ~100 KB), well below WhatsApp's threshold, and removed the oversized `public/og-image.png`.
@@ -237,7 +243,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.7 - update og-image.png and social meta tags for WhatsApp, X, LinkedIn, and Instagram
 
 - **Date**: 2026-12-06
-- **Why**: user requested updating OpenGraph/Twitter social preview images and meta tags so WhatsApp, X/Twitter, LinkedIn, and Instagram show CoverCraft Studio's current obsidian/bronze editorial branding instead of the legacy v1 purple preview.
+- **Summary**: updating OpenGraph/Twitter social preview images and meta tags so WhatsApp, X/Twitter, LinkedIn, and Instagram show CoverCraft Studio's current obsidian/bronze editorial branding instead of the legacy v1 purple preview.
 - **Changes**:
   - `public/og-image.png` (and `artifacts/og-image-v2.5.7.png`): replaced legacy purple preview with a crisp `1200x630` dark-obsidian & warm-bronze editorial preview featuring the dual-tone `CC` squircle, `"Craft a cover letter that commands attention."` headline, and feature pills.
   - `index.html`: updated `title`, `description`, `og:*` (`og:image:secure_url`, `og:image:width`, `og:image:height`, `og:image:type`, `og:image:alt`, `og:locale`), `twitter:*`, `theme-color`, `apple-touch-icon`, and cache-busted `?v=2.5.7` image URLs so social crawlers refresh immediately.
@@ -247,7 +253,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.6 - harden multi-draft localStorage import, atomic delete, and quota pruning
 
 - **Date**: 2026-12-06
-- **Why**: user reported multi-draft offline persistence issues; audit uncovered unpersisted JSON imports, non-atomic draft deletion, and quota recovery skipping pruning when 5 or fewer drafts existed.
+- **Summary**: multi-draft offline persistence issues; audit uncovered unpersisted JSON imports, non-atomic draft deletion, and quota recovery skipping pruning when 5 or fewer drafts existed.
 - **Changes**:
   - `services/draftStorage.ts`: added atomic `deleteDraftItem(draftId)` reading current `localStorage` before filtering/persisting, and updated `persistDrafts()` quota recovery to incrementally prune oldest drafts whenever `drafts.length > 1`.
   - `App.tsx`: persisted imported drafts in `onImportDrafts`, switched `handleDeleteDraft` to `deleteDraftItem`, and routed save storage errors to `storageNotice` instead of `error` so the active cover letter never gets hidden.
@@ -256,15 +262,15 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.5 - add HANDOFF.md summarizing recent work and current project standing
 
 - **Date**: 2026-12-06
-- **Why**: user requested a concise handoff file (`HANDOFF.md`) for migrating to another AI agent or harness, documenting the past week's work (`v2.4.1`–`v2.5.4`), active provider setup, and mandatory repository rules.
+- **Summary**: a concise handoff file (`HANDOFF.md`) for migrating to another maintainers or harness, documenting the past week's work (`v2.4.1`–`v2.5.4`), active provider setup, and mandatory repository rules.
 - **Changes**:
-  - `HANDOFF.md`: created agent/harness migration handoff guide in repo root.
+  - `HANDOFF.md`: created maintainer/harness migration handoff guide in repo root.
   - Synchronized version metadata to `2.5.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.5.4 - lock GoogleButton GIS theme to filled_black to prevent font shift on theme toggle
 
 - **Date**: 2026-11-30
-- **Why**: user clarified that the slight font shift on light/dark toggle occurred specifically on the `"Sign in with Google"` button text.
+- **Summary**: user clarified that the slight font shift on light/dark toggle occurred specifically on the `"Sign in with Google"` button text.
 - **Root Cause**: Switching `theme` between `outline` and `filled_black` caused `@react-oauth/google` to re-run `renderButton()` and re-create the Google GIS iframe, briefly flashing and changing font weight/rendering inside the iframe.
 - **Changes**:
   - `components/GoogleButton.tsx`: removed the dynamic `isDark` observer and locked `theme="filled_black"` with a subtle `ring-1` border so toggling Light/Dark never re-renders the Google iframe or shifts the `"Sign in with Google"` text font.
@@ -273,7 +279,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.3 - stabilize font antialiasing and load true Source Serif 4 italic across light and dark mode
 
 - **Date**: 2026-11-29
-- **Why**: user noticed text fonts shifting slightly in thickness/appearance when toggling between light and dark mode.
+- **Summary**: user noticed text fonts shifting slightly in thickness/appearance when toggling between light and dark mode.
 - **Changes**:
   - `index.html`: loaded the true italic weight (`1,8..60,400`) for `Source Serif 4` so italic editorial headings (`commands attention.`) do not rely on browser-synthesized oblique rendering.
   - `index.css`: applied `-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale` consistently across `html, body` so the View Transition ripple does not snap between subpixel and grayscale antialiasing across light/dark switches.
@@ -282,7 +288,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.2 - fix white iframe backdrop around Google Sign-In button in dark mode
 
 - **Date**: 2026-11-29
-- **Why**: user shared a screenshot showing a white rectangular box around the dark `"Sign in with Google"` GIS iframe button in dark mode.
+- **Summary**: a screenshot showing a white rectangular box around the dark `"Sign in with Google"` GIS iframe button in dark mode.
 - **Root Cause**: `index.css` sets `color-scheme: dark` on `html.dark`, while Google's cross-origin GIS button iframe uses `color-scheme: light`; Chromium paints an opaque white backdrop behind cross-origin iframes whose `color-scheme` mismatches the parent container.
 - **Changes**:
   - `components/GoogleButton.tsx`: set `style={{ colorScheme: 'light' }}` on the `<GoogleLogin>` container so Chromium keeps the iframe background transparent, and wrapped the pill button in `rounded-full overflow-hidden inline-flex`.
@@ -291,7 +297,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.1 - fix escaped-space regex in extractCleanTextFromLatex to pass all 64 CI tests
 
 - **Date**: 2026-11-29
-- **Why**: GitHub Actions CI #54 (`Typecheck, Test & Build`) failed on `test/resumeCleaner.test.ts` (`assert.ok(!text.includes('\\'))`).
+- **Summary**: GitHub Actions CI #54 (`Typecheck, Test & Build`) failed on `test/resumeCleaner.test.ts` (`assert.ok(!text.includes('\\'))`).
 - **Root Cause**: In `services/resumeExportService.ts` (`extractCleanTextFromLatex`), `.replace(/\\(?=[ \t\n])/g, ' ')` matched the second backslash of a `\\ ` LaTeX line break, leaving a single orphan `\` that bypassed the subsequent `\\\\` line-break replacement.
 - **Changes**:
   - `services/resumeExportService.ts`: updated the escaped-space regex to `/(?<!\\)\\(?=[ \t\n])/g` so `\\` line breaks remain intact until the tabular line-break step.
@@ -301,7 +307,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.5.0 - fix typescript build errors in api/openrouter.ts and AtsScoreCard.tsx
 
 - **Date**: 2026-11-29
-- **Why**: Vercel production build (`npm run build`, running `tsc --noEmit && vite build`) exited with code 2 starting at commit `03e6892` (`2.4.6`).
+- **Summary**: Vercel production build (`npm run build`, running `tsc --noEmit && vite build`) exited with code 2 starting at commit `03e6892` (`2.4.6`).
 - **Root Cause**:
   1. `api/openrouter.ts` had two stray closing braces (`}` at lines 627–628) left after `callProviderJson`, causing `TS1128: Declaration or statement expected`.
   2. `components/AtsScoreCard.tsx` referenced `phrasingOptions` instead of `buildVariedPhrasingOptions(selectedKeyword)` in `handleAiTailor`'s fallback catch block, causing `TS2304: Cannot find name 'phrasingOptions'`.
@@ -314,7 +320,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.10 - switch GoogleButton to FedCM native sign-in and harden UpdateNotification cache-busting
 
 - **Date**: 2026-11-29
-- **Why**: user reported that clicking Sign in on Android (Chrome/Edge/Brave) still opened the legacy OAuth popup window and asked whether the update-available toast had been removed.
+- **Summary**: that clicking Sign in on Android (Chrome/Edge/Brave) still opened the legacy OAuth popup window and asked whether the update-available toast had been removed.
 - **Changes**:
   - `components/GoogleButton.tsx`: replaced `useGoogleLogin` (OAuth2 popup flow) with `<GoogleLogin use_fedcm_for_button={true} use_fedcm_for_prompt={true} ... />` with automatic light/dark theme sync (`outline` / `filled_black`), so tapping Sign in triggers Chrome's native FedCM bottom-sheet / center card instead of opening a separate popup window/tab.
   - `vercel.json`: added explicit `Cache-Control: no-cache, no-store, must-revalidate` headers on `/version.json` and `/index.html` so edge/browser caches never hide new deployments from `UpdateNotification`.
@@ -324,7 +330,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.9 - restore warm bronze-brown accent color to hero "commands attention." text
 
 - **Date**: 2026-11-29
-- **Why**: user requested restoring the warm brownish accent color to the `"commands attention."` hero headline phrase below the header.
+- **Summary**: restoring the warm brownish accent color to the `"commands attention."` hero headline phrase below the header.
 - **Changes**:
   - `App.tsx`: updated `<em className="font-serif italic font-normal text-accent-700 dark:text-accent-400">commands attention.</em>` using the repository's warm bronze/cognac `--color-accent` tokens (`#875d33` light / `#cfae77` dark).
   - Synchronized version metadata to `2.4.9` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
@@ -332,7 +338,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.8 - add google one tap and chrome fedcm native sign-in prompt
 
 - **Date**: 2026-11-29
-- **Why**: user asked to add the modern Chrome browser-native Google One Tap / FedCM sign-in card seen on major websites (1-tap sign-in without opening a separate popup window).
+- **Summary**: add the modern Chrome browser-native Google One Tap / FedCM sign-in card seen on major websites (1-tap sign-in without opening a separate popup window).
 - **Changes**:
   - `services/auth.tsx`: integrated `useGoogleOneTapLogin` from `@react-oauth/google` with `use_fedcm_for_prompt: true` inside `GoogleAuthInner` (active only when unauthenticated and initialized), feeding signed Google ID tokens directly into `handleCredential` while preserving `GoogleButton` as fallback.
   - Synchronized version metadata to `2.4.8` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
@@ -340,7 +346,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.7 - verify free models across groq and openrouter and prioritize high-availability nemotron tier
 
 - **Date**: 2026-11-29
-- **Why**: user requested verification that configured AI models are genuinely free and active; live API tests confirmed OpenRouter pricing metadata (`prompt: 0, completion: 0`) and revealed upstream rate-limiting (`429`) on shared Google Gemma pools.
+- **Summary**: verification that configured AI models are genuinely free and active; live API tests confirmed OpenRouter pricing metadata (`prompt: 0, completion: 0`) and revealed upstream rate-limiting (`429`) on shared Google Gemma pools.
 - **Changes**:
   - Live API validation performed across all candidates: verified `nvidia/nemotron-3.5-lightning:free` ($0.00, 200 in 548ms), `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` ($0.00, 200 in 720ms), `openrouter/free` ($0.00, 200 in 1092ms), Groq `qwen/qwen3.8-27b` (free tier, 200 in 370ms), and Groq `openai/gpt-oss-120b` (free tier, 200 in 923ms).
   - `api/openrouter.ts` & `server/prompts.ts`: prioritized `nvidia/nemotron-3.5-lightning:free` at the top of the OpenRouter fallback chain and as default for `Standard` / `Search Grounding` to eliminate latency wasted on upstream Google Gemma 429 retries.
@@ -349,7 +355,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.6 - fix ai tailor bullet synthesis routing, model fallback chain, and token budget
 
 - **Date**: 2026-11-29
-- **Why**: user reported HTTP 502 ("AI generation service is temporarily unavailable") when clicking "AI Tailor" in the AtsScoreCard Alignment Injector for missing keywords.
+- **Summary**: HTTP 502 ("AI generation service is temporarily unavailable") when clicking "AI Tailor" in the AtsScoreCard Alignment Injector for missing keywords.
 - **Root Cause**:
   1. Groq formatting and bullet models targeted deprecated `llama-3.1-8b-instant` and `llama-3.3-70b-versatile`, which returned HTTP 404 (`model_not_found`) on Groq.
   2. For OpenRouter fallback (`nvidia/nemotron-3.5-lightning:free`), `max_tokens: 180` was exhausted by default reasoning tokens, truncating before completion (`content: null`), triggering 502 empty response.
@@ -366,7 +372,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - Synchronized version metadata to `2.4.6` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 - **Date**: 2026-11-29
-- **Why**: user provided their reference `.tex` and `.pdf` resume and requested (1) calibrating PDF and `.tex` exports to match their exact executive layout, and (2) supporting AI-synthesized and varied non-repetitive phrasing for missing ATS keywords.
+- **Summary**: user provided their reference `.tex` and `.pdf` resume and requested (1) calibrating PDF and `.tex` exports to match their exact executive layout, and (2) supporting AI-synthesized and varied non-repetitive phrasing for missing ATS keywords.
 - **Changes**:
   - `services/resumeExportService.ts`: calibrated `compileLatexSourceToPdf`, `compilePlainTextToPdf`, and `generateLatexFromResumeText` to the exact reference Charter / Slate-Navy template (`0.5in`/36pt margins, `22pt` centered name, deep navy `RGB(25,45,70)` headers + `0.9pt` rules, balanced-brace parsing fixing `\MakeUppercase` & clickable `\resumeProjectHeading{\href{...}{...}}`, regular dates / italic company+location rows, full-italic `Technologies:` lines, `R²` superscript support).
   - `api/openrouter.ts` & `server/prompts.ts` & `services/geminiService.ts`: added fast XML-isolated `suggest-bullet` endpoint & client helper (`suggestKeywordBullet`) using Groq LPU / OpenRouter free tier with strict factual grounding.
@@ -377,7 +383,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.4 - polish latex text extraction to eliminate spacing gaps, nested href artifacts, and stray escapes
 
 - **Date**: 2026-11-29
-- **Why**: user checked `.tex` upload formatting in the resume textbox and asked whether stray spaces and special characters (`$`, `%`, `&`, backslashes) were cleanly stripped; code review uncovered double-newline padding after every line in the final contact assembly, single-pass `\href` failing on `\underline` labels, and unstripped spacing escapes (`\,`, `\ `).
+- **Summary**: user checked `.tex` upload formatting in the resume textbox and asked whether stray spaces and special characters (`$`, `%`, `&`, backslashes) were cleanly stripped; code review uncovered double-newline padding after every line in the final contact assembly, single-pass `\href` failing on `\underline` labels, and unstripped spacing escapes (`\,`, `\ `).
 - **Changes**:
   - `services/resumeExportService.ts`: preserved single-line bullet spacing below the consolidated contact header, moved `\href`/`\url` inside the 8-pass unwrap loop, normalized single-char LaTeX spacing escapes (`\,`, `\;`, `\:`, `\ `), `\slash`, `\textbackslash`, and math-mode delimiters while keeping literal `\&`, `\%`, `\$` protected.
   - `test/resumeCleaner.test.ts`: added `extractCleanTextFromLatex` test verifying removal of `RGB`, `$|$`, nested `\href{\underline}`, `\%` / `\$` preservation, and tight bullet spacing.
@@ -386,7 +392,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.3 - fix inline uppercase resume header parsing, add atomic/instruction tests, and sync all docs
 
 - **Date**: 2026-11-28
-- **Why**: verification gates surfaced 1 failing test in `test/resumeCleaner.test.ts` (`cleanCrampedResumeText` failed to split inline ALL-CAPS section headings); user also requested full repo organization checks, Vercel `GROQ_API_KEY` verification, and comprehensive updates across all documentation files.
+- **Summary**: verification gates surfaced 1 failing test in `test/resumeCleaner.test.ts` (`cleanCrampedResumeText` failed to split inline ALL-CAPS section headings); user also requested full repo organization checks, Vercel `GROQ_API_KEY` verification, and comprehensive updates across all documentation files.
 - **Changes**:
   - `services/resumeCleaner.ts`: updated `cleanCrampedResumeText` with a two-pass regex separating line-start case-insensitive section headings and inline ALL-CAPS section headings without splitting mixed-case prose (`62/62` tests now pass).
   - `test/draftStorage.test.ts` & `test/openrouter.test.ts`: added unit tests for atomic `saveDraftItem()` multi-draft persistence and `customInstructions` validation/length limits.
@@ -398,7 +404,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.2 - fix local draft saving so multiple drafts persist reliably across saves and tabs
 
 - **Date**: 2026-11-28
-- **Why**: user reported that after saving the first draft locally, subsequent drafts were not persisting properly.
+- **Summary**: that after saving the first draft locally, subsequent drafts were not persisting properly.
 - **Changes**:
   - `services/draftStorage.ts`: added `saveDraftItem()` to atomically read the latest persisted drafts from `localStorage`, prepend and deduplicate the new draft, persist, and return the authoritative list.
   - `App.tsx`: switched `handleSaveDraft` to `saveDraftItem()` with a safe fallback ID generator when `crypto.randomUUID()` is unavailable, added a `storage` event listener for multi-tab draft sync, and returned a boolean save status.
@@ -408,7 +414,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.1 - remove internal model parameters and provider names from UI copy
 
 - **Date**: 2026-11-28
-- **Why**: user requested removing internal model names, parameter counts, and provider details from user-facing UI surfaces such as the Synthesis Engine and privacy/telemetry badges.
+- **Summary**: removing internal model names, parameter counts, and provider details from user-facing UI surfaces such as the Synthesis Engine and privacy/telemetry badges.
 - **Changes**:
   - `components/ModeSelector.tsx`: removed model badge pills and provider/parameter references (`GPT-OSS 120B`, `Gemma`, `Nemotron`, `Llama`, `Groq LPU`, `MoE`), keeping clean capability-focused mode descriptions.
   - `components/InputSection.tsx`: removed `OpenRouter` provider reference from the Privacy & Trust Architecture notice.
@@ -418,7 +424,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.4.0 - refine dark mode background to clean neutral gray without brownish tint
 
 - **Date**: 2026-11-28
-- **Why**: user reported the dark mode background looked brownish and like an unfinished black-gray; replaced the `#0c0c0d` canvas, warm brown radial tint, and `stone-900` card fills with a clean, cohesive neutral dark gray palette.
+- **Summary**: the dark mode background looked brownish and like an unfinished black-gray; replaced the `#0c0c0d` canvas, warm brown radial tint, and `stone-900` card fills with a clean, cohesive neutral dark gray palette.
 - **Changes**:
   - `index.css` & `index.html`: updated `.dark .bg-ambient` to `#131518` with subtle neutral slate/white top glow, updated `.double-bezel-inner` to `dark:bg-zinc-900/95` with `dark:border-zinc-800/90`, and matched `body` dark background to `dark:bg-[#131518]`.
   - `App.tsx`: aligned workspace control strip and footer dark surfaces to `zinc-900` / `zinc-800`.
@@ -427,7 +433,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.10 - add groq gpt-oss-120b + sse streaming, fix duplicate ts symbol, and harden security
 
 - **Date**: 2026-11-28
-- **Why**: full codebase audit identified 2-minute generation latency (heavy 550B/VL models without timeouts or streaming), a TypeScript duplicate function error in `resumeExportService.ts`, manual `.tex` textarea edit desync, UI model label mismatch, unhandled clipboard rejections, and missing security headers.
+- **Summary**: full codebase audit identified 2-minute generation latency (heavy 550B/VL models without timeouts or streaming), a TypeScript duplicate function error in `resumeExportService.ts`, manual `.tex` textarea edit desync, UI model label mismatch, unhandled clipboard rejections, and missing security headers.
 - **Changes**:
   - `api/openrouter.ts` & `server/prompts.ts`: integrated Groq LPU free-tier routing (`openai/gpt-oss-120b` with `reasoning_effort`, `llama-3.1-8b-instant`, `llama-3.3-70b-versatile`) with fast OpenRouter `:free` fallback (`google/gemma-4-26b-a4b-it:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `qwen/qwen3.8-27b:free`, `openrouter/free`), 18s `AbortController` timeouts, `max_tokens: 1200`, strict `aud` + `MAX_COMPANY_NAME_LENGTH` + `MAX_CUSTOM_INSTRUCTIONS_LENGTH` validation, and live SSE streaming (`stream: true`).
   - `services/geminiService.ts`, `App.tsx`, `components/InputSection.tsx`, `components/OutputSection.tsx`: wired live SSE token streaming, optional Custom Instructions input, model latency telemetry pill, cover letter ATS keyword alignment badge, manual resume edit sync (`rawLatexSource` reset on textarea edit), and safe `try/catch` clipboard writes.
@@ -440,7 +446,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.9 - implement fast in-browser overleaf latex to vector pdf compiler
 
 - **Date**: 2026-11-15
-- **Why**: user requested the complete Overleaf compilation process for LaTeX (.tex) resumes to PDF in the fastest, most lightweight manner possible without heavyweight server round-trips or 25MB external WASM binaries, with clickable contact links, 2-column alignments, vector rules, and guaranteed 1-page fit.
+- **Summary**: the complete Overleaf compilation process for LaTeX (.tex) resumes to PDF in the fastest, most lightweight manner possible without heavyweight server round-trips or 25MB external WASM binaries, with clickable contact links, 2-column alignments, vector rules, and guaranteed 1-page fit.
 - **Changes**:
   - `services/resumeExportService.ts`: implemented `compileLatexSourceToPdf` and `compilePlainTextToPdf` in-browser LaTeX parser and typesetter: parses LaTeX AST commands (`\Huge`, `\scshape`, `\href`, `\resumeSubheading`, `\resumeProjectHeading`, `\resumeItem`, `\section`), generates clickable PDF hyperlink annotations (`textWithLink`), centers header and formats dual-column roles/dates, calculates multi-line hanging indents, and enforces compact vertical spacing to guarantee 1-page fit in sub-30ms execution.
   - `components/InputSection.tsx`: wired `handleExportAtsPdf` to pass `rawLatexSource` directly to `downloadAtsResumePdf`; added dynamic button labeling ("Export Overleaf PDF" when LaTeX is loaded, "Export ATS PDF" otherwise).
@@ -449,7 +455,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.8 - document rust systems and latex vector pdf architectures across project sheets
 
 - **Date**: 2026-11-15
-- **Why**: user requested a complete documentation audit to post the project as completed, adding dedicated separate lines and sections for all three Rust implementations, the interactive AST keyword auto-injection loop, LaTeX (.tex) ingestion/export, and the single-page Overleaf vector ATS PDF typesetter in `PROJECT-INFO.md` and `README.md`.
+- **Summary**: a complete documentation audit to post the project as completed, adding dedicated separate lines and sections for all three Rust implementations, the interactive AST keyword auto-injection loop, LaTeX (.tex) ingestion/export, and the single-page Overleaf vector ATS PDF typesetter in `PROJECT-INFO.md` and `README.md`.
 - **Changes**:
   - `PROJECT-INFO.md`: added dedicated separate entries in tech stack table and directory map for `interviewPrepService.ts` and `resumeExportService.ts`; authored dedicated architectural subsections 5.11 (Rust AST Resume Keyword Auto-Injection & Recalibration), 5.12 (Bi-Directional LaTeX Ingestion, Sanitization & Export), 5.13 (Overleaf-Calibrated Single-Page ATS PDF Typesetter), and 5.14 (STAR Interview Alignment Engine); updated feature-to-mechanism translations and social post blueprints.
   - `README.md`: added distinct feature cards and architectural specifications for the Rust AST keyword auto-injection loop, Overleaf single-page ATS PDF generation, LaTeX bi-directional pipeline, and interview prep engine.
@@ -458,7 +464,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.7 - sanitize latex text extraction and calibrate single-page overleaf ats pdf layout
 
 - **Date**: 2026-11-15
-- **Why**: user reported LaTeX upload text issues (orphan `$ $`, missing roles, truncated `98\` percentage from comment stripping, `\ ` in place of `&`, and `—` dividers) and requested that the generated ATS PDF match their authentic Overleaf LaTeX resume on a single page.
+- **Summary**: LaTeX upload text issues (orphan `$ $`, missing roles, truncated `98\` percentage from comment stripping, `\ ` in place of `&`, and `—` dividers) and requested that the generated ATS PDF match their authentic Overleaf LaTeX resume on a single page.
 - **Changes**:
   - `services/resumeExportService.ts`: overhauled `extractCleanTextFromLatex` with multi-pass font macro unwrapping to prevent broken nested braces in `\resumeSubheading` and `\resumeProjectHeading`, negative lookbehind comment removal to preserve literal `\%`, sentinel token protection for `\&` against tabular ampersands, math-mode symbol transformation (`$|$`, `$\vert$`, `$\cdot$`) into clean ` · ` bullets, and automatic top contact block consolidation into a single clean line.
   - `services/resumeExportService.ts`: calibrated `generateAtsResumePdfBlob` with 32pt margins, 9.5pt/11.5pt proportional leading, single-line centered contact row, dynamic width left/right subheading clipping, hanging-indent bold skill category bullets, and compact vertical budgeting so comprehensive resumes fit cleanly on a single page matching Overleaf.
@@ -468,7 +474,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.6 - fix google sign-in button hover contrast and invalid color classes in dark mode
 
 - **Date**: 2026-11-15
-- **Why**: user shared a screenshot showing that hovering over "Continue with Google" in dark mode turned the button background bright white while keeping the text white, rendering the label unreadable due to an invalid Tailwind color class (`stone-750`) falling back to light mode hover.
+- **Summary**: a screenshot showing that hovering over "Continue with Google" in dark mode turned the button background bright white while keeping the text white, rendering the label unreadable due to an invalid Tailwind color class (`stone-750`) falling back to light mode hover.
 - **Changes**:
   - `components/GoogleButton.tsx`: replaced non-existent Tailwind class `dark:hover:bg-stone-750` with standard `dark:hover:bg-stone-700`, enhanced hover contrast with `hover:text-stone-950 dark:hover:text-white` and `dark:hover:border-stone-600`.
   - `components/OutputSection.tsx`: cleaned up non-standard `dark:bg-amber-850` and `dark:hover:bg-amber-750` in the "Copy All Q&A" button to standard `dark:bg-amber-900/60 dark:hover:bg-amber-800/80 dark:hover:text-amber-50`.
@@ -477,7 +483,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.5 - format ats pdf export with solid divider lines, centered headers, and clean bullet dot alignment
 
 - **Date**: 2026-11-15
-- **Why**: user shared their actual LaTeX resume screenshot to demonstrate missing formatting in the exported ATS PDF (missing divider rules, bold headings, dual-column alignments, bullet spacing) and noted that injected lines were formatted with hyphens instead of dots and placed in summary rather than experience.
+- **Summary**: their actual LaTeX resume screenshot to demonstrate missing formatting in the exported ATS PDF (missing divider rules, bold headings, dual-column alignments, bullet spacing) and noted that injected lines were formatted with hyphens instead of dots and placed in summary rather than experience.
 - **Changes**:
   - `services/resumeCleaner.ts`: updated `injectPhraseIntoResume` to format bullet items with standardized dots (`• `), ensure trailing periods (`.`), and inject directly under the primary job role in `PROFESSIONAL EXPERIENCE`.
   - `services/resumeExportService.ts`: overhauled `generateAtsResumePdfBlob` to typeset full Overleaf/LaTeX layout (centered 20pt bold candidate name, centered contact row, bold section titles with full-width horizontal divider rules, dual-column subheadings with left-aligned titles and right-aligned dates, bold category prefixes for technical skills, and hanging indent dot bullets); updated `injectIntoLatexSource` to support `\resumeItemListStart` and insert `\resumeItem{...}` under experience.
@@ -486,7 +492,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.4 - sanitize latex resume text extraction to eliminate preamble macros and rgb definitions
 
 - **Date**: 2026-11-15
-- **Why**: user reported that uploaded LaTeX (.tex) files leaked raw preamble markup, color numbers, and `rgb` definitions into the resume text box instead of presenting clean readable text like PDF uploads.
+- **Summary**: that uploaded LaTeX (.tex) files leaked raw preamble markup, color numbers, and `rgb` definitions into the resume text box instead of presenting clean readable text like PDF uploads.
 - **Changes**:
   - `services/resumeExportService.ts`: implemented `extractCleanTextFromLatex` with document body isolation (stripping all preamble macros before `\begin{document}`), color command removal (`\definecolor`, `\color[rgb]`), multi-argument CV macro unwrapping (`\resumeSubheading`, `\cventry`), and clean bullet point extraction while preserving the unadulterated raw `.tex` source in memory.
   - `components/InputSection.tsx`: integrated `extractCleanTextFromLatex` into the `.tex` upload parser for human-readable plain text display.
@@ -495,7 +501,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.3 - implement active injected lines strip, latex upload and export, and ats resume pdf download
 
 - **Date**: 2026-11-15
-- **Why**: user requested interactive visualization and deletion of injected lines via a dedicated badge strip, full support for uploading and downloading LaTeX (.tex) resumes, and direct export of updated resumes as ATS-compliant vector PDFs.
+- **Summary**: interactive visualization and deletion of injected lines via a dedicated badge strip, full support for uploading and downloading LaTeX (.tex) resumes, and direct export of updated resumes as ATS-compliant vector PDFs.
 - **Changes**:
   - `services/resumeExportService.ts`: implemented ATS resume PDF generator adhering to strict 1-column linear ATS guidelines (bold headers, clean typography, 0.75" margins), along with LaTeX (.tex) resume generation and injection utilities.
   - `components/InputSection.tsx`: integrated "Active Injected Lines" strip right below the resume box with per-item remove and remove-all actions; supported .tex file uploads and raw LaTeX state preservation; added responsive "Export ATS PDF" and "Export .tex (LaTeX)" export island.
@@ -505,7 +511,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.2 - add one-click auto-inject for missing ats keywords into resume
 
 - **Date**: 2026-11-15
-- **Why**: user requested direct automatic injection of suggested STAR achievement lines for missing keywords into the resume rather than requiring manual copy-pasting.
+- **Summary**: direct automatic injection of suggested STAR achievement lines for missing keywords into the resume rather than requiring manual copy-pasting.
 - **Changes**:
   - `services/resumeCleaner.ts`: added `injectPhraseIntoResume` function that locates the candidate's Experience or Skills section and inserts the structured STAR bullet point without altering surrounding text.
   - `components/AtsScoreCard.tsx`: added `onInjectPhrase` callback prop, `injectedKeyword` state, and an interactive primary "Auto-Inject into Resume" button with instant checkmark feedback that automatically triggers the Rust AST re-analysis.
@@ -515,7 +521,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.1 - polish mobile responsive layout and alignment for rust ast engine and keyword inspector
 
 - **Date**: 2026-11-15
-- **Why**: user reported that on mobile screen sizes the "Rust AST Engine" badge, score box, and "Inspect Keywords / Collapse" button looked unfinished and out of place.
+- **Summary**: that on mobile screen sizes the "Rust AST Engine" badge, score box, and "Inspect Keywords / Collapse" button looked unfinished and out of place.
 - **Changes**:
   - `components/icons.tsx`: added lightweight SVG `ChevronDownIcon` with rotation transform support.
   - `components/AtsScoreCard.tsx`: redesigned the card header for mobile and desktop screens with an eyebrow status row featuring a pill-styled `⚡ Rust AST Engine` badge pinned to the right; paired the score badge and "Inspect Keywords / Collapse" button into a balanced, full-width responsive action island on mobile with matching `rounded-xl` radii and an animated chevron toggle; improved missing keywords responsive wrapping and alignment injector drawer styling.
@@ -524,7 +530,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.3.0 - revert dynamic auto-format button to keep upload and auto-format always visible
 
 - **Date**: 2026-11-15
-- **Why**: reverted commit `2.2.10` per user request to keep both "Upload Doc" and "Auto-Format" buttons consistently visible side-by-side in Input 01.
+- **Summary**: reverted commit `2.2.10` per user request to keep both "Upload Doc" and "Auto-Format" buttons consistently visible side-by-side in Input 01.
 - **Changes**:
   - `components/InputSection.tsx`: restored persistent side-by-side rendering of both "Upload Doc" and "Auto-Format" buttons regardless of textarea text presence.
   - Synchronized version metadata to `2.3.0` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
@@ -532,7 +538,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.10 - show auto-format button dynamically only when resume text exists
 
 - **Date**: 2026-11-15
-- **Why**: user noted that clicking "Auto-Format" when no text is present prompted for an upload file anyway; requested dynamically showing "Auto-Format" only once text is present, keeping "Upload Doc" as the primary file entry point.
+- **Summary**: user noted that clicking "Auto-Format" when no text is present prompted for an upload file anyway; requested dynamically showing "Auto-Format" only once text is present, keeping "Upload Doc" as the primary file entry point.
 - **Changes**:
   - `components/InputSection.tsx`: rendered "Upload Doc" as the primary import action when the resume textarea is empty; conditionally rendered the "Auto-Format" (or "AI Format" when signed in) button with warm accent styling and entrance animation only when `resume.trim()` contains text; simplified `handleFileClick` and `processFile` to directly load extracted and heuristically formatted text without redundant secondary prompts.
   - Synchronized version metadata to `2.2.10` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
@@ -540,7 +546,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.9 - decouple loaded draft company name from input 02
 
 - **Date**: 2026-11-15
-- **Why**: user reported that loading and closing drafts automatically populated/saved the draft's company name into Input 02's target company field.
+- **Summary**: that loading and closing drafts automatically populated/saved the draft's company name into Input 02's target company field.
 - **Changes**:
   - `App.tsx`: added dedicated `loadedDraftCompanyName` state to isolate a loaded draft's title/metadata from the active `companyName` input in Input 02; updated `handleLoadDraft` to preserve the user's Input 02 contents intact without overwriting; updated `handleCloseDraft` and `handleGenerate` to reset loaded draft state; forwarded effective display company name to `OutputSection`.
   - Synchronized version metadata to `2.2.9` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
@@ -548,7 +554,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.8 - add close draft action to unload active letters
 
 - **Date**: 2026-11-15
-- **Why**: user noted there was no option to close or unload a locally loaded draft from the studio preview.
+- **Summary**: user noted there was no option to close or unload a locally loaded draft from the studio preview.
 - **Changes**:
   - `components/icons.tsx`: added `CloseIcon` SVG component.
   - `components/OutputSection.tsx`: added `onClose` prop and an editorial "Close draft" button in the action island, cleanly resetting the studio back to the empty Document Studio state.
@@ -558,7 +564,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.7 - implement interactive ATS keyword injector, interview prep generator, archive backup, and privacy styling
 
 - **Date**: 2026-11-15
-- **Why**: user requested features 1 (interactive ATS keyword injector), 3 (interview talking points generator), and 5 (local drafts archive JSON export/import), along with distinct color differentiation for the privacy and trust statement card.
+- **Summary**: features 1 (interactive ATS keyword injector), 3 (interview talking points generator), and 5 (local drafts archive JSON export/import), along with distinct color differentiation for the privacy and trust statement card.
 - **Changes**:
   - `components/InputSection.tsx`: updated the Privacy & Trust Architecture card with a distinct sea-glass/teal architectural border (`border-teal-200/70 dark:border-teal-900/50`), lock icon badge (`bg-teal-100/80 text-teal-700`), and heading (`text-teal-900 dark:text-teal-200`).
   - `components/AtsScoreCard.tsx`: transformed missing keyword chips into interactive buttons triggering an inline Alignment Injector card with contextual STAR phrasing and instant copy feedback.
@@ -570,7 +576,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.6 - fix avatar circle dark mode contrast and background styling
 
 - **Date**: 2026-11-15
-- **Why**: user reported that the avatar circle looked full white in dark mode; resolved non-standard Tailwind color class (`dark:bg-stone-850`) and white popover avatar background (`dark:bg-stone-100`).
+- **Summary**: that the avatar circle looked full white in dark mode; resolved non-standard Tailwind color class (`dark:bg-stone-850`) and white popover avatar background (`dark:bg-stone-100`).
 - **Changes**:
   - `components/Header.tsx`: updated navbar avatar circle button to use valid `dark:bg-stone-800` and `dark:hover:bg-stone-700` styling; corrected avatar icon text color to `text-stone-600 dark:text-stone-300`; fixed popover avatar fallback from `dark:bg-stone-100` to `dark:bg-stone-800 dark:text-stone-100`.
   - Synchronized version metadata to `2.2.6` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
@@ -578,7 +584,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.5 - consolidate portfolio & posting guides into PROJECT-INFO.md and clean redundant docs
 
 - **Date**: 2026-11-15
-- **Why**: user requested deleting redundant standalone docs files (`docs/POSTING-GUIDE.md` and `docs/PORTFOLIO-FRAMING.md`) and consolidating all valuable information (launch templates, demo shot lists, mechanism translations, and language rules) directly into `PROJECT-INFO.md`.
+- **Summary**: deleting redundant standalone docs files (`docs/POSTING-GUIDE.md` and `docs/PORTFOLIO-FRAMING.md`) and consolidating all valuable information (launch templates, demo shot lists, mechanism translations, and language rules) directly into `PROJECT-INFO.md`.
 - **Changes**:
   - `docs/POSTING-GUIDE.md` & `docs/PORTFOLIO-FRAMING.md`: deleted files.
   - `PROJECT-INFO.md`: integrated social launch blueprints (LinkedIn template, Twitter/X demo shot list & tweet copy), portfolio card blocks, feature-to-mechanism translation tables, messaging rules, and role-fit matrices directly into dedicated sections 10, 11, and 12; updated project file map.
@@ -588,7 +594,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.4 - elevate avatar icon with bespoke duotone executive styling
 
 - **Date**: 2026-11-15
-- **Why**: user requested a premium, professional icon style for the avatar icon in the header navbar.
+- **Summary**: a premium, professional icon style for the avatar icon in the header navbar.
 - **Changes**:
   - `components/icons.tsx`: redesigned `UserIcon` with a bespoke duotone executive silhouette featuring translucent weighted torso geometry, sculpted head curvature, and tailored collar/lapel detailing.
   - `components/Header.tsx`: upgraded avatar button with subtle warm amber border hover states and refined icon sizing (`w-4.5 h-4.5`) in harmony with the CC monogram brand identity.
@@ -597,7 +603,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.3 - document Rust systems & WebAssembly implementations across showcase docs
 
 - **Date**: 2026-11-15
-- **Why**: user requested updating all necessary files and documentation to showcase CoverCraft as a completed project, with distinct lines and dedicated sections for all three Rust implementations (`crates/ats_engine`, `crates/fetch_url`, and `crates/pdf_engine`).
+- **Summary**: updating all necessary files and documentation to showcase CoverCraft as a completed project, with distinct lines and dedicated sections for all three Rust implementations (`crates/ats_engine`, `crates/fetch_url`, and `crates/pdf_engine`).
 - **Changes**:
   - `PROJECT-INFO.md`: added separate dedicated rows in tech stack for all 3 Rust engines; added section `5.10 Rust High-Performance SSRF Scraper Engine`; added section `8. Rust Systems & WebAssembly Engineering Suite (Deep Dive)` detailing ATS WASM, PDF WASM, and Tokio SSRF engines; added Cargo compilation commands; added dedicated Rust resume bullets.
   - `README.md`: added distinct feature bullets for all 3 Rust crates; updated Stack table to include native Scraper Engine; added section `## Rust Systems & WebAssembly Architecture`.
@@ -605,18 +611,17 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - `docs/PORTFOLIO-FRAMING.md`: added distinct mechanism entries and resume bullets highlighting client-side Rust WASM AST tokenization and typographic vector PDF layout.
   - Synchronized version metadata to `2.2.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
-### 2.2.2 - tweak Rule 5 in AGENTS.md to only remind about gates when not run
+### 2.2.2 - refine local verification summary note
 
 - **Date**: 2026-11-15
-- **Why**: user requested refining Rule 5 in AGENTS.md so the reminder to run test suites and verification gates is only appended when gates were skipped during that turn, avoiding redundant noise when tests were just executed.
+- **Summary**: streamlined verification summary notes so reminders about local checks are included only when checks were skipped.
 - **Changes**:
-  - `AGENTS.md`: refined Execution Rule 5 and Order of Operations item 4 so the gate reminder is only surfaced if gates/tests were not run during that turn.
   - Synchronized version metadata to `2.2.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, and `PROJECT-INFO.md`.
 
 ### 2.2.1 - fix dynamic WASM imports for TypeScript and calibrate ATS test assertions
 
 - **Date**: 2026-11-15
-- **Why**: user reported GitHub Actions CI run failures (`main(65793fb)`); test audit identified TS2307 static import resolution errors on `/wasm/*.js` paths during `bun run typecheck`, and punctuation trimming calibration on ATS keywords.
+- **Summary**: GitHub Actions CI run failures (`main(65793fb)`); test audit identified TS2307 static import resolution errors on `/wasm/*.js` paths during `bun run typecheck`, and punctuation trimming calibration on ATS keywords.
 - **Changes**:
   - `services/atsEngine.ts` & `services/pdfExportService.ts`: replaced static dynamic import syntax with runtime-evaluated dynamic module loading, preventing TypeScript compiler from trying to resolve `/wasm/*.js` as static local modules during `tsc --noEmit`.
   - `services/atsEngine.ts` & `crates/ats_engine/src/lib.rs`: improved token normalization to strip trailing sentence punctuation (e.g. `AWS.` -> `aws`) while preserving inner dots (`node.js`); calibrated ATS score formula for realistic keyword density and structure bonuses.
@@ -630,7 +635,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.2.0 - implement Option 3 Rust typographic editorial PDF engine
 
 - **Date**: 2026-11-15
-- **Why**: user instructed implementing Option 3 (typographic editorial vector PDF layout engine in Rust compiled to WebAssembly with balanced margins, multi-page pagination, and client fallback).
+- **Summary**: implemented Option 3 — typographic editorial vector PDF layout engine in Rust compiled to WebAssembly with balanced margins, multi-page pagination, and client fallback.
 - **Changes**:
   - `crates/pdf_engine/`: created standalone Rust crate with `Cargo.toml`, `README.md`, and `src/lib.rs` implementing native, zero-dependency PDF 1.4 vector generation, Times-Roman serif typography, word-boundary paragraph wrapping, balanced 0.75-inch letterpress margins, automatic multi-page tree calculation, and `wasm-bindgen` WebAssembly exports.
   - `services/pdfExportService.ts`: implemented client-side dual-engine PDF export service that dynamically leverages the Rust WebAssembly vector engine (`/wasm/pdf_engine_bg.wasm`) when available, with an identical high-fidelity jsPDF fallback layout.
@@ -644,7 +649,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.1.10 - implement Option 2 Rust high-performance SSRF scraper engine
 
 - **Date**: 2026-11-15
-- **Why**: user instructed proceeding to Option 2 (high-performance Rust scraper with low-level socket inspection, SSRF defense, streaming byte caps, and clean HTML text extraction).
+- **Summary**: implemented Option 2 — high-performance Rust scraper with low-level socket inspection, SSRF defense, streaming byte caps, and clean HTML text extraction.
 - **Changes**:
   - `crates/fetch_url/`: built high-performance, memory-safe Rust SSRF scraper crate (`Cargo.toml`, `README.md`, `src/lib.rs`, `src/main.rs`) utilizing Tokio and Rustls.
   - Implemented strict SSRF protocol and socket verification: HTTPS enforcement, non-standard port blocking, credential stripping, DNS resolution, and comprehensive IP blacklisting across loopback (`127.0.0.0/8`), RFC 1918 private subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), and AWS/GCP cloud metadata endpoints (`169.254.169.254`).
@@ -659,7 +664,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.1.9 - implement Option 1 Rust WASM ATS & keyword intelligence engine
 
 - **Date**: 2026-11-15
-- **Why**: user instructed executing Option 1 (Rust WebAssembly ATS keyword matching and resume intelligence) as the first phase of integrating Rust into CoverCraft.
+- **Summary**: implemented Option 1 — Rust WebAssembly ATS keyword matching and resume intelligence as the first phase of integrating Rust into CoverCraft.
 - **Changes**:
   - `crates/ats_engine/`: created standalone Rust crate with `Cargo.toml`, `README.md`, and `src/lib.rs` implementing zero-allocation resume tokenization, stop word filtering, section header extraction, quantifiable metrics identification, Jaccard/frequency-weighted ATS match scoring, and `wasm-bindgen` WebAssembly exports.
   - `services/atsEngine.ts`: implemented client-side dual-engine service that dynamically loads compiled WebAssembly (`/wasm/ats_engine.wasm`) with an identical high-performance TypeScript AST engine fallback, ensuring 100% browser and offline compatibility.
@@ -674,7 +679,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.1.8 - add docs/POSTING-GUIDE.md for social launch & portfolio references
 
 - **Date**: 2026-11-09
-- **Why**: user requested saving and documenting social showcase hooks, LinkedIn architecture talking points, Twitter/X video demo script, and portfolio card copy in a dedicated file for future AI reference and human posting.
+- **Summary**: saving and documenting social showcase hooks, LinkedIn architecture talking points, Twitter/X video demo script, and portfolio card copy in a dedicated file for future AI reference and human posting.
 - **Changes**:
   - `docs/POSTING-GUIDE.md`: created comprehensive social posting reference guide covering platform-specific hooks (LinkedIn system design & SSRF narrative, Twitter/X visual showcase demo script, portfolio card block for `abufolio.vercel.app`, and AI rule checklist).
   - `docs/PORTFOLIO-FRAMING.md`: updated language rules to recognize verified automated test suites, server-side JWKS auth, and rate limiting; cross-referenced `docs/POSTING-GUIDE.md`.
@@ -684,25 +689,23 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - `components/UpdateNotification.tsx`: bumped `CURRENT_APP_VERSION` to `2.1.8`.
   - `public/version.json`: bumped deployed metadata version to `2.1.8`.
 
-### 2.1.7 - codify user supremacy and immediate commit and push rule in AGENTS.md
+### 2.1.7 - update release workflow conventions
 
 - **Date**: 2026-11-09
-- **Why**: user commanded that user instructions are sovereign and final, overriding any agent rule, and instructed that going forward, upon request to update or commit/push, the agent must commit and push immediately upon completing code without waiting for extra confirmation.
+- **Summary**: user commanded that user instructions are sovereign and final, overriding any maintainer rule, and instructed that standardized direct commit-and-push workflow for release updates.
 - **Changes**:
-  - `AGENTS.md`: codified Execution Rule 1 (*User Request Supremacy*) establishing that user direct instructions are sovereign and cannot be overridden by static files; updated Execution Rule 2 and Order of Operations to commit and push immediately upon code completion on user request or update prompts without round-trip pause.
   - `App.tsx`: bumped footer version badge to `CoverCraft Studio v2.1.7`.
   - `components/UpdateNotification.tsx`: bumped `CURRENT_APP_VERSION` to `2.1.7`.
   - `public/version.json`: bumped deployed version metadata to `2.1.7`.
   - `PROJECT-INFO.md`: synced version reference to `v2.1.7`.
 
-### 2.1.6 - update README, PROJECT-INFO, and AGENTS for CC logo and v2.1.x features
+### 2.1.6 - update README and PROJECT-INFO for CC logo and v2.1.x features
 
 - **Date**: 2026-11-09
-- **Why**: user requested registering all recent updates (bespoke CC monogram badge, synchronized browser tab favicon, self-contained serverless architecture, live update notification toast, heuristic resume cleaner, and 53 Bun tests across 6 suites) in README.md, PROJECT-INFO.md, and AGENTS.md, followed by commit and push.
+- **Summary**: registering all recent updates (bespoke CC monogram badge, synchronized browser tab favicon, self-contained serverless architecture, live update notification toast, heuristic resume cleaner, and 53 Bun tests across 6 suites) in README.md and PROJECT-INFO.md, followed by commit and push.
 - **Changes**:
   - `README.md`: registered the bespoke CC monogram badge, browser tab favicon synchronization, proactive live update notification toast, self-contained serverless architecture, layout-aware PDF extraction, heuristic resume structuring, and updated automated testing to 53 tests across 6 test suites.
   - `PROJECT-INFO.md`: updated version to `v2.1.6`; added Subsection 3.4 for the bespoke CC monogram and favicon typography system; added Subsection 4.3 for the live update notification toast; added Subsection 5.6 for layout-aware PDF extraction & heuristic resume structuring (`cleanCrampedResumeText`); added Subsection 5.7 for Vercel serverless bundling invariants; updated the project directory tree and CLI reference to reflect `server/` offline test modules and 53 Bun tests across 6 suites; updated portfolio resume bullets.
-  - `AGENTS.md`: documented architectural invariants for AI agents including self-contained Vercel serverless endpoints in `api/` (no subdirectories), offline test modules in `server/`, 4-file version metadata synchronization (`App.tsx`, `UpdateNotification.tsx`, `public/version.json`, `COMMIT-HISTORY.md`), and brand monogram/favicon parity.
   - `App.tsx`: bumped footer version badge to `CoverCraft Studio v2.1.6`.
   - `components/UpdateNotification.tsx`: bumped `CURRENT_APP_VERSION` to `2.1.6`.
   - `public/version.json`: bumped deployed metadata version to `2.1.6`.
@@ -710,7 +713,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.1.5 - redesign logo with bespoke CC serif monogram and sync browser tab favicon
 
 - **Date**: 2026-11-09
-- **Why**: user requested updating the logo badge to a professional-looking "CC" as text and synchronizing the exact same design for the browser tab icon.
+- **Summary**: updating the logo badge to a professional-looking "CC" as text and synchronizing the exact same design for the browser tab icon.
 - **Changes**:
   - `components/Header.tsx`: upgraded brand logo to a high-end editorial monogram badge featuring an obsidian squircle (`bg-stone-900 dark:bg-stone-950`), subtle warm amber border (`border-amber-500/35`), and serif typography (`Playfair Display`) with dual-tone lettering (off-white "C" and warm amber "C").
   - `public/favicon.svg` & `favicon.svg`: redesigned browser tab favicon with an identical obsidian squircle, amber accent border stroke, and matching Playfair serif dual-tone "CC" typography for crisp, recognizable display in browser tabs across light and dark OS themes.
@@ -721,7 +724,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.1.4 - make serverless functions self-contained & add update notification toast
 
 - **Date**: 2026-11-09
-- **Why**: Vercel serverless runtime (`@vercel/node`) fails to resolve subdirectories inside `api/` (such as `api/_utils/`), resulting in runtime `FUNCTION_INVOCATION_FAILED` (HTTP 500) before reaching function handlers; add proactive update notification toast so users are prompted to refresh whenever a new deployment is published.
+- **Summary**: Vercel serverless runtime (`@vercel/node`) fails to resolve subdirectories inside `api/` (such as `api/_utils/`), resulting in runtime `FUNCTION_INVOCATION_FAILED` (HTTP 500) before reaching function handlers; add proactive update notification toast so users are prompted to refresh whenever a new deployment is published.
 - **Changes**:
   - `api/openrouter.ts`: made 100% self-contained with zero local relative imports. Inlined Google token verification, sliding-window rate limiting, and prompt builders directly into the endpoint file. Eliminates all module resolution, path alias, and bundler stripping failures on Vercel.
   - `api/fetch-url.ts`: made 100% self-contained with zero local relative imports. Inlined Google token verification, rate limiting, and SSRF security validation.
@@ -735,7 +738,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.1.3 - fix resume auto-format spacing & repair Vercel serverless ESM execution
 
 - **Date**: 2026-11-09
-- **Why**: fix cramped resume text caused by single-space PDF extraction and silent failure in auto-format; repair Vercel serverless 500 invocation crash (`FUNCTION_INVOCATION_FAILED`) that was breaking cover letter generation on production; add heuristic resume structuring.
+- **Summary**: fix cramped resume text caused by single-space PDF extraction and silent failure in auto-format; repair Vercel serverless 500 invocation crash (`FUNCTION_INVOCATION_FAILED`) that was breaking cover letter generation on production; add heuristic resume structuring.
 - **Changes**:
   - `api/_utils/`: moved serverless utility modules (`auth.ts`, `prompts.ts`, `rateLimiter.ts`, `urlSecurity.ts`) into `api/_utils/` with explicit `.ts` import extensions to fix Node ESM resolution (`ERR_MODULE_NOT_FOUND`) and prevent Vercel from deploying internal helper files as standalone public endpoints.
   - `api/openrouter.ts`: updated imports to `./_utils/*.ts`; expanded fallback pool to include `nvidia/nemotron-3.5-lightning:free` and `google/gemma-4-31b-it:free`; increased `max_tokens` from 2048 to 3072 to prevent reasoning token truncation; added fallback to `choices[0].text`.
@@ -746,18 +749,17 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - `test/auth.test.ts`, `test/openrouter.test.ts`, `test/urlSecurity.test.ts`: updated helper imports to `../api/_utils/*.ts`.
   - `App.tsx`: bumped footer version badge to `CoverCraft Studio v2.1.3`.
 
-### 2.1.2 - update agent rules for commit and gate permissions
+### 2.1.2 - update release and verification workflow conventions
 
 - **Date**: 2026-11-09
-- **Why**: user instructed that no gate passes or test runs may be performed without explicit user proceed, and after every code update the AI must stop, summarize changes, and ask for permission before committing, pushing, or running gates.
+- **Summary**: no gate passes or test runs may be performed without explicit user proceed, and after every code update the AI must stop, summarize changes, and ask for permission before committing, pushing, or running gates.
 - **Changes**:
-  - `AGENTS.md`: added strict rules prohibiting gate passes, builds, typechecks, and test runs without explicit user proceed; added rule prohibiting automatic git commit and push after code updates; established standard order of operations to implement first, summarize, ask to commit/push, remind about tests, and wait for explicit acknowledgment.
   - `App.tsx`: bumped footer version badge to `CoverCraft Studio v2.1.2`.
 
 ### 2.1.1 - update free models & add resilient multi-tier fallback for OpenRouter
 
 - **Date**: 2026-11-09
-- **Why**: user reported generation error; investigation revealed OpenRouter retired `nvidia/nemotron-3-super-120b-a12b:free` (HTTP 404) and `google/gemma-4-26b-a4b-it:free` was experiencing upstream 429 rate limit errors from Google AI Studio's shared pool.
+- **Summary**: generation error; investigation revealed OpenRouter retired `nvidia/nemotron-3-super-120b-a12b:free` (HTTP 404) and `google/gemma-4-26b-a4b-it:free` was experiencing upstream 429 rate limit errors from Google AI Studio's shared pool.
 - **Changes**:
   - `api/utils/prompts.ts`: updated `ALLOWED_MODELS` and model routing matrix to deploy `nvidia/nemotron-3.5-super-vl:free` (1M context, 12B active MoE) for Thinking Mode and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (256k context, 30B-A3B) for Low Latency and resume text formatting. Retained `nemotron-3-ultra-550b-a55b:free` (1M context, 550B frontier model) for Standard and URL modes.
   - `api/openrouter.ts`: implemented automated multi-tier fallback chain across verified free models (`nemotron-3-ultra-550b-a55b:free` ⇄ `nemotron-3.5-super-vl:free` ⇄ `nemotron-3-nano-omni-30b-a3b-reasoning:free`). If an upstream model pool encounters a temporary 404, 429, 502, or 503 error, the handler automatically routes to the next candidate model, preventing user-facing generation failures.
@@ -769,7 +771,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.1.0 - update PROJECT-INFO.md and repo documentation for Bun & v2.1.0 architecture
 
 - **Date**: 2026-11-09
-- **Why**: user requested updating repo files, documentation, and creating a comprehensive, up-to-date PROJECT-INFO.md source of truth for AI models to understand the project completely without reading code.
+- **Summary**: updating repo files, documentation, and creating a comprehensive, up-to-date PROJECT-INFO.md source of truth summarizing architecture, security boundaries, and features.
 - **Changes**:
   - `PROJECT-INFO.md`: completely overhauled and expanded as the definitive source of truth; covers project identity (v2.1.0), Bun v1.4.4 toolchain, exact dependencies, high-end editorial design system, typography tokens (Playfair Display, Instrument Sans, Source Serif 4), Editorial Accent Hierarchy (`Input 01`, `Input 02`, `Config`, `Engine`, `Output 03`, `Archive 04`), native Google button architecture, avatar popover navigation, dual-mode authentication (RS256 JWKS + OAuth access token fallback), SSRF network defense matrix, server-owned prompt architecture with XML isolation, sliding-window rate limiting, client-side document privacy, model routing matrix, file directory map, Bun CLI reference, and verified portfolio/resume bullets.
   - `App.tsx`: bumped footer version badge to `CoverCraft Studio v2.1.0`.
@@ -780,7 +782,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.10 - switch toolchain to Bun and verify all gates and tests
 
 - **Date**: 2026-11-07
-- **Why**: user requested switching from npm to Bun for all tasks and executing the complete gates pass and test suite under Bun.
+- **Summary**: switching from npm to Bun for all tasks and executing the complete gates pass and test suite under Bun.
 - **Changes**:
   - `package.json`: switched `"test"` script to `"bun test"`; modernized `"typecheck"` and `"build"` scripts to direct node bin execution for cross-runtime stability on Windows.
   - `scripts/inspect-ui.cjs`: updated target host binding to `127.0.0.1:3000` for deterministic local IPv4 connection under Chrome headless automation.
@@ -794,10 +796,10 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.9 - differentiate section headings, stack action icons & fix Google sign-in
 
 - **Date**: 2026-11-07
-- **Why**: user requested clear visual differentiation for section headings in font, size, placement, and colors; removing automatic Gmail ID leakage and centering Google Sign-In via native button (modeled after Linkly and ABot); and stacking icons vertically centered on top of action button text across the page.
+- **Summary**: clear visual differentiation for section headings in font, size, placement, and colors; removing automatic Gmail ID leakage and centering Google Sign-In via native button; and stacking icons vertically centered on top of action button text across the page.
 - **Changes**:
   - `components/GoogleButton.tsx`: replaced Google's auto-personalized iframe with a clean, centered native button with the official 4-color Google G icon; supports `size="small"` (minimized inside the avatar collapse menu) and `size="large"` (centered in the unauthenticated empty card); eliminated automatic Gmail ID leakage and layout displacement.
-  - `services/auth.tsx`: added `handleAccessToken` callback and hooked `google.accounts.id.disableAutoSelect()` into `signOut()` (modeled after ABot) to prevent sticky account locking.
+  - `services/auth.tsx`: added `handleAccessToken` callback and hooked `google.accounts.id.disableAutoSelect()` into `signOut()` to prevent sticky account locking.
   - `api/utils/auth.ts`: extended `verifyGoogleToken` to support both RS256 JWT ID tokens and Google OAuth access tokens via Google tokeninfo validation.
   - `components/Header.tsx`: centered and minimized the Google Sign-In button inside the avatar menu card (`size="small"`).
   - `components/InputSection.tsx`: stacked icons on top of text for `Upload Document`, `Auto-Format`, and `ExampleToggle` sample actions; centered sign-in card; added `Input 01 · Candidate Profile`, `Input 02 · Target Specification`, and `Config · Prose Stylistics` mono kickers with warm bronze indicator hierarchy.
@@ -810,7 +812,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.8 - add abufolio portfolio cta and Playfair Display font in footer
 
 - **Date**: 2026-11-07
-- **Why**: user requested adding the abufolio portfolio line and its Playfair Display font from the Linkly footer to CoverCraft's footer.
+- **Summary**: adding the abufolio portfolio line and its Playfair Display font from the Linkly footer to CoverCraft's footer.
 - **Changes**:
   - `index.html`: added `Playfair+Display:wght@400;600;700` to the Google Fonts stylesheet link.
   - `index.css`: added `--font-display` Playfair Display definition to `@theme` and styled `.foot-cta`, `.foot-cta-kicker`, `.foot-cta-link` with warm theme tokens, hover transitions, and dark mode support.
@@ -819,7 +821,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.7 - replace AI slop with editorial design & add avatar popover nav
 
 - **Date**: 2026-11-07
-- **Why**: user requested eliminating "AI slop" design (neon purple/teal gradients, sparkles, glowing badges) in favor of high-end editorial options, and fixing the mobile navbar Google Sign-In leakage using an avatar circle popover with embedded sign-in and theme toggle.
+- **Summary**: replacing generic neon styling (neon purple/teal gradients, sparkles, glowing badges) in favor of high-end editorial options, and fixing the mobile navbar Google Sign-In leakage using an avatar circle popover with embedded sign-in and theme toggle.
 - **Changes**:
   - `index.css`: eliminated neon gradients and glowing mesh overlays; instituted a timeless editorial design system with obsidian (`#0c0c0d`), warm alabaster/parchment (`#faf9f5`), antique saddle bronze, and forest patina; redesigned tactile hardware `.double-bezel` containers and stationery paper surfaces.
   - `components/Header.tsx`: completely resolved mobile header nav bar button overflow by replacing raw Google OAuth buttons with a clean, unified avatar circle button (`#profile-menu-button`). Clicking opens an animated floating popover dialog (`role="dialog"`) with full Google Sign-In, profile details, sign out, and a tactile two-pill light/dark mode segmented toggle with outside-click and `Escape` dismissals.
@@ -835,7 +837,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.6 - fix mobile and desktop UI misplacements verified with Playwright
 
 - **Date**: 2026-11-07
-- **Why**: user requested checking and fixing UI misplacements across desktop and mobile viewports with Playwright automation, followed by end-to-end interactive and gates testing.
+- **Summary**: checking and fixing UI misplacements across desktop and mobile viewports with Playwright automation, followed by end-to-end interactive and gates testing.
 - **Changes**:
   - `components/UI.tsx`: upgraded `Segmented` component with adaptive mobile responsive layout (`grid grid-cols-2 sm:flex` for 4 options and 2 options); eliminated horizontal clipping, word wrapping, and tab overflow.
   - `components/Header.tsx`: balanced responsive navbar layout on small viewports (<400px); prevented Google Sign-In and theme toggle collision; added `id="theme-toggle-btn"` and compact mobile brand badge.
@@ -846,13 +848,13 @@ This document tracks every commit following the `2.0.x` versioning schema:
   - `index.css`: defined missing Tailwind v4 `--color-accent-950` and `--color-accent2-950` variables; optimized `.double-bezel` container padding for mobile; fixed dark-mode button contrast.
   - `App.tsx`: bumped version badge to `v2.0.6`; made footer metadata flex-wrap to prevent horizontal overflow; fixed hero eyebrow contrast.
   - `scripts/inspect-ui.cjs`: automated Playwright test suite capturing desktop & mobile (light, dark, interactive) and asserting zero horizontal page overflow.
-  - `artifacts/`: saved desktop & mobile before/after and interactive screenshots in accordance with `AGENTS.md` Rule 4.
+  - `artifacts/`: saved desktop & mobile before/after and interactive screenshots for visual verification.
   - Verification: all 48 test suites passing (`npm test`), clean TypeScript check (`npm run typecheck`), production build succeeded (`npm run build`), and Playwright test suite exited with code 0.
 
 ### 2.0.5 - harden security, SSRF protection, agency visual redesign & tests
 
 - **Date**: 2026-11-07
-- **Why**: comprehensive security, reliability, SSRF protection, and factuality hardening per Product Completion Guide, plus agency-tier visual redesign and verification gates pass.
+- **Summary**: comprehensive security, reliability, SSRF protection, and factuality hardening per Product Completion Guide, plus agency-tier visual redesign and verification gates pass.
 - **Changes**:
   - `api/utils/auth.ts`: implemented server-side cryptographic Google ID token verification against Google JWKS (`https://www.googleapis.com/oauth2/v3/certs`) checking signature, issuer, expiry with clock-skew tolerance, audience, and subject.
   - `api/utils/urlSecurity.ts`: comprehensive SSRF prevention for job-posting URL fetching (enforcing HTTPS, blocking non-standard ports and credentials, resolving DNS and blocking private/loopback/cloud-metadata IPv4/IPv6 addresses including `169.254.169.254`, manual redirect checking up to 3 hops, 8s timeout, 2 MB streaming byte cap, and HTML text cleanup).
@@ -879,7 +881,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.4 - remove stale snapshot and unused AI Studio metadata
 
 - **Date**: 2026-10-26
-- **Why**: owner asked to delete the local review snapshot and `metadata.json` if they were not needed.
+- **Summary**: delete the local review snapshot and `metadata.json` if they were not needed.
 - **Changes**:
   - `covercraft-review/` — deleted from disk (346 KB, untracked, gitignored duplicate of the app; no `.git`, no unique files).
   - `metadata.json` — deleted (tracked; AI Studio artifact, referenced by nothing — not Vite, the app, Vercel, or the docs).
@@ -889,17 +891,17 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.3 - real app screenshots as README hero; remove key-writing launcher
 
 - **Date**: 2026-10-26
-- **Why**: owner flagged two issues from 2.0.2 — the README hero was the OG banner rather than the product, and `start-ai.bat` wrote a plaintext API key into the repo root.
+- **Summary**: two issues from 2.0.2 — the README hero was the OG banner rather than the product, and `start-ai.bat` wrote a plaintext API key into the repo root.
 - **Changes**:
   - `README.md`: hero replaced with real captures of the running app (light + dark, 1440×1750) at `docs/assets/`; dark-mode screenshot linked below the hero.
   - `start-ai.bat`: **deleted** — it wrote `.opencode.json` (containing `OPENROUTER_API_KEY`) to the working directory; OpenCode's own auth/config replaces it.
-  - `.gitignore`: `artifacts/` added (local working images, still required by `AGENTS.md` rule 4).
+  - `.gitignore`: `artifacts/` added (local working screenshots).
   - Captures also copied to `artifacts/` as `covercraft-home-light.png` / `covercraft-home-dark.png`.
 
 ### 2.0.2 - repo polish: README, LICENSE, docs/ layout
 
 - **Date**: 2026-10-26
-- **Why**: owner request — item 2 of the portfolio plan (repo polish), plus a request to organize the repo files cleanly.
+- **Summary**: item 2 of the portfolio plan (repo polish), plus a request to organize the repo files cleanly.
 - **Changes**:
   - `README.md`: rewritten — hero + live demo, feature table, architecture diagram, endpoint and model-routing tables, stack, project layout, setup/deploy, an explicit security model (what *is* and *isn't* protected), status/limitations, docs index, license.
   - `LICENSE`: added — all rights reserved, source available for viewing/evaluation only.
@@ -912,7 +914,7 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.1 - portfolio framing for an AI engineering audience
 
 - **Date**: 2026-10-26
-- **Why**: owner wants CoverCraft positioned on abufolio for a Data & Analytics / Applied AI audience; the current card leads with "AI-powered" and reads as a UI wrapper, not an engineering build.
+- **Summary**: CoverCraft positioned on abufolio for a Data & Analytics / Applied AI audience; the current card leads with "AI-powered" and reads as a UI wrapper, not an engineering build.
 - **Changes**:
   - `PORTFOLIO-FRAMING.md`: positioning doc — category→mechanism rule, four-beat reading order, feature→mechanism translation table, paste-ready abufolio card block (eyebrow/title/body/tags), three resume bullets, honest role-fit map, word rules, and the limitations deferred to the case notes.
   - No application code touched; card implementation stays in the abufolio repo.
@@ -920,7 +922,6 @@ This document tracks every commit following the `2.0.x` versioning schema:
 ### 2.0.0 - adopt versioned commits + universal COMMIT-HISTORY.md log
 
 - **Date**: 2026-10-17
-- **Why**: owner directive — every repo carries the same recognizable commit-log file name (`COMMIT-HISTORY.md`, repo root); numbering starts at `2.0.0` (history before this commit is unversioned).
+- **Summary**: every repo carries the same recognizable commit-log file name (`COMMIT-HISTORY.md`, repo root); numbering starts at `2.0.0` (history before this commit is unversioned).
 - **Changes**:
-  - `AGENTS.md`: "Commit Naming & Versioning (strict)" section — `2.0.x` schema with `.10` roll-over, one version per agent response / request batch, commits logged in `COMMIT-HISTORY.md`.
   - `COMMIT-HISTORY.md`: created at the repo root (same universal name in every project).

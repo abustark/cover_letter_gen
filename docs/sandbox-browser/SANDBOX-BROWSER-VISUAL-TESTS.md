@@ -1,6 +1,6 @@
 # Sandbox Real-Browser Setup — Chromium Visual Tests (No CDN Required)
 
-> **What this is:** step-by-step instructions + the exact code for running a **real Chromium browser inside the Arena sandbox** — the thing that looked impossible because the Playwright CDN is blocked.
+> **What this is:** step-by-step instructions + the exact code for running a **real Chromium browser inside a restricted Linux sandbox** — without needing the Playwright CDN.
 >
 > **The code that uses this:** `tools/visual-check.js` (run via `npm run visual`)
 > **Proven working:** 2026-09-21 · commit `3293941` (v2.0.22) · first run 15/15 PASS
@@ -101,20 +101,20 @@ LD_LIBRARY_PATH=/tmp/al2023-libs/lib FONTCONFIG_PATH=/tmp/fonts node your-script
 
 ---
 
-## Running ABot's visual checks
+## Running visual checks
 
 ```bash
-# terminal 1 — the app (placeholder .env is fine; visuals mock Firebase client-side)
+# terminal 1 — the app (placeholder .env is fine; visuals mock client-side auth)
 node server.js
 
 # terminal 2 — the real-browser suite (mobile 375×812 + desktop 1280×800)
 npm run visual         # Linux sandbox: @sparticuz/chromium + its extracted libs
 npm run visual:local   # dev machine (Windows/macOS): uses installed Chrome/Edge
 # or point it at a specific binary:
-ABOT_CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe" node tools/visual-check.js
+CHROME_PATH="C:\Program Files\Google\Chrome\Application\chrome.exe" node tools/visual-check.js
 ```
 
-**Browser policy — LOCAL FIRST:** the tool resolves a browser in this order: `ABOT_CHROME` → a
+**Browser policy — LOCAL FIRST:** the tool resolves a browser in this order: `CHROME_PATH` → a
 **locally installed Chrome/Edge** (Windows/macOS/Linux paths) → `@sparticuz/chromium`
 **only as a fallback when no local browser exists** (Safari can't be automated — use installed
 Chrome/Edge on macOS). It also **blocks every non-localhost request**:
@@ -141,8 +141,8 @@ What it does (see `tools/visual-check.js`):
 
 ---
 
-## History / credits
+## History
 
-- Idea + insistence: **the owner** ("can't you write a script to run a browser inbuilt for you?") after the sandbox's Playwright CDN block was twice declared unfixable. They were right that a path existed.
-- First working launch + ABot integration (`tools/visual-check.js`, 15/15 PASS at mobile+desktop): v2.0.22, commit `3293941`.
-- Evidence screenshots: `docs/audits/visual-mobile-error.png` (the money shot — single send button, error card rendering), `visual-desktop-full.png` (full shell), and 4 more.
+- Added as an in-repo Chromium launcher after encountering blocked Playwright CDN downloads in restricted Linux environments.
+- Verified with 15/15 PASS across mobile and desktop viewports (`tools/visual-check.js`).
+- Saves full, composer, and error-state screenshots to `docs/audits/`.

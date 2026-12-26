@@ -1,6 +1,6 @@
 # CoverCraft — Project Info Sheet (Definitive Source of Truth)
 
-> **Purpose:** Every architectural fact, security contract, design specification, and technical parameter an AI model (or developer) needs to completely understand CoverCraft without reading the underlying code. Generate all portfolio summaries, resume bullets, and technical assessments strictly from these facts; do not invent beyond them.
+> **Purpose:** Complete architectural specification, security contract, design system, and technical reference for CoverCraft. Every portfolio summary, resume bullet, and technical overview maps strictly to the verified facts below.
 
 ---
 
@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.7.5** (Production release, December 2026) |
+| Current Version | **v2.7.6** (Production release, December 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -71,7 +71,7 @@ CoverCraft combines high-contrast editorial typography with tactile neutral dark
 ### 3.1 Design Palette & Theme Tokens (iOS 26/27 Liquid Glass + Editorial Stationery)
 - **Neutral Dark Gray Mode (`#101216` / `dark:bg-zinc-900`):** Cohesive neutral slate/zinc dark canvas with multi-point atmospheric ambient radial glows (`.bg-ambient`) so translucent frosted surfaces retain subtle chromatic depth.
 - **Warm Alabaster Light Mode (`#faf9f5`):** High-grade stationery paper tone reminiscent of physical letterpress paper.
-- **Liquid Glass Floating Surfaces (`.liquid-glass`, `.liquid-glass-lens`, `.liquid-glass-subtle`):** True translucent iOS 26/27 Liquid Glass (Telegram, X, Threads, and ABot-inspired) defined inside `@layer components` so Tailwind utility borders/shadows always override cleanly: ultra-translucent light tints (`0.26–0.46` alpha) and Smoked Obsidian dark tints (`0.28–0.40` alpha, `brightness(0.92) contrast(1.08) saturate(2.0)`), centered top-edge gleam (`radial-gradient(58% 2px at 50% 0%)`), `conic-gradient` `::before` specular rim (`mask-composite: exclude`), `::after` bottom caustic sheen, scroll-reactive `[data-scrolled="true"]` frosting, decoupled fixed header pill + sibling `.header-blur-veil` two-tier progressive scroll-edge blur (`22px` + `9px` masked gradient), and progressive Chromium-only SVG SDF rounded-pill bevel refraction (`services/liquidGlass.ts`, `colorInterpolationFilters="sRGB"`). Decoupled backdrop roots ensure the Header popover, modals, `ModeSelector`, `StepProgressRail`, and Focus View genuinely blur live content behind them, with full `@supports not (backdrop-filter)`, `prefers-reduced-transparency`, and `prefers-reduced-motion` fallbacks.
+- **Liquid Glass Floating Surfaces (`.liquid-glass`, `.liquid-glass-lens`, `.liquid-glass-subtle`):** True translucent iOS 26/27 Liquid Glass (Telegram, X, and Threads-inspired) defined inside `@layer components` so Tailwind utility borders/shadows always override cleanly: ultra-translucent light tints (`0.26–0.46` alpha) and Smoked Obsidian dark tints (`0.28–0.40` alpha, `brightness(0.92) contrast(1.08) saturate(2.0)`), centered top-edge gleam (`radial-gradient(58% 2px at 50% 0%)`), `conic-gradient` `::before` specular rim (`mask-composite: exclude`), `::after` bottom caustic sheen, scroll-reactive `[data-scrolled="true"]` frosting, decoupled fixed header pill + sibling `.header-blur-veil` two-tier progressive scroll-edge blur (`22px` + `9px` masked gradient), and progressive Chromium-only SVG SDF rounded-pill bevel refraction (`services/liquidGlass.ts`, `colorInterpolationFilters="sRGB"`). Decoupled backdrop roots ensure the Header popover, modals, `ModeSelector`, `StepProgressRail`, and Focus View genuinely blur live content behind them, with full `@supports not (backdrop-filter)`, `prefers-reduced-transparency`, and `prefers-reduced-motion` fallbacks.
 - **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Translucent hardware-framed containers (`bg-white/62 dark:bg-zinc-900/48`) with specular rims enclosing crisp high-contrast form fields and document views.
 - **Stationery Paper Sheet (`.doc-surface-card` & `.paper-grain`):** Realistic letterpress paper profile with warm cotton grain (light mode), drop shadow, subtle hairline rules, `tabular-nums` alignment, and pre-token `.skeleton-shimmer` bars.
 - **View Transition Waves:** Seamless theme toggle transitions utilizing the browser `document.startViewTransition()` API with a concentric coordinate origin (`--theme-x`, `--theme-y`) and a CSS ripple fallback.
@@ -433,7 +433,7 @@ cover_letter_gen/
 ├── vercel.json                    # Vercel function maxDuration, CSP, and HTTP security headers
 ├── vite-env.d.ts                  # Vite client type declarations
 ├── vite.config.ts                 # Vite config with dev-server API proxy & split vendor chunks
-├── AGENTS.md                      # Mandatory AI agent operational rules & versioning
+├── UI-DESIGN-LANGUAGE.md          # Injectable Liquid Glass & editorial design system reference
 ├── COMMIT-HISTORY.md              # Exhaustive chronological commit history & version log
 ├── LICENSE                        # Copyright license
 ├── PROJECT-INFO.md                # THIS FILE (Comprehensive source of truth)
@@ -510,7 +510,7 @@ cd crates/pdf_engine && wasm-pack build --target web --release
 
 ## 10. Ready-Made Portfolio & Resume Bullets (Strictly Verified Facts)
 
-> **AI Audit Usage:** Use ONLY the verified technical facts below when generating resumes, cover letters, portfolio cards, or interviews for this repository — zero code reading required.
+> **Reference Usage:** Strictly verified technical facts summarizing the repository's architecture, security model, and capabilities.
 
 ### Resume Bullets (Technical & Quantified)
 - **Engineered a full-stack AI document generation studio** (React 19, Bun 1.4, Vite 6, Tailwind v4, TypeScript) deployed on Vercel with dual-gateway Groq LPU (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`) and OpenRouter `:free` failover routing, live Server-Sent Events (SSE) token streaming, and an optional user-supplied BYOK key mode.

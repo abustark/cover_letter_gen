@@ -5,7 +5,7 @@
  *
  * Run (Linux sandbox): LD_LIBRARY_PATH=/tmp/al2023-libs/lib FONTCONFIG_PATH=/tmp/fonts node tools/visual-check.js
  * Run (dev machine):   npm run visual:local   (uses an installed Chrome/Edge)
- * Override:            ABOT_CHROME=<path-to-chrome> node tools/visual-check.js
+ * Override:            CHROME_PATH=<path-to-chrome> node tools/visual-check.js
  * Policy:              LOCAL BROWSER FIRST — a locally installed Chrome/Edge is always
  *                      preferred; @sparticuz/chromium (sandbox) only if nothing is installed.
  * Requires: node server.js running on :3000.
@@ -14,15 +14,15 @@ const path = require('path');
 const fs = require('fs');
 const puppeteer = require('puppeteer-core');
 
-// Browser policy — LOCAL FIRST, SANDBOX LAST: an agent must look for a locally
-// installed browser (Chrome or Edge; Safari cannot be driven by puppeteer) and
-// actually run against it. @sparticuz/chromium — the sandbox's npm-shipped Linux
-// Chromium — is only a fallback for remote machines with no browser installed.
+// Browser policy — LOCAL FIRST, SANDBOX LAST: look for a locally installed browser
+// (Chrome or Edge; Safari cannot be driven by puppeteer) and run against it first.
+// @sparticuz/chromium — an npm-shipped Linux Chromium — is only a fallback for
+// remote machines with no browser installed.
 let chromium = null;
 try { chromium = require('@sparticuz/chromium').default; } catch { chromium = null; }
 
 const LOCAL_BROWSERS = [
-    process.env.ABOT_CHROME,
+    process.env.CHROME_PATH,
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -38,7 +38,7 @@ const LOCAL_BROWSERS = [
 ];
 
 async function launchBrowser() {
-    // 1) A locally installed browser always wins (ABOT_CHROME is checked first).
+    // 1) A locally installed browser always wins (CHROME_PATH is checked first).
     const localExe = LOCAL_BROWSERS.find((p) => p && fs.existsSync(p));
     if (localExe) {
         console.log(`[visual] using local browser: ${localExe}`);
@@ -57,7 +57,7 @@ async function launchBrowser() {
             headless: 'shell',
         });
     }
-    throw new Error('No browser available: install Chrome/Edge, set ABOT_CHROME=<path-to-browser>, or install @sparticuz/chromium (sandbox)');
+    throw new Error('No browser available: install Chrome/Edge, set CHROME_PATH=<path-to-browser>, or install @sparticuz/chromium (sandbox)');
 }
 
 const ROOT = path.join(__dirname, '..');
@@ -183,7 +183,7 @@ async function runViewport(browser, { w, h, label, mobile }) {
     // final screenshot with the error card
     await page.screenshot({ path: path.join(OUT, `visual-${label}-error.png`), fullPage: false });
 
-    // ---- v2.0.26: the owner's two streaming scenarios (real streamed fetch) ----
+    // ---- Streaming layout verification scenarios (real streamed fetch) ----
     // Mock /api/chat with a genuine SSE stream so the app's real streaming
     // path (placeholders, chunk innerHTML updates, finalize) is exercised.
     await page.evaluate(() => {

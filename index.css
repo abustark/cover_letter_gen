@@ -165,7 +165,7 @@
     background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   }
 
-  /* Two-tier progressive scroll-edge header blur veil (iOS 26/27 scrollEdgeEffect + ABot) */
+  /* Two-tier progressive scroll-edge header blur veil (iOS 26/27 scrollEdgeEffect) */
   .header-blur-veil {
     position: fixed;
     inset-inline: 0;

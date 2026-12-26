@@ -1,8 +1,8 @@
 # Bug & Fix Registry Protocol — the reference description
 
 > Adopt this in any project by copying `BUGS-AND-FIXES.template.md` to the repo root as
-> `BUGS-AND-FIXES.md` and following the rules below. This is the convention ABot's registry
-> (46 entries) runs on; it has repeatedly caught shipped-but-inert fixes and silent regressions.
+> `BUGS-AND-FIXES.md` and following the rules below. This convention has repeatedly caught
+> shipped-but-inert fixes and silent regressions across production web apps.
 
 ---
 
@@ -10,7 +10,7 @@
 
 One living markdown document at the repo root: **`BUGS-AND-FIXES.md`**. It is the memory of every
 confirmed bug — so that (a) nothing gets fixed twice, (b) a regression is recognized instantly,
-and (c) any agent/maintainer can audit "is every past fix still actually live?" in minutes.
+and (c) any maintainer can audit "is every past fix still actually live?" in minutes.
 
 ## 2. The entry format — one table row per bug
 
@@ -47,8 +47,8 @@ After **every** major or intermediate update ships:
 
 1. Run the project's automated gate suite (build, lint, tests — whatever that repo has).
 2. **Spot-check the Fix Lines of every entry** — grep/read the region and confirm the fix code is
-   still present and wired. (This is where ABot caught "fixed in the registry, absent in the shipped
-   bundle" cases — e.g. a rebuilt-but-uncommitted CSS file made two shipped fixes inert.)
+   still present and wired. (This reliably catches "fixed in the registry, absent in the shipped
+   bundle" cases — e.g. a rebuilt-but-uncommitted CSS file making shipped fixes inert.)
 3. If a symptom reappears → its fix region regressed → diff that region against the fix commit and
    restore it; then log a new `REGRESSION` entry.
 4. Multi-branch repos: keep one section per branch's own history (`§Arena Branch`, `§Main Repo`) and

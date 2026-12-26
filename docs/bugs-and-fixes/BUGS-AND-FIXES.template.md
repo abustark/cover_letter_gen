@@ -16,7 +16,7 @@
 > 4. *(Optional)* If you use multiple branches, keep one section per branch — branches have
 >    independent version numbers; compare commits by hash, never by version.
 >
-> Protocol reference: see `BUG-FIX-PROTOCOL.md` (or: ABot repo → `bug and fixes summary/`).
+> Protocol reference: see `BUG-FIX-PROTOCOL.md`.
 
 ---
 
