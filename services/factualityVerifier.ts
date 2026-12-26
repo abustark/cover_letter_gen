@@ -116,7 +116,7 @@ function claimMatchesSource(
   if (category === 'metric' && rawClaim.includes('%')) {
     const num = norm.match(/\d+(?:\.\d+)?/)?.[0];
     if (!num) return false;
-    const pctRe = new RegExp(`(?<!\\d)${escapeRegExp(num)}\\s*(?:%|percent)\\b`, 'i');
+    const pctRe = new RegExp(`(?<!\\d)${escapeRegExp(num)}\\s*(?:%\\+?|percent\\b)`, 'i');
     return pctRe.test(compactSource);
   }
 
@@ -143,12 +143,26 @@ function claimMatchesSource(
     return countRe.test(compactSource);
   }
 
-  // Currencies ($, ₹, INR, £, €) with optional magnitude suffix
+  // Currencies ($, ₹, INR, £, €) with optional magnitude suffix; match against compactSource to keep word boundaries
   if (category === 'currency') {
-    const currencyRe = new RegExp(
-      `${escapeRegExp(norm)}(?![a-z0-9])`,
-      'i'
-    );
+    const curParts = rawClaim
+      .toLowerCase()
+      .replace(/,/g, '')
+      .match(/^([$₹£€]|inr)\s*(\d+(?:\.\d+)?)\s*(lakhs?|crores?|[kmb])?\+?$/i);
+    if (curParts) {
+      const [, symbol, num, unit] = curParts;
+      const unitPat = unit
+        ? unit.length > 1
+          ? `\\s*${escapeRegExp(unit.replace(/s$/i, ''))}s?`
+          : `\\s*${escapeRegExp(unit)}`
+        : '';
+      const curRe = new RegExp(
+        `${escapeRegExp(symbol)}\\s*${escapeRegExp(num)}${unitPat}(?![a-z0-9])`,
+        'i'
+      );
+      return curRe.test(compactSource);
+    }
+    const currencyRe = new RegExp(`${escapeRegExp(norm)}(?![a-z0-9])`, 'i');
     return currencyRe.test(tightSource);
   }
 
