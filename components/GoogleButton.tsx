@@ -49,7 +49,11 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
       className={`flex justify-center items-center ${fullWidth ? 'w-full' : ''} ${className}`}
       style={{ colorScheme: 'light' }}
     >
-      <div className="rounded-full overflow-hidden inline-flex items-center justify-center ring-1 ring-stone-300/70 dark:ring-stone-700/70">
+      <div
+        className={`rounded-full overflow-hidden inline-flex items-center justify-center bg-[#131314] ring-1 ring-stone-300/70 dark:ring-stone-700/70 ${
+          isSmall ? 'min-h-[32px]' : 'min-h-[40px]'
+        }`}
+      >
         <GoogleLogin
           onSuccess={(credentialResponse) => {
             if (credentialResponse.credential) {

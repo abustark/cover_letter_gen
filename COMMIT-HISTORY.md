@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.9`** (current head is `2.7.8` — see below)
+> - **`main` → `2.7.10`** (current head is `2.7.9` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.9 - reserve matching dark pill frame for GoogleLogin iframe mount
+
+- **Date**: 2026-12-26
+- **Summary**: matched the `GoogleButton` wrapper background (`#131314`) and minimum pill height (`32px` / `40px`) to Google's `filled_black` iframe to prevent brief light-box flashes and layout shifts when the popover opens.
+- **Changes**:
+  - `components/GoogleButton.tsx`: added `bg-[#131314]` and `min-h-[32px]` / `min-h-[40px]` on the rounded pill wrapper.
+  - Synchronized version metadata to `2.7.9` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.8 - remove protruding bottom progress line from StepProgressRail card
 

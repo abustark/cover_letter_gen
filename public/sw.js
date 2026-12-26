@@ -1,5 +1,5 @@
 /* CoverCraft Studio Offline Shell Service Worker */
-const CACHE_NAME = 'covercraft-shell-v2.7.8';
+const CACHE_NAME = 'covercraft-shell-v2.7.9';
 const APP_SHELL_ASSETS = ['/', '/favicon.svg', '/manifest.webmanifest', '/og-image.jpg'];
 
 self.addEventListener('install', (event) => {
