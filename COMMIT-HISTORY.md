@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.2`** (current head is `2.8.1` — see below)
+> - **`main` → `2.8.3`** (current head is `2.8.2` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.2 - replace sample toggle icon and switch RegenerateIcon to full rotate circle
+
+- **Date**: 2026-12-26
+- **Summary**: replaced the broken lightbulb SVG path used on Sample Resume / Sample Job toggles with a clean document-preview icon (`SampleDocIcon`), and updated `RegenerateIcon` to a full circular clockwise rotate arrow.
+- **Changes**:
+  - `components/icons.tsx`: fixed `LightbulbIcon` SVG path, added `SampleDocIcon`, and replaced `RegenerateIcon` with a crisp full-circle rotate arrow.
+  - `components/InputSection.tsx`: switched `ExampleToggle` to `SampleDocIcon`.
+  - Synchronized version metadata to `2.8.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.1 - add Job Tracker description and polish mobile buttons and AnalyticsPanel glass
 

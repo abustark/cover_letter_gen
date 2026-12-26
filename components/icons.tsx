@@ -14,8 +14,9 @@ export const CopyIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-
 );
 
 export const RegenerateIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 11.667 0l3.181-3.183m-11.667 0-3.181 3.183m0 0-3.181-3.183" />
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className={className}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 1 1-2.636-6.364L21 8.25" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M21 3.75v4.5h-4.5" />
     </svg>
 );
 
@@ -93,8 +94,15 @@ export const LockIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-
 );
 
 export const LightbulbIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.311a7.5 7.5 0 0 1-7.5 0c-1.421-.492-2.33-1.417-2.33-2.502 0-.987.492-1.875 1.25-2.435A7.47 7.47 0 0 1 12 4.75a7.47 7.47 0 0 1 5.58 2.315c.758.56.1.25 1.688.1.25 1.875.492 2.435 1.25 2.502.987 1.417.492 2.33-.492 2.502Z" />
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.6} stroke="currentColor" className={className}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.65c.6.5 1.05 1.2 1.2 1.97L9.5 16h5l.1-.38c.15-.77.6-1.47 1.2-1.97A6 6 0 0 0 12 3Z" />
+  </svg>
+);
+
+export const SampleDocIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.7} stroke="currentColor" className={className} aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5L14 3.5Z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M14 3.5V8.5h5M8.75 12.5h6.5M8.75 16h4.25" />
   </svg>
 );
 

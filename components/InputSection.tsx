@@ -4,7 +4,7 @@ import {
   UploadIcon,
   FileIcon,
   SpinnerIcon,
-  LightbulbIcon,
+  SampleDocIcon,
   LockIcon,
   CheckIcon,
   DownloadIcon,
@@ -86,7 +86,7 @@ const ExampleToggle: React.FC<{ title: string; content: string }> = ({ title, co
         onClick={() => setOpen((o) => !o)}
         className="inline-flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-400 transition-colors px-2.5 py-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 border border-transparent hover:border-stone-200 dark:hover:border-stone-700 active:scale-95"
       >
-        <LightbulbIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+        <SampleDocIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
         <span>{open ? 'Hide sample' : `Sample ${title.toLowerCase()}`}</span>
       </button>
       {open && (
