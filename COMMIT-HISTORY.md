@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.8`** (current head is `2.7.7` — see below)
+> - **`main` → `2.7.9`** (current head is `2.7.8` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.8 - remove protruding bottom progress line from StepProgressRail card
+
+- **Date**: 2026-12-26
+- **Summary**: removed the 2px bottom progress track bar inside `StepProgressRail` that extended past the rounded bottom corners of the Liquid Glass card on mobile.
+- **Changes**:
+  - `components/StepProgressRail.tsx`: removed the bottom progress track element and unused `progressPercent` calculation so the rounded specular glass border stays completely clean.
+  - Synchronized version metadata to `2.7.8` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.7 - restore AGENTS.md and confirm stray files absent
 

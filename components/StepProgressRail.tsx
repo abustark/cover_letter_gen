@@ -67,7 +67,6 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
 
   const firstIncompleteIndex = steps.findIndex((s) => !s.completed);
   const completedCount = steps.filter((s) => s.completed).length;
-  const progressPercent = (completedCount / steps.length) * 100;
 
   return (
     <nav
@@ -125,14 +124,6 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
         <span className="hidden lg:inline-flex items-center ml-auto pl-2 font-mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400 whitespace-nowrap">
           {completedCount}/{steps.length} done
         </span>
-      </div>
-
-      {/* Subtle bottom progress track */}
-      <div className="h-[2px] w-full overflow-hidden rounded-b-2xl bg-stone-200/60 dark:bg-white/10" aria-hidden="true">
-        <div
-          className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-500 ease-out"
-          style={{ width: `${progressPercent}%` }}
-        />
       </div>
     </nav>
   );
