@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per agent response / request batch** — not per issue, not per commit: a single owner request (even if it fixes many issues) consumes exactly ONE version number, multiple commits inside one response all take that same number (fold follow-up fixes into it — never burn a second number), and only a genuinely new owner request (a new response turn) advances the number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.3`** (current head is `2.7.2` — see below)
+> - **`main` → `2.7.4`** (current head is `2.7.3` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.3 - fix TypeScript error in OutputSection highlightPreview blocking CI and Vercel deploys
+
+- **Date**: 2026-12-26
+- **Why**: every commit since `v2.6.10` (`f4762c4` through `14d0512`) failed GitHub Actions CI (`tsc --noEmit` exit code 2) — and blocked Vercel production builds from deploying either Liquid Glass UI revamp — due to `Set<unknown>` type inference in `components/OutputSection.tsx` `highlightPreview`.
+- **Changes**:
+  - `components/OutputSection.tsx`: explicitly typed `rawKeywords: string[]` and `new Set<string>(...)` in `highlightPreview`, fixing all 4 TS2339 errors on lines 180, 181, and 190.
+  - Synchronized version metadata to `2.7.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.7.2 - true iOS 26/27 Liquid Glass header/UI, remove nested READMEs, and full copy/bug audit
 

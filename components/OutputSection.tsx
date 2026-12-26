@@ -175,8 +175,11 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
   const highlightPreview = (text: string): React.ReactNode => {
     if (!isHighlighting || !text) return renderWithLinks(text);
-    const terms = Array.from(
-      new Set((coverLetterMatch?.matched_keywords || []).map((k) => k.trim()).filter((k) => k.length >= 2))
+    const rawKeywords: string[] = Array.isArray(coverLetterMatch?.matched_keywords)
+      ? coverLetterMatch.matched_keywords
+      : [];
+    const terms: string[] = Array.from(
+      new Set<string>(rawKeywords.map((k: string) => k.trim()).filter((k: string) => k.length >= 2))
     ).sort((a, b) => b.length - a.length);
     const escapedTerms = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const metricPattern = '\\b\\d+(?:\\.\\d+)?(?:%|\\+|x\\b)|\\$\\d+(?:,\\d{3})*(?:\\.\\d+)?[kKmMbB]?\\b';
