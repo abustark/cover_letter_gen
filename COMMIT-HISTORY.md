@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.5`** (current head is `2.8.4` — see below)
+> - **`main` → `2.8.6`** (current head is `2.8.5` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.5 - re-scroll to cover letter sheet after Action Deck and checklist mount
+
+- **Date**: 2026-12-26
+- **Summary**: fixed generation auto-scroll landing on the Action Deck / Review Before Sending checklist instead of the cover letter on both desktop and mobile.
+- **Changes**:
+  - `App.tsx`: added a post-generation `useEffect` (`!isLoading && showOptionsHint && coverLetter`) calling double-`rAF` `scrollToLetterSheet()` so scrolling targets `#cover-letter-sheet` **after** the Action Deck and Review Before Sending checklist finish mounting above it (preventing ~600px layout shift pushing the letter below the fold).
+  - Synchronized version metadata to `2.8.5` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.4 - auto-scroll to cover letter sheet and add floating options toast
 

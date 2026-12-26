@@ -269,12 +269,24 @@ const App: React.FC = () => {
 
   const scrollToLetterSheet = () => {
     window.requestAnimationFrame(() => {
-      const target =
-        document.getElementById('cover-letter-sheet') ||
-        document.getElementById('output-section');
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.requestAnimationFrame(() => {
+        const target =
+          document.getElementById('cover-letter-sheet') ||
+          document.getElementById('output-section');
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     });
   };
+
+  // Re-scroll to #cover-letter-sheet AFTER generation ends and the Action Deck +
+  // Review Before Sending checklist finish mounting above the letter (prevents
+  // those newly-mounted cards from pushing the letter down off-screen).
+  const hasCoverLetter = Boolean(coverLetter);
+  useEffect(() => {
+    if (!isLoading && showOptionsHint && hasCoverLetter) {
+      scrollToLetterSheet();
+    }
+  }, [isLoading, showOptionsHint, hasCoverLetter]);
 
   const handleGenerate = useCallback(async () => {
     const token = getValidToken();
@@ -629,7 +641,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.8.4
+              CoverCraft Studio v2.8.5
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>
