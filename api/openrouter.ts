@@ -591,6 +591,11 @@ SECURITY & INTEGRITY DIRECTIVES (UNBREAKABLE):
    - Tone Requirement: ${payload.tone} (${toneDesc})
    - Target Length: ${lengthGuide}
    - Structure:
+     * Header (use only fields present in <candidate_resume>; omit missing ones; never end a line with "•"):
+       Line 1: Full Name
+       Line 2: Email  •  Phone  •  City (if present)
+       Line 3: LinkedIn  •  Portfolio  •  GitHub (only verified links present in the resume)
+       Leave one blank line before the greeting.
      * Opening: Introduce candidate, state target role${payload.companyName ? ` at ${payload.companyName}` : ''}, and state motivation.
      * Body (1-2 paragraphs): Connect candidate's verified top achievements directly to role requirements.
      * Closing: Confident call to action reiterating value and eagerness to interview.

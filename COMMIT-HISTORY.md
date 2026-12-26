@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.3`** (current head is `2.8.2` — see below)
+> - **`main` → `2.8.4`** (current head is `2.8.3` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.3 - standardize 3-line cover letter contact header format in generation prompts
+
+- **Date**: 2026-12-26
+- **Summary**: updated the cover letter system prompt in both `api/openrouter.ts` and `server/prompts.ts` to format the candidate header cleanly across 3 balanced lines (`Name` / `Email • Phone • City` / `LinkedIn • Portfolio • GitHub`), using only verified fields present in the resume and preventing dangling trailing bullets.
+- **Changes**:
+  - `api/openrouter.ts` & `server/prompts.ts`: added explicit 3-line `Header` formatting instructions before the greeting (with no trailing `•` and only verified contact/link values from `<candidate_resume>`).
+  - Synchronized version metadata to `2.8.3` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.2 - replace sample toggle icon and switch RegenerateIcon to full rotate circle
 
