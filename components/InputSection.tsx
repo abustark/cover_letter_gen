@@ -19,6 +19,7 @@ import {
   downloadLatexResume,
   generateLatexFromResumeText,
   injectIntoLatexSource,
+  openLatexInOverleaf,
   removePhraseFromLatexSource,
   extractCleanTextFromLatex,
 } from '../services/resumeExportService';
@@ -513,6 +514,15 @@ export const InputSection: React.FC<InputSectionProps> = ({
     );
   };
 
+  const handleOpenInOverleaf = () => {
+    if (!resume.trim()) return;
+    const latexContent = rawLatexSource || generateLatexFromResumeText(resume);
+    openLatexInOverleaf(
+      latexContent,
+      rawLatexSource ? `${fileName.replace(/\.[^.]+$/, '')}_updated.tex` : 'resume.tex'
+    );
+  };
+
   const isGenerateDisabled =
     isLoading ||
     isFormatting ||
@@ -687,13 +697,13 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 Download Resume:
               </span>
 
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={handleExportAtsPdf}
                   disabled={isExportingPdf}
                   title={rawLatexSource ? 'Download formatted PDF from your .tex file' : 'Download clean single-column PDF'}
-                  className="flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300/90 dark:border-stone-700 bg-white dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs text-xs font-semibold cursor-pointer"
+                  className="flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300/90 dark:border-stone-700 bg-white dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs text-xs font-semibold cursor-pointer whitespace-nowrap"
                 >
                   <DownloadIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   <span>{isExportingPdf ? 'Creating…' : rawLatexSource ? 'PDF' : 'ATS-Friendly PDF'}</span>
@@ -703,10 +713,19 @@ export const InputSection: React.FC<InputSectionProps> = ({
                   type="button"
                   onClick={handleExportLatex}
                   title={rawLatexSource ? 'Download updated LaTeX (.tex) file' : 'Download LaTeX (.tex) file'}
-                  className="flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300/90 dark:border-stone-700 bg-white dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs text-xs font-semibold cursor-pointer"
+                  className="flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300/90 dark:border-stone-700 bg-white dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/80 active:scale-95 transition-all shadow-xs text-xs font-semibold cursor-pointer whitespace-nowrap"
                 >
                   <FileIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   <span>.tex (LaTeX)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenInOverleaf}
+                  title="Compile real LaTeX PDF free on Overleaf in a new tab"
+                  className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/18 text-emerald-800 dark:text-emerald-300 active:scale-95 transition-all shadow-xs text-xs font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  <span>Open in Overleaf ↗</span>
                 </button>
               </div>
             </div>

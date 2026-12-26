@@ -1268,3 +1268,34 @@ export function downloadLatexResume(
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Opens the LaTeX resume directly in Overleaf via form POST (no public URL or backend needed).
+ */
+export function openLatexInOverleaf(
+  latexContent: string,
+  filename = 'resume.tex'
+): void {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = 'https://www.overleaf.com/docs';
+  form.target = '_blank';
+  form.rel = 'noopener noreferrer';
+  form.style.display = 'none';
+
+  const snip = document.createElement('input');
+  snip.type = 'hidden';
+  snip.name = 'encoded_snip';
+  snip.value = encodeURIComponent(latexContent);
+  form.appendChild(snip);
+
+  const name = document.createElement('input');
+  name.type = 'hidden';
+  name.name = 'snip_name[]';
+  name.value = filename.endsWith('.tex') ? filename : `${filename}.tex`;
+  form.appendChild(name);
+
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+}

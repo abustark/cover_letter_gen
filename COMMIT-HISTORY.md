@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.7.10`** (current head is `2.7.9` — see below)
+> - **`main` → `2.8.0`** (current head is `2.7.10` — see below)
 
 ---
 
 ## Commit History
+
+### 2.7.10 - add one-click Open in Overleaf LaTeX export and allow CSP form-action
+
+- **Date**: 2026-12-26
+- **Summary**: added a zero-backend one-click **Open in Overleaf ↗** button alongside instant in-app PDF and `.tex` downloads so users can compile 100% authentic TeX Live PDFs without hosting a separate LaTeX microservice.
+- **Changes**:
+  - `services/resumeExportService.ts`: added `openLatexInOverleaf(latexContent, filename)` using an inline `encoded_snip` + `snip_name[]` form POST to `https://www.overleaf.com/docs` in a new tab (zero backend or public URL upload required).
+  - `components/InputSection.tsx`: added the responsive **Open in Overleaf ↗** button inside the Download Resume action bar.
+  - `vercel.json`: updated CSP `form-action` from `'self'` to `'self' https://www.overleaf.com` so production form submission works cleanly.
+  - Synchronized version metadata to `2.7.10` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md` (next version rolls over to `2.8.0`).
 
 ### 2.7.9 - reserve matching dark pill frame for GoogleLogin iframe mount
 
