@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.8.6** (Production release, December 2026) |
+| Current Version | **v2.8.7** (Production release, December 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -41,7 +41,10 @@
 | **AI Gateway (Primary)** | Groq LPU OpenAI-Compatible API | REST `/openai/v1/chat/completions` | Primary ultra-fast inference (`GROQ_API_KEY`) routing `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` with SSE streaming |
 | **AI Gateway (Fallback)** | OpenRouter Chat API | REST `/v1/chat/completions` | Automatic zero-cost fallback pool (`nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `openrouter/free`, `google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free`) with 18s `AbortController` timeouts |
 | **Streaming Protocol** | Server-Sent Events (SSE) | Native `text/event-stream` | Word-by-word live synthesis streamed from `/api/openrouter` to `OutputSection` (`stream: true`) |
-| **Auth (Client)** | @react-oauth/google | `^0.13.5` | Google Identity Provider wrapping native button & `useGoogleLogin` popup |
+| **Auth (Client)** | @react-oauth/google | `^0.13.5` | Official `<GoogleLogin />` pill with FedCM / One Tap enabled (`theme="filled_black"`) |
+| **Schema Validation** | zod | `^4.6.7` | Shared request payload validation schemas (`server/schemas.ts`) |
+| **PDF Fallback / Export** | jspdf | `^2.5.2` | Vector PDF generation engine powering editorial letters & Overleaf-calibrated ATS resume PDFs |
+| **Packet Bundler** | jszip | `^3.10.2` | Client-side ZIP archive builder (`services/packetExportService.ts`) bundling letter, resume & prep notes |
 | **Auth (Server)** | Node `crypto` & JWKS | Built-in | RSA-SHA256 signature verification via Google JWKS + strict-audience `tokeninfo` fallback |
 | **Resume Extraction (PDF)**| pdfjs-dist | `^4.4.168` | Lazy-loaded client-side text extractor with layout-aware Y-coordinate tracking to preserve section breaks |
 | **Resume Extraction (DOCX)**| mammoth | `^1.12.0` | Lazy-loaded client-side raw document text extractor |
@@ -49,9 +52,9 @@
 | **ATS & Keyword Matcher (Rust WASM)** | Rust & WebAssembly | `crates/ats_engine` | Client-side Rust WASM tokenizer & keyword gap analyzer with TS fallback (`services/atsEngine.ts`); also scores final generated cover letters against job postings |
 | **ATS Keyword Auto-Injection & AST Mutation (Rust/TS)** | Rust & TS Engine | `components/AtsScoreCard.tsx` & `services/resumeCleaner.ts` | Real-time AST injection of missing requirement keywords into experience bullets with instant checkmark state and score recalibration |
 | **Typographic PDF Engine (Rust WASM)** | Rust & WebAssembly | `crates/pdf_engine` | Standalone vector PDF layout & pagination engine compiled to WASM with jsPDF fallback (`services/pdfExportService.ts`) |
-| **In-Browser Overleaf PDF Compiler** | Direct LaTeX AST Vector Engine | `services/resumeExportService.ts` | Sub-30ms in-browser `.tex` compiler supporting clickable `\href` hyperlinks (`textWithLink`), 32pt margins, centered contact header, dual-column subheadings, hanging-indent bullets, and 1-page fit |
+| **In-Browser Overleaf PDF Compiler** | Direct LaTeX AST Vector Engine | `services/resumeExportService.ts` | Sub-30ms in-browser `.tex` compiler calibrated to a Charter / Slate-Navy layout (`0.5in` / `36pt` margins, `22pt` centered name, `RGB(25,45,70)` rules, `10pt` body/bullets, `13pt` indent, `11.8pt` leading, clickable `\href` links, 1-page fit) + one-click **Open in Overleaf ↗** POST handoff (`openLatexInOverleaf`) |
 | **Bi-directional LaTeX (.tex) Pipeline** | LaTeX AST Engine | `services/resumeExportService.ts` | Client-side ingestion, preamble sanitization, macro unwrapping (`\resumeSubheading`, `\resumeProjectHeading`), manual edit sync (`rawLatexSource`), and `.tex` source export |
-| **Interview Prep & Technical Q&A Synthesis** | STAR Q&A Engine | `services/interviewPrepService.ts` | Generates verified behavioral & technical interview prep questions with STAR responses directly from candidate resume and target role |
+| **Style & Factuality Audit** | Offline post-gen checker | `services/factualityVerifier.ts` | **Style & AI Cliché Check** (lists long-sentence previews >36 words + word counts + one-click `Fix in Edit`) and **Number & Fact Check** (unit/boundary-safe checks for `%`, `$`/`₹`/`INR`/`£`/`€`, multipliers, `R²`, comma counts, durations, years) |
 | **SSRF Web Scraper (Rust Native)** | Rust, Tokio & Rustls | `crates/fetch_url` | High-performance systems scraper with DNS verification, private IP blocking, streaming caps, and HTML stripping |
 | **Export (DOCX)** | docx | `^9.7.1` | Lazy-loaded client-side Word document generator (Paragraph/TextRun AST) |
 | **Rate Limiting** | Custom sliding-window | Upstash Redis / Vercel KV + in-memory | Per-user `sub` and per-IP quota management wired directly in `api/openrouter.ts` & `api/fetch-url.ts` (`UPSTASH_REDIS_REST_*` or `KV_REST_API_*`) |
@@ -76,29 +79,27 @@ CoverCraft combines high-contrast editorial typography with tactile neutral dark
 - **Stationery Paper Sheet (`.doc-surface-card` & `.paper-grain`):** Realistic letterpress paper profile with warm cotton grain (light mode), drop shadow, subtle hairline rules, `tabular-nums` alignment, and pre-token `.skeleton-shimmer` bars.
 - **View Transition Waves:** Seamless theme toggle transitions utilizing the browser `document.startViewTransition()` API with a concentric coordinate origin (`--theme-x`, `--theme-y`) and a CSS ripple fallback.
 
-### 3.2 Editorial Accent Hierarchy (Section Differentiation)
-Every major functional quadrant on the page is visually differentiated using dedicated kicker tags, status indicators, and distinct font/color combinations:
-1. **`Input 01 · Candidate Profile` (Resume Ingestion):**
-   - Heading Kicker: Antique saddle / warm bronze monospace tag (`text-amber-700 dark:text-amber-400`).
-   - Bullet Indicator: Solid amber accent (`bg-amber-600 dark:bg-amber-500`).
-   - Action Buttons: Vertically stacked layout for `Upload Doc` and `Auto-Format`, plus export controls (`Export Overleaf PDF` / `Export ATS PDF` and `Export .tex (LaTeX)`).
-2. **`Input 02 · Target Specification` (Job Opportunity):**
-   - Heading Kicker: Antique bronze monospace tag (`text-amber-700 dark:text-amber-400`).
-   - Bullet Indicator: Solid amber accent with responsive segmented control (`Text` vs `URL`).
-3. **`Config · Prose Stylistics` (Tone Engine & Custom Instructions):**
-   - Heading Kicker: Stone monospace tag (`text-stone-500 dark:text-stone-400`).
-   - Segmented Controls: 4 options (`Professional`, `Enthusiastic`, `Confident`, `Creative`), paired with an optional `Custom Instructions` field (max 500 chars).
-4. **`Synthesis Engine` (`Synthesis Pipeline`):**
-   - Clean capability-focused labels (`Balanced Engine`, `Deep Reasoning Mode`, `Quick Draft`, `URL Reader Engine`) without exposing internal model parameter counts or provider names to end users.
-5. **`Output 03 · Final Manuscript` (Document Studio):**
-   - Heading Kicker: Forest patina / emerald monospace tag (`text-emerald-700 dark:text-emerald-400`).
-   - Live Status: Emerald pulse ring with `Live Synthesis` badge, live streamed text cursor, elapsed latency pill (`⚡ Drafted in X.Xs`), and generated cover letter keyword alignment pill.
-   - Display Typography: Styled in `font-display font-bold` (**Playfair Display**).
-   - Stationery Surface: Letterpress paper surface (`.doc-surface-card`) with floating action toolbar island (Save Draft with verified boolean status, safe Copy, Interview Prep toggle, PDF, DOCX, Regenerate, Close Draft).
-   - Factuality & Alignment Audit: Interactive 5-point checklist with live progress tracking ring.
-6. **`Archive 04 · Local Repository` (Drafts Library):**
-   - Heading Kicker: Slate monospace tag (`Archive 04 · Local Repository`).
-   - Counter Badge: Muted stone counter pill with company monogram tiles, atomic multi-draft persistence (`saveDraftItem`), cross-tab `storage` synchronization, and JSON backup Export/Import.
+### 3.2 Editorial Accent Hierarchy & Precision Hybrid Microcopy
+Every major functional quadrant pairs plain task-oriented headings with quiet technical badges and distinct monospace accents:
+1. **`Your Resume` (Resume Ingestion):**
+   - Heading Kicker: Antique bronze monospace step tag (`STEP 01`) with solid amber dot.
+   - Controls: `Upload` / `Auto-Format`, `Sample resume` (`SampleDocIcon`), plus export actions (**Export ATS PDF**, **Export `.tex`**, and **Open in Overleaf ↗**).
+2. **`Job Description` (Job Opportunity):**
+   - Heading Kicker: Antique bronze monospace step tag (`STEP 02`) with solid amber dot and segmented `Text` / `URL` switch (`Load Job` preview in URL mode).
+3. **`Writing Mode` & `Tone` (Controls):**
+   - Plain 1-line helper subtitles clarify the distinction: **Writing Mode** picks model speed/depth/link reading (`Balanced`, `Thinking`, `Low Latency`, `From URL`); **Tone** adjusts voice and style (`Professional`, `Enthusiastic`, `Confident`, `Creative`) without changing the model or facts, paired with **Length** (`Concise`, `Standard`, `Detailed`) and optional `Custom Instructions` (max 500 chars).
+4. **`ATS Match` · `Local Engine` (`components/AtsScoreCard.tsx`):**
+   - Live client-side keyword match score, Before→After delta badge, missing skills chips, and optional one-click keyword bullet injection.
+5. **Output Studio (`#cover-letter-sheet`):**
+   - Post-generation double-`rAF` auto-scroll lands directly on the cover letter sheet (`scroll-mt-24` clears the fixed header pill) after the Action Deck and checklist finish mounting; an 8s auto-dismissing floating `.liquid-glass` bottom pill (`Options above: save, export & prep` + `Options ↑`) points back to controls above.
+   - Display Typography: `Playfair Display` headings, `Source Serif 4` letter sheet, and standardized 3-line contact header (`Name` / `Email • Phone • City` / `LinkedIn • Portfolio • GitHub`, zero dangling `•`).
+   - Action Deck: Save Draft, Copy Text, Interview Prep toggle, Focus View, Export (`PDF`, `DOCX`, `ZIP`, `TXT`, `MD`, `Letterhead`), Track, full-circle `Regenerate`, and Close.
+   - **Review Before Sending · `Factuality Check`:** 5-point checklist, **Style & AI Cliché Check** (flags clichés and lists exact long sentences >36 words with word counts + one-click **Fix in Edit**), and **Number & Fact Check** (unit/boundary-safe verification chips with hover tooltips).
+6. **Unified Archive Dock (`Saved Drafts` · `Job Tracker`):**
+   - **`Saved Drafts`:** Search, sort, company monogram tiles, outreach snippet badges, atomic `localStorage` persistence (`saveDraftItem`), cross-tab `storage` sync, and JSON backup Export/Import.
+   - **`Job Tracker` (`IndexedDB`):** Workflow description subtitle, List/Kanban board with drag-and-drop & inline Edit, Weekly Goal SVG ring, aligned `Target` stepper, unified translucent KPI cards, and tone response bars.
+7. **Header Brand Pill (`STUDIO`):**
+   - Fixed Liquid Glass pill navbar with dual-tone `CC` monogram, `STUDIO` badge, theme toggle, and avatar Workspace menu (`Resume Vault`, `BYOK Key`, shortcuts, sign-in/out).
 
 ### 3.3 Typography Stack
 - **UI & Controls:** `Instrument Sans`, `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `Roboto`, `sans-serif`. Clean, highly readable, grotesque letterforms.
@@ -119,14 +120,13 @@ Every major functional quadrant on the page is visually differentiated using ded
 
 ## 4. Authentication, Navigation & Live Update Architecture
 
-### 4.1 Native Google Button (Anti-Displacement & Anti-Leakage)
-Earlier versions relied on Google's default iframe (`<GoogleLogin />`), which automatically injected personalized Gmail account IDs on mobile and created severe layout shifts and header leakage.
-- **v2.1.0 Architecture:** Built with a custom native component (`components/GoogleButton.tsx`) powered by `@react-oauth/google`'s `useGoogleLogin()` popup hook.
-- **Visual Design:** Centered, border-stabilized button featuring the official 4-color Google "G" SVG icon.
+### 4.1 Official Google Identity Services Button (FedCM / One Tap)
+- **Current Architecture (`components/GoogleButton.tsx`):** Uses `@react-oauth/google`'s official `<GoogleLogin />` component with `use_fedcm_for_button={true}` and `use_fedcm_for_prompt={true}` for seamless inline One Tap / FedCM sign-in.
+- **Theme-Stable Rendering:** Locks `theme="filled_black"` and `shape="pill"` inside a matched `bg-[#131314]` rounded wrapper (`min-h-[32px]` small / `min-h-[40px]` large, `colorScheme: 'light'`) so toggling light/dark appearance never re-renders the Google iframe, shifts button font weight, or flashes mismatched border colors.
 - **Variants:**
-  - `size="small"`: Compact, full-width design nested cleanly inside the avatar dropdown menu.
-  - `size="large"`: Commanding, centered CTA button situated inside the unauthenticated empty state card.
-- **Privacy & Layout Stability:** Zero iframe personalization, zero premature Gmail ID rendering, and 100% predictable CSS box model dimensions.
+  - `size="small"` (`signin_with`): Compact pill nested inside the avatar Workspace dropdown menu.
+  - `size="large"` (`continue_with`): Primary centered CTA inside the unauthenticated empty state card.
+- **Safe Error Display:** In production (`!import.meta.env.DEV`), missing client ID messaging hides internal env variable names (`VITE_GOOGLE_CLIENT_ID`).
 
 ### 4.2 Unified Avatar Circle Navigation (`#profile-menu-button`)
 - Desktop & Mobile header navbar incorporates a unified circular avatar button (`components/Header.tsx`).
@@ -300,17 +300,21 @@ Protects upstream inference budgets and serverless compute from abuse:
   - Injects new bullet points directly into the LaTeX AST (`\resumeItem{...}` under `\resumeItemListStart` or `\item` under `\begin{itemize}`).
   - Provides direct one-click `.tex` download (`downloadLatexResume`), allowing candidates to compile their modified resume directly in Overleaf without manual LaTeX formatting.
 
-### 5.13 Overleaf-Calibrated Single-Page ATS PDF Typesetter (`services/resumeExportService.ts`)
-- Client-side vector PDF rendering engine calibrated to match authentic Overleaf / Jake's Resume layouts with publication-grade fidelity.
-- **Calibrated Geometry:** 32pt (0.45 in) side and top margins, 10.5pt bold section headers, and full-width 0.65pt divider rules.
-- **Dual-Column Subheadings:** Dynamically aligns role/company on the left and date/location on the right with collision-preventing text wrapping.
-- **Hanging-Indent Category Bullets:** Formats technical skills with category prefixes in bold (`Data Analysis & Reporting:`) and wrapped items aligned neatly past the bullet indent.
-- **Single-Page Vertical Budgeting:** Proportional 11.5pt line leading and tight paragraph metrics that guarantee a comprehensive 3-year multi-project resume fits onto exactly 1 single page without spilling onto page 2.
+### 5.13 Overleaf-Calibrated Single-Page ATS PDF Typesetter & Overleaf Handoff (`services/resumeExportService.ts`)
+- Client-side vector PDF rendering engine calibrated to match authentic Charter / Slate-Navy Overleaf layouts with publication-grade fidelity.
+- **Calibrated Geometry:** `36pt` (`0.5 in`) margins, `22pt` centered name header, `RGB(25,45,70)` Slate-Navy section headings & `0.9pt` divider rules, `10pt` body/bullets/headings, `13pt` bullet indent, `11.8pt` line leading, and `5pt` Education gap.
+- **Dual-Column Subheadings & Hanging-Indent Bullets:** Aligns role/company on the left and date/location on the right with collision-preventing wrapping, plus clickable `\href` hyperlinks (`textWithLink`).
+- **Single-Page Vertical Budgeting:** Tight proportional metrics calibrated so a multi-role, multi-project resume fits onto exactly 1 page.
+- **One-Click Overleaf Handoff (`openLatexInOverleaf`):** Submits the generated `.tex` source via a hidden POST form (`encoded_snip` + `snip_name[]`) directly to `https://www.overleaf.com/docs`, explicitly allowed in `vercel.json`'s CSP `form-action 'self' https://www.overleaf.com`.
 
 ### 5.14 Interview Prep & Factual STAR Alignment Engine (`services/interviewPrepService.ts`)
 - Synthesizes tailored behavioral and technical interview prep questions directly from verified resume accomplishments and target role requirements.
-- Structures every response in high-impact STAR format (Situation, Task, Action, Result) with 0 hallucinations or unverified employer claims.
-- Features a dedicated "Copy All Q&A" action with instant clipboard feedback.
+- Structures every response in high-impact STAR format (Situation, Task, Action, Result) with zero invented employer claims, paired with a collapsible card and one-click "Copy All Q&A" action.
+
+### 5.15 Style & Factuality Audit + Prompt-Level Rhythm Guards (`services/factualityVerifier.ts`, `api/openrouter.ts`, `server/prompts.ts`)
+- **Prompt-Level Prevention:** Both `api/openrouter.ts` and `server/prompts.ts` enforce `Sentence Rhythm & Clarity` rules targeting 15–28 words per sentence (avoiding >35 words; at most 1–2 if unavoidable) and avoiding common cover-letter clichés in favor of plain, concrete verbs, alongside a standardized 3-line contact header (`Name` / `Email • Phone • City` / `LinkedIn • Portfolio • GitHub`, zero dangling `•`).
+- **Style & AI Cliché Check (`auditLetterStyle`):** Splits on terminal punctuation and blank-line breaks (so header/greeting lines do not skew sentence lengths), reports flagged clichés, lists exact long-sentence previews (`>36` words) with word counts, and pairs with a one-click **Fix in Edit** button focusing `#cover-letter-inline-editor`.
+- **Number & Fact Check (`verifyCoverLetterFactuality`):** Uses unit- and boundary-aware regex matching so percentages (`98%`, `98 percent`) cannot falsely match bare digits in phone numbers/addresses, and verifies currencies (`$`, `₹`, `INR`, `£`, `€` with `lakh`/`crore`/`k`/`m`/`b`), multipliers (`Nx`), `R²`/`R^2` decimal scores, comma-separated counts (`13,320`, deduplicated against currency/duration matches), counted durations/entities (`N(+)? years/months/users/clients/engineers/associates/teams/projects/pipelines/tests`), and years.
 
 ---
 
@@ -516,10 +520,10 @@ cd crates/pdf_engine && wasm-pack build --target web --release
 ### Resume Bullets (Technical & Quantified)
 - **Engineered a full-stack AI document generation studio** (React 19, Bun 1.4, Vite 6, Tailwind v4, TypeScript) deployed on Vercel with dual-gateway Groq LPU (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`) and OpenRouter `:free` failover routing, live Server-Sent Events (SSE) token streaming, and an optional user-supplied BYOK key mode.
 - **Architected a client-side WebAssembly (WASM) ATS v2 & semantic matching suite in Rust + TypeScript** (`crates/ats_engine`, `services/atsEngine.ts`, `services/semanticMatcher.ts`), combining multi-word phrase extraction, synonym normalization, section weighting, Before→After injection delta tracking, and metric density analysis in <1 ms with 100% in-browser privacy.
-- **Built an in-browser Overleaf LaTeX AST vector PDF compiler & editorial PDF WASM engine** (`services/resumeExportService.ts`, `services/latexAst.ts`, `crates/pdf_engine`), compiling `.tex` resumes in <30 ms with clickable `\href` annotations, 32pt margins, dual-column subheadings, saved local letterhead headers, and guaranteed 1-page fit.
+- **Built an in-browser Overleaf LaTeX AST vector PDF compiler & editorial PDF WASM engine** (`services/resumeExportService.ts`, `services/latexAst.ts`, `crates/pdf_engine`), compiling `.tex` resumes in <30 ms calibrated to a Charter / Slate-Navy layout (`0.5in` / `36pt` margins, `22pt` centered name, `RGB(25,45,70)` rules, `10pt` body/bullets, `13pt` indent, `11.8pt` leading, clickable `\href` annotations, 1-page fit), plus one-click **Open in Overleaf ↗** POST handoff.
 - **Engineered a high-performance native Rust SSRF scraper engine** (`crates/fetch_url`) utilizing `tokio` and pure-Rust `rustls` to safely fetch remote job postings with DNS verification, RFC 1918 / cloud-metadata IP blocking, bounded 3-hop redirects, and 2 MB streaming byte caps (mirrored in `api/fetch-url.ts`).
-- **Hardened a production server security perimeter** (`api/openrouter.ts`, `api/fetch-url.ts`, `vercel.json`) with RSA-SHA256 Google JWKS verification + strict-audience OAuth `tokeninfo` fallback, Upstash Redis / Vercel Marketplace KV durable REST pipeline rate limiting (2.5s timeout + in-memory fallback), and a tailored `Content-Security-Policy` header (`'wasm-unsafe-eval'`, Google FedCM/One Tap, `frame-ancestors 'none'`, `object-src 'none'`).
-- **Eliminated LLM reasoning scratchpad leaks & prompt-injection risk** by isolating untrusted inputs inside XML fences, enforcing explicit `reasoning_effort` budgets, stripping `<think>` tags, rejecting character-count scratchpad dumps with automatic provider failover, and running offline post-generation factuality + AI-cliché audits (`services/factualityVerifier.ts`).
+- **Hardened a production server security perimeter** (`api/openrouter.ts`, `api/fetch-url.ts`, `vercel.json`) with RSA-SHA256 Google JWKS verification + strict-audience OAuth `tokeninfo` fallback, Upstash Redis / Vercel Marketplace KV durable REST pipeline rate limiting (2.5s timeout + in-memory fallback), and a tailored `Content-Security-Policy` header (`'wasm-unsafe-eval'`, Google FedCM/One Tap, `form-action 'self' https://www.overleaf.com`, `frame-ancestors 'none'`, `object-src 'none'`).
+- **Eliminated LLM reasoning scratchpad leaks, clichés & prompt-injection risk** by isolating untrusted inputs inside XML fences, enforcing explicit `reasoning_effort` budgets, stripping `<think>` tags, rejecting scratchpad dumps with automatic failover, instructing 15–28 word sentence rhythm & 3-line contact headers, and running offline **Style & AI Cliché Check** (long-sentence previews + `Fix in Edit`) + unit/boundary-safe **Number & Fact Check** (`services/factualityVerifier.ts`).
 - **Designed a local-first career CRM & iOS 26/27 Liquid Glass studio UI** featuring frosted specular-rim blur surfaces, Focus Reader mode with inline AI Rewrite, single-row Step Progress Rail, Unified Archive Dock, IndexedDB multi-persona Resume Vault, Application Tracker with List/Kanban drag-and-drop & inline editing, SVG Weekly Goal analytics ring, `Draft.outreach` snippet persistence, and an installable offline PWA shell (`sw.js`, `manifest.webmanifest`).
 - **Maintained CI/CD reliability & 100% self-contained serverless parity** (`scripts/bundle-api.mjs`, `scripts/check-models.mjs`, `.gitattributes` LF pin, GitHub Actions v5 / Node 22 LTS) with automated Rust WASM builds, daily free-tier AI model health probes, and **75 passing unit tests across 10 Bun test suites**.
 
@@ -546,7 +550,8 @@ Links: Live Demo (https://coverltr.vercel.app/) · GitHub (https://github.com/ab
 | ATS intelligence & delta | client-side Rust WASM + TS v2 analyzer (synonyms, phrases, section weights, semantic score, Before→After delta) |
 | Keyword Auto-Injection | real-time AST mutation loop injecting missing requirements into experience bullets with live re-tokenization |
 | PDF typesetting | client-side Rust WASM vector PDF layout engine (`crates/pdf_engine`) with jsPDF fallback & optional saved letterhead |
-| Overleaf ATS PDF Export | single-page vector layout typesetter with 32pt margins, dual-column subheadings, and hanging-indent bullets |
+| Overleaf ATS PDF & Handoff | calibrated single-page vector typesetter (`36pt`/`0.5in` margins, `22pt` name, `RGB(25,45,70)` rules, `10pt` body) + **Open in Overleaf ↗** POST (`form-action`) |
+| Factuality & Style Check | unit/boundary-safe **Number & Fact Check** (`%`, `$`/`₹`/`INR`/`£`/`€`, `R²`, counts, durations, years) + long-sentence previews & one-click `Fix in Edit` |
 | Outreach suite | structured `linkedin-dm`, `cold-email`, `short-answer`, & `thank-you` cards with `<think>` stripping, scratchpad failover & `mailto:` |
 | Interview Q&A | factual STAR behavioral and technical interview questions grounded exclusively in candidate achievements |
 | Paste job URL & Preview | server-side fetch with SSRF defense (mirrored in native Rust `crates/fetch_url`), capped at 12k chars, powering ATS & Vault |
@@ -611,7 +616,7 @@ Code: https://github.com/abustark/cover_letter_gen
 ### 12.1 Language & Terminology Rules
 - **Use:** pipeline, extraction, routing, boundary, constraint, proxy, server-side, client-side, pinned, validated, stripped, cryptographic JWKS, SSRF defense, WebAssembly, Rust systems engine.
 - **Ban:** AI-powered (as lead), seamless, cutting-edge, leverage, effortless, revolutionary, magic.
-- **Never Claim:** Active production user counts, conversion metrics, or active cloud database hosting (Supabase `docs/supabase-schema.sql` is an optional opt-in blueprint; runtime defaults to local-first `localStorage` / `IndexedDB` + Upstash/KV Redis rate limiting).
+- **Never Claim:** Active production user counts, conversion metrics, or active cloud database hosting (Supabase `docs/supabase-schema.sql` is an optional opt-in blueprint; runtime defaults to local-first `localStorage` / `IndexedDB` + Upstash/KV Redis rate limiting). Also note that while PDF/DOCX/`.tex` files are parsed client-side, extracted text is transmitted to `/api/openrouter` when generating.
 
 ### 12.2 Role-Fit Map (Honest Breakdown)
 | Target Role | Strength of this Project | Positioning Strategy |

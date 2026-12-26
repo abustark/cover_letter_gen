@@ -359,3 +359,16 @@ Design System: Editorial Stationery × iOS 26/27 Liquid Glass
 - Theme toggle: View Transitions circular wave expanding from the toggle button (+ CSS ripple fallback).
 - Copy: Precision Hybrid — plain human headings paired with accurate, subtle secondary technical badges.
 ```
+
+---
+
+## 10. Production UX & Layout Patterns
+
+Patterns refined during production usage that generalize cleanly across other tools:
+
+1. **Fixed-Header Anchor Clearance (`scroll-mt-24`):** Apply `scroll-mt-24` on every scroll target (`#cover-letter-sheet`, inline editors) so `scrollIntoView` clears the floating top header pill on both mobile and desktop.
+2. **Post-Mount Auto-Scroll Timing:** When collapsible action decks or checklists mount above a result sheet after loading finishes, trigger `scrollIntoView` from a post-finish `useEffect` with double `requestAnimationFrame` so the scroll lands on the final post-layout coordinates instead of overshooting onto controls above.
+3. **Floating Contextual Toast Pill:** Pair direct auto-scroll to primary output with a compact, 8s auto-dismissing bottom-center `.liquid-glass` pill offering a one-click jump back to secondary controls (`Options ↑`) and a dismiss control (`×`).
+4. **Actionable Inline Audits:** Never display bare counts alone (`"2 long sentences"`). Pair each flagged item with a short quoted preview, exact count (`tabular-nums`), hover tooltips explaining check scope, and a one-click jump button (`Fix in Edit`) directly into the editor.
+5. **Theme-Stable Third-Party Auth Buttons:** Keep official third-party buttons (e.g., Google Identity Services `filled_black` pill) locked inside a color-matched rounded wrapper (`bg-[#131314]`, explicit `min-h-[32px]` / `min-h-[40px]`, `colorScheme: 'light'`) so light/dark toggles never re-render the iframe or cause font weight flicker.
+6. **Unified Translucent KPI Surfaces:** When displaying metric grids beside glass panels, keep all cards on identical translucent tints (`bg-white/55 dark:bg-white/[0.045]`) with aligned stepper controls rather than mixing solid black and tinted cards.

@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.7`** (current head is `2.8.6` — see below)
+> - **`main` → `2.8.8`** (current head is `2.8.7` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.7 - synchronize README, PROJECT-INFO, and UI-DESIGN-LANGUAGE with current site
+
+- **Date**: 2026-12-26
+- **Summary**: brought repository documentation into full alignment with the live `v2.8.x` implementation so `README.md`, `PROJECT-INFO.md`, `UI-DESIGN-LANGUAGE.md`, and `COMMIT-HISTORY.md` accurately describe every shipped feature, security boundary, and design pattern.
+- **Changes**:
+  - `README.md`: updated Google Auth (`<GoogleLogin />` FedCM/One Tap inside matched `#131314` wrapper), calibrated Overleaf PDF metrics (`0.5in`/`36pt`, `22pt` name, `RGB(25,45,70)` rules, `10pt` body/bullets, `13pt` indent, `11.8pt` leading) + **Open in Overleaf ↗**, `vercel.json` CSP `form-action 'self' https://www.overleaf.com`, **Style & AI Cliché Check** / **Number & Fact Check** + `Fix in Edit`, 3-line cover letter contact header, post-generation auto-scroll + floating options toast, `Job Tracker` subtitle + unified KPI cards, Precision Hybrid labels, and honest client-side extraction/transmission wording.
+  - `PROJECT-INFO.md`: updated Tech Stack (`zod`, `jszip`, `jspdf`, FedCM `<GoogleLogin />`), Section 3.2 to current Precision Hybrid UI labels, Section 4.1 auth architecture, Section 5.13 Overleaf PDF & handoff, new Section 5.15 Style & Factuality Audit + prompt rhythm guards, resume bullets, Feature → Mechanism table, and honest privacy note; bumped to `v2.8.7`.
+  - `UI-DESIGN-LANGUAGE.md`: added Section 10 documenting production UX/layout patterns (`scroll-mt-24` clearance, post-mount double-`rAF` auto-scroll, floating contextual toast pill, actionable inline audits, theme-stable third-party auth wrapper, and unified translucent KPI surfaces).
+  - Synchronized version metadata to `2.8.7` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.6 - tighten style/fact checks, show long sentences, and prevent clichés in prompts
 
