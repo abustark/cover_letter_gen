@@ -7,11 +7,19 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.8`** (current head is `2.8.7` — see below)
+> - **`main` → `2.8.9`** (current head is `2.8.8` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.8 - refresh README showcase screenshots with current Liquid Glass UI
+
+- **Date**: 2026-12-27
+- **Summary**: replaced `docs/assets/covercraft-home-light.png` and `docs/assets/covercraft-home-dark.png` with fresh desktop (`1280×800`) captures of the live `coverltr.vercel.app` Liquid Glass interface.
+- **Changes**:
+  - Updated `docs/assets/covercraft-home-light.png` and `docs/assets/covercraft-home-dark.png`.
+  - Synchronized version metadata to `2.8.8` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.7 - synchronize README, PROJECT-INFO, and UI-DESIGN-LANGUAGE with current site
 
