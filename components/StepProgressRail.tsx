@@ -109,7 +109,7 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
 
               {idx < steps.length - 1 && (
                 <div
-                  className={`hidden sm:block h-px flex-1 min-w-[12px] max-w-[48px] transition-colors ${
+                  className={`hidden sm:block h-px flex-1 min-w-[16px] transition-colors ${
                     step.completed
                       ? 'bg-emerald-400/75 dark:bg-emerald-700/75'
                       : 'bg-stone-200 dark:bg-zinc-800'
@@ -121,7 +121,7 @@ export const StepProgressRail: React.FC<StepProgressRailProps> = ({
           );
         })}
 
-        <span className="hidden lg:inline-flex items-center ml-auto pl-2 font-mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400 whitespace-nowrap">
+        <span className="hidden lg:inline-flex items-center pl-3 ml-1 border-l border-stone-200/75 dark:border-white/10 font-mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400 whitespace-nowrap flex-shrink-0">
           {completedCount}/{steps.length} done
         </span>
       </div>

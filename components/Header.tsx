@@ -74,26 +74,23 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, [isMenuOpen]);
 
-  const spawnRipple = (x: number, y: number) => {
+  const spawnFadeVeil = (next: Theme) => {
     const el = document.createElement('div');
-    el.className = 'theme-ripple-fallback';
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
+    el.className = 'theme-fade-fallback';
+    el.style.background = next === 'dark' ? '#0e1014' : '#faf9f5';
     document.body.appendChild(el);
-    window.setTimeout(() => el.remove(), 1100);
+    window.setTimeout(() => el.remove(), 520);
   };
 
   const handleSetTheme = (next: Theme, event?: React.MouseEvent) => {
+    if (next === theme) return;
     const root = document.documentElement;
-    let x = window.innerWidth / 2;
-    let y = 40;
     if (event) {
       const rect = event.currentTarget.getBoundingClientRect();
-      x = rect.left + rect.width / 2;
-      y = rect.top + rect.height / 2;
+      root.style.setProperty('--theme-x', `${rect.left + rect.width / 2}px`);
+      root.style.setProperty('--theme-y', `${rect.top + rect.height / 2}px`);
     }
-    root.style.setProperty('--theme-x', `${x}px`);
-    root.style.setProperty('--theme-y', `${y}px`);
+    root.dataset.themeDir = next === 'dark' ? 'to-dark' : 'to-light';
 
     const apply = () => {
       root.classList.toggle('dark', next === 'dark');
@@ -101,10 +98,15 @@ export const Header: React.FC<HeaderProps> = ({
     };
 
     if ('startViewTransition' in document) {
-      (document as Document & { startViewTransition: (cb: () => void) => void }).startViewTransition(apply);
+      const vt = (document as Document & {
+        startViewTransition: (cb: () => void) => { finished: Promise<void> };
+      }).startViewTransition(apply);
+      vt.finished.finally(() => {
+        delete root.dataset.themeDir;
+      });
     } else {
-      apply();
-      spawnRipple(x, y);
+      spawnFadeVeil(next);
+      window.setTimeout(apply, 60);
     }
   };
 
@@ -193,27 +195,62 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </div>
 
-            {/* Controls: Desktop Theme Button + Unified Avatar Menu */}
+            {/* Controls: Dynamic Theme Switch + Unified Avatar Menu */}
             <div className="flex items-center gap-2 sm:gap-2.5 relative" ref={menuRef}>
-              {/* Desktop Direct Theme Toggle */}
+              {/* Dynamic Sliding Pill Theme Toggle (PC & Mobile) */}
               <button
                 id="theme-toggle-btn"
                 type="button"
+                role="switch"
+                aria-checked={theme === 'dark'}
                 onClick={toggleTheme}
                 aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
                 title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-                className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-ring flex-shrink-0
-                  bg-white/40 dark:bg-white/8 text-stone-800 dark:text-stone-100
-                  border border-black/8 dark:border-white/12
-                  hover:bg-white/60 dark:hover:bg-white/14 active:scale-95"
+                className="relative inline-flex items-center h-8 w-[58px] sm:h-[34px] sm:w-[64px] p-1 rounded-full border transition-all duration-300 focus-ring flex-shrink-0 cursor-pointer select-none active:scale-95
+                  bg-stone-200/70 hover:bg-stone-200/90 border-black/10
+                  dark:bg-white/[0.08] dark:hover:bg-white/[0.12] dark:border-white/14
+                  shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.42)]"
               >
-                {theme === 'light' ? (
-                  <MoonIcon className="w-3.5 h-3.5 text-stone-700" />
-                ) : (
-                  <SunIcon className="w-3.5 h-3.5 text-amber-400" />
-                )}
-                <span className="font-medium text-[11px] tracking-wide">
-                  {theme === 'light' ? 'Dark' : 'Light'}
+                {/* Sliding thumb */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-1 left-1 w-6 h-6 sm:w-[26px] sm:h-[26px] rounded-full flex items-center justify-center shadow-xs transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                    theme === 'dark'
+                      ? 'translate-x-[24px] sm:translate-x-[28px] bg-stone-900 text-amber-300 ring-1 ring-white/15'
+                      : 'translate-x-0 bg-white text-amber-600 ring-1 ring-black/8'
+                  }`}
+                >
+                  <SunIcon
+                    className={`w-3.5 h-3.5 absolute transition-all duration-300 ${
+                      theme === 'light'
+                        ? 'opacity-100 rotate-0 scale-100'
+                        : 'opacity-0 -rotate-90 scale-50'
+                    }`}
+                  />
+                  <MoonIcon
+                    className={`w-3.5 h-3.5 absolute transition-all duration-300 ${
+                      theme === 'dark'
+                        ? 'opacity-100 rotate-0 scale-100'
+                        : 'opacity-0 rotate-90 scale-50'
+                    }`}
+                  />
+                </span>
+                {/* Subtle opposite-side ambient icon */}
+                <span
+                  aria-hidden="true"
+                  className={`w-6 h-6 sm:w-[26px] sm:h-[26px] flex items-center justify-center transition-opacity duration-200 ${
+                    theme === 'dark' ? 'opacity-45 text-stone-400' : 'opacity-0'
+                  }`}
+                >
+                  <SunIcon className="w-3 h-3" />
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`w-6 h-6 sm:w-[26px] sm:h-[26px] flex items-center justify-center ml-auto transition-opacity duration-200 ${
+                    theme === 'light' ? 'opacity-45 text-stone-500' : 'opacity-0'
+                  }`}
+                >
+                  <MoonIcon className="w-3 h-3" />
                 </span>
               </button>
 
@@ -225,9 +262,12 @@ export const Header: React.FC<HeaderProps> = ({
                 aria-expanded={isMenuOpen}
                 aria-label="Account and settings menu"
                 title={isAuthenticated && user ? user.name : 'Account and settings'}
-                className="relative w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-150 focus-ring active:scale-95 select-none
-                  bg-white/40 hover:bg-white/65 dark:bg-white/8 dark:hover:bg-white/16 border-black/8 dark:border-white/14
-                  hover:border-amber-500/45 dark:hover:border-amber-500/45 hover:shadow-2xs"
+                className="relative w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-150 focus-ring active:scale-95 select-none cursor-pointer
+                  bg-gradient-to-b from-white/75 to-stone-100/60 hover:from-white/90 hover:to-stone-100/80
+                  dark:from-white/[0.12] dark:to-white/[0.05] dark:hover:from-white/[0.18] dark:hover:to-white/[0.09]
+                  border-black/10 dark:border-white/16
+                  shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]
+                  hover:border-amber-500/45 dark:hover:border-amber-400/45 hover:shadow-2xs"
               >
                 {isInitializing ? (
                   <div className="w-full h-full rounded-full bg-stone-300/60 dark:bg-white/15 animate-pulse" />
@@ -248,7 +288,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white/90 dark:ring-stone-900/90" />
                   </>
                 ) : (
-                  <UserIcon className="w-4.5 h-4.5 text-stone-700 dark:text-stone-200 transition-colors" />
+                  <UserIcon className="w-5 h-5 text-stone-700 dark:text-stone-200 transition-colors" />
                 )}
               </button>
 
@@ -408,32 +448,41 @@ export const Header: React.FC<HeaderProps> = ({
                         Appearance
                       </div>
 
-                      <div className="grid grid-cols-2 gap-1.5 bg-white/35 dark:bg-white/6 p-1 rounded-xl border border-black/6 dark:border-white/10">
+                      <div className="relative grid grid-cols-2 p-1 rounded-xl bg-stone-200/55 dark:bg-white/[0.06] border border-black/6 dark:border-white/10">
+                        {/* Sliding active indicator */}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute top-1 bottom-1 w-[calc(50%-0.25rem)] rounded-lg shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                            theme === 'dark'
+                              ? 'translate-x-[calc(100%)] left-1 bg-stone-900/95 ring-1 ring-white/12'
+                              : 'translate-x-0 left-1 bg-white/95 ring-1 ring-black/6'
+                          }`}
+                        />
                         <button
                           type="button"
                           onClick={(e) => handleSetTheme('light', e)}
-                          className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 select-none
+                          className={`relative z-10 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs transition-colors duration-200 select-none cursor-pointer
                             ${
                               theme === 'light'
-                                ? 'bg-white/85 text-stone-900 shadow-xs font-bold'
-                                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                                ? 'text-stone-900 font-bold'
+                                : 'text-stone-600 dark:text-stone-400 font-semibold hover:text-stone-900 dark:hover:text-stone-200'
                             }`}
                         >
-                          <SunIcon className="w-3.5 h-3.5 text-amber-500" />
+                          <SunIcon className={`w-3.5 h-3.5 transition-transform duration-300 ${theme === 'light' ? 'text-amber-600 scale-105' : 'text-stone-400'}`} />
                           <span>Light</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={(e) => handleSetTheme('dark', e)}
-                          className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 select-none
+                          className={`relative z-10 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs transition-colors duration-200 select-none cursor-pointer
                             ${
                               theme === 'dark'
-                                ? 'bg-stone-900/90 text-stone-50 shadow-xs font-bold'
-                                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                                ? 'text-stone-50 font-bold'
+                                : 'text-stone-600 dark:text-stone-400 font-semibold hover:text-stone-900 dark:hover:text-stone-200'
                             }`}
                         >
-                          <MoonIcon className="w-3.5 h-3.5 text-stone-400" />
+                          <MoonIcon className={`w-3.5 h-3.5 transition-transform duration-300 ${theme === 'dark' ? 'text-amber-300 scale-105' : 'text-stone-500'}`} />
                           <span>Dark</span>
                         </button>
                       </div>

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Draft } from '../types';
-import { TrashIcon, FileIcon, SparklesIcon, DownloadIcon, UploadIcon, CheckIcon } from './icons';
+import { TrashIcon, FileIcon, EmptyDraftsIcon, SparklesIcon, DownloadIcon, UploadIcon, CheckIcon } from './icons';
 import { SectionTitle, IconButton } from './UI';
 import { exportDraftsBackup, importDraftsBackup } from '../services/draftStorage';
 
@@ -128,10 +128,15 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           </div>
         )}
 
-        <div className="rounded-2xl border border-dashed border-stone-200 dark:border-stone-800 p-8 text-center bg-stone-50/40 dark:bg-stone-900/20">
-          <FileIcon className="w-8 h-8 text-stone-400 mx-auto mb-2 opacity-50" />
-          <p className="text-xs text-stone-500 dark:text-stone-400">
-            No saved drafts yet. Drafts you save stay on this device.
+        <div className="rounded-2xl border border-dashed border-stone-300/80 dark:border-white/12 px-6 py-10 text-center bg-white/35 dark:bg-white/[0.025]">
+          <div className="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-white/70 dark:bg-white/[0.06] border border-stone-200/80 dark:border-white/12 shadow-2xs text-stone-600 dark:text-stone-300">
+            <EmptyDraftsIcon className="w-7 h-7" />
+          </div>
+          <p className="text-xs font-medium text-stone-700 dark:text-stone-200">
+            No saved drafts yet
+          </p>
+          <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
+            Drafts you save stay stored locally on this device.
           </p>
         </div>
       </div>

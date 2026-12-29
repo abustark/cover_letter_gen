@@ -7,11 +7,22 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.9`** (current head is `2.8.8` — see below)
+> - **`main` → `2.8.10`** (current head is `2.8.9` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.9 - balance StepProgressRail width, upgrade icons, sliding theme toggle, and diagonal theme transition
+
+- **Date**: 2026-12-29
+- **Summary**: balanced the desktop progress rail spacing, replaced the default guest avatar and empty-drafts icons, introduced a dynamic sliding pill theme toggle on both desktop and mobile, and switched the dark/light mode transition to a directional diagonal curtain sweep.
+- **Changes**:
+  - `components/StepProgressRail.tsx`: removed the `max-w-[48px]` cap on desktop connector lines and replaced `ml-auto` on the completion counter with a subtle left divider so all 4 steps distribute evenly across the full rail width without empty trailing space.
+  - `components/icons.tsx`, `components/DraftsSection.tsx`: refined `UserIcon` into a balanced modern guest avatar glyph and added `EmptyDraftsIcon` (layered editorial stationery sheets with ruled lines and an amber seal) framed inside a rounded translucent tile in the empty `Saved Drafts` state.
+  - `components/Header.tsx`: replaced the static desktop theme button with a tactile sliding pill switch (`role="switch"`) with sun↔moon rotate/scale morph visible on both PC and mobile, upgraded the popover `Appearance` toggle with a sliding active indicator, and refined the guest avatar button surface.
+  - `index.css`: replaced the circular teardrop ripple transition with directional parallel diagonal curtain wipes (`theme-sweep-dark` right-to-left, `theme-sweep-light` left-to-right, `mix-blend-mode: normal`, `0.56s`) plus a soft full-screen fade fallback and `prefers-reduced-motion` guard.
+  - Synchronized version metadata to `2.8.9` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.8 - refresh README showcase screenshots with current Liquid Glass UI
 

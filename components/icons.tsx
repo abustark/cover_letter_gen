@@ -114,29 +114,68 @@ export const UserIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-
     className={className}
     aria-hidden="true"
   >
-    {/* Executive duotone torso silhouette */}
-    <path
-      d="M4.75 19.25C4.75 15.8 7.6 13 12 13s7.25 2.8 7.25 6.25v.25c0 .41-.34.75-.75.75H5.5a.75.75 0 0 1-.75-.75v-.25z"
+    <circle
+      cx="12"
+      cy="8.5"
+      r="3.6"
       fill="currentColor"
-      fillOpacity="0.2"
-    />
-    {/* Sculpted head with calibrated optical weight */}
-    <circle cx="12" cy="7.25" r="3.75" fill="currentColor" fillOpacity="0.92" />
-    {/* Tailored shoulder perimeter contour */}
-    <path
-      d="M5 19.25c.3-3.25 3.25-5.75 7-5.75s6.7 2.5 7 5.75"
+      fillOpacity="0.16"
       stroke="currentColor"
+      strokeWidth="1.7"
+    />
+    <path
+      d="M5.25 19.25c.65-3.3 3.4-5.25 6.75-5.25s6.1 1.95 6.75 5.25"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+export const EmptyDraftsIcon: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 32 32"
+    fill="none"
+    className={className}
+    aria-hidden="true"
+  >
+    {/* Back sheet tilted slightly for editorial stationery depth */}
+    <rect
+      x="6.5"
+      y="5.5"
+      width="16"
+      height="20"
+      rx="3"
+      transform="rotate(-7 6.5 5.5)"
+      fill="currentColor"
+      fillOpacity="0.06"
+      stroke="currentColor"
+      strokeOpacity="0.38"
       strokeWidth="1.5"
-      strokeLinecap="round"
     />
-    {/* Bespoke executive lapel / collar notch */}
-    <path
-      d="M10.25 13.75 12 16.5l1.75-2.75"
+    {/* Primary manuscript sheet */}
+    <rect
+      x="10.5"
+      y="6.5"
+      width="15.5"
+      height="19.5"
+      rx="3"
+      fill="currentColor"
+      fillOpacity="0.09"
       stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth="1.6"
     />
+    {/* Subtle ruled lines */}
+    <path
+      d="M14.25 12h8M14.25 16h8M14.25 20h4.75"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeOpacity="0.72"
+    />
+    {/* Small amber accent seal */}
+    <circle cx="22" cy="20" r="1.4" className="fill-amber-500 dark:fill-amber-400" />
   </svg>
 );
 

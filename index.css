@@ -2,71 +2,78 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Teardrop ripple theme transition: a single clean wave expands outward from
-   the theme button and washes over the whole page. */
+/* Smooth directional diagonal curtain theme transition (View Transitions API).
+   Dark sweeps right-to-left; light sweeps left-to-right with zero muddy blending. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.56s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  mix-blend-mode: normal;
+}
+
 ::view-transition-old(root) {
-  animation: theme-wave-out 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: none;
+  z-index: 1;
 }
 
 ::view-transition-new(root) {
-  animation: theme-wave-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 2;
+  animation-name: theme-sweep-dark;
+  animation-fill-mode: both;
 }
 
-@keyframes theme-wave-in {
+html[data-theme-dir="to-light"]::view-transition-new(root) {
+  animation-name: theme-sweep-light;
+}
+
+@keyframes theme-sweep-dark {
   from {
-    clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%));
-    opacity: 0.9;
+    clip-path: polygon(130% 0%, 130% 0%, 100% 100%, 100% 100%);
+    opacity: 0.94;
   }
   to {
-    clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 50%));
+    clip-path: polygon(0% 0%, 130% 0%, 100% 100%, -30% 100%);
     opacity: 1;
   }
 }
 
-@keyframes theme-wave-out {
-  0% {
-    opacity: 1;
+@keyframes theme-sweep-light {
+  from {
+    clip-path: polygon(0% 0%, 0% 0%, -30% 100%, -30% 100%);
+    opacity: 0.94;
   }
-  80% {
+  to {
+    clip-path: polygon(0% 0%, 130% 0%, 100% 100%, -30% 100%);
     opacity: 1;
-  }
-  100% {
-    opacity: 0;
   }
 }
 
-/* CSS-only ripple fallback for browsers without View Transitions */
-.theme-ripple-fallback {
+/* Soft full-screen fade fallback for browsers without View Transitions */
+.theme-fade-fallback {
   position: fixed;
-  width: 14px;
-  height: 14px;
-  transform: translate(-50%, -50%);
-  border-radius: 9999px;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  box-shadow:
-    0 0 0 0 rgba(255, 255, 255, 0.5),
-    0 0 0 0 rgba(255, 255, 255, 0.25);
+  inset: 0;
   pointer-events: none;
   z-index: 9999;
-  animation: theme-ripple-fallback 1s ease-out forwards;
+  animation: theme-fade-veil 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes theme-ripple-fallback {
+@keyframes theme-fade-veil {
   0% {
-    width: 14px;
-    height: 14px;
-    opacity: 1;
-    box-shadow:
-      0 0 0 0 rgba(255, 255, 255, 0.5),
-      0 0 0 0 rgba(255, 255, 255, 0.25);
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.18;
   }
   100% {
-    width: 220vmax;
-    height: 220vmax;
     opacity: 0;
-    box-shadow:
-      0 0 0 90px rgba(255, 255, 255, 0.3),
-      0 0 0 180px rgba(255, 255, 255, 0.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .theme-fade-fallback {
+    animation: none !important;
   }
 }
 
