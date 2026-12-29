@@ -7,11 +7,20 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.9.0`** (current head is `2.8.10` — see below)
+> - **`main` → `2.9.1`** (current head is `2.9.0` — see below)
 
 ---
 
 ## Commit History
+
+### 2.9.0 - enlarge Download Resume label and add spacing to IndexedDB badge
+
+- **Date**: 2026-12-29
+- **Summary**: improved legibility and spacing on the `Download Resume:` export row label and the `IndexedDB` badge beside `Job Tracker`.
+- **Changes**:
+  - `components/InputSection.tsx`: enlarged `Download Resume:` from `11px` muted monospace to crisp `12px–13px` semibold UI typography with slightly wider dot spacing.
+  - `components/TrackerSection.tsx`: gave the `IndexedDB` pill wider padding (`px-2.5 py-1`), `10px` monospace text, `tracking-[0.12em]`, `leading-none`, and `ml-1` offset from the `Job Tracker` heading.
+  - Synchronized version metadata to `2.9.0` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.8.10 - add EmptyLetterIcon and high-refresh compositor optimizations
 

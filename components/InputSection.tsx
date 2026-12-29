@@ -692,7 +692,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
           {/* Export Options Bar (ATS PDF & LaTeX) */}
           {Boolean(resume.trim()) && !isUploading && (
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 pt-2 border-t border-stone-200/70 dark:border-stone-800/70">
-              <span className="text-[11px] font-mono font-medium text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
+              <span className="text-xs sm:text-[13px] font-semibold tracking-tight text-stone-700 dark:text-stone-200 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
                 Download Resume:
               </span>
