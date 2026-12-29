@@ -3,6 +3,7 @@ import { ApplicationRecord, ApplicationStatus, ResumePersona } from '../types';
 import { exportApplicationsCsv } from '../services/appDb';
 import { isCloudSyncConfigured, pullFromCloudSync, pushToCloudSync } from '../services/cloudSync';
 import { AnalyticsPanel } from './AnalyticsPanel';
+import { useSlidingIndicator } from './UI';
 import { DownloadIcon, TrashIcon, SparklesIcon } from './icons';
 
 interface TrackerSectionProps {
@@ -74,6 +75,7 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
   const [newFollowUp, setNewFollowUp] = useState('');
   const [newNotes, setNewNotes] = useState('');
   const [viewLayout, setViewLayout] = useState<'list' | 'board'>('list');
+  const layoutTabs = useSlidingIndicator(viewLayout);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editCompany, setEditCompany] = useState('');
@@ -308,16 +310,34 @@ export const TrackerSection: React.FC<TrackerSectionProps> = ({
               placeholder="Search company, role, or notes…"
               className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 text-stone-900 dark:text-stone-100"
             />
-            <div className="inline-flex items-center p-1 rounded-xl bg-stone-100/90 dark:bg-zinc-900/80 border border-stone-200/80 dark:border-white/10 self-start sm:self-auto flex-shrink-0">
+            <div
+              ref={layoutTabs.containerRef}
+              className="relative inline-flex items-center p-1 rounded-xl bg-stone-100/90 dark:bg-zinc-900/80 border border-stone-200/80 dark:border-white/10 self-start sm:self-auto flex-shrink-0"
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${layoutTabs.indicator.left}px, ${layoutTabs.indicator.top}px, 0)`,
+                  width: `${layoutTabs.indicator.width}px`,
+                  height: `${layoutTabs.indicator.height}px`,
+                  opacity: layoutTabs.indicator.ready ? 1 : 0,
+                }}
+                className={`pointer-events-none absolute top-0 left-0 rounded-lg bg-white dark:bg-zinc-800 shadow-2xs will-change-transform motion-reduce:transition-none ${
+                  layoutTabs.indicator.ready
+                    ? 'transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.32,1.12,0.4,1)]'
+                    : ''
+                }`}
+              />
               {(['list', 'board'] as const).map((mode) => (
                 <button
                   key={mode}
+                  ref={layoutTabs.registerItem(mode)}
                   type="button"
                   onClick={() => setViewLayout(mode)}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-semibold capitalize transition-colors ${
+                  className={`relative z-10 px-3 py-1 rounded-lg text-[11px] font-semibold capitalize transition-colors duration-200 cursor-pointer ${
                     viewLayout === mode
-                      ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-stone-100 shadow-2xs'
-                      : 'text-stone-500 dark:text-stone-400'
+                      ? 'text-stone-900 dark:text-stone-100'
+                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
                   {mode === 'board' ? 'Board' : 'List'}

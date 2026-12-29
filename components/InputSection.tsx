@@ -918,34 +918,15 @@ export const InputSection: React.FC<InputSectionProps> = ({
                   Controls how short or detailed your letter is
                 </p>
               </div>
-              <div
-                role="tablist"
-                aria-label="Cover letter length"
-                className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-100/90 dark:bg-stone-800/90 border border-stone-200/80 dark:border-stone-700/80 w-full sm:w-auto"
-              >
-                {(
-                  [
-                    ['concise', 'Concise'],
-                    ['standard', 'Standard'],
-                    ['detailed', 'Detailed'],
-                  ] as Array<[CoverLetterLength, string]>
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={length === id}
-                    onClick={() => setLength(id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
-                      length === id
-                        ? 'bg-white dark:bg-stone-900 text-stone-950 dark:text-stone-50 shadow-xs font-bold'
-                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                options={['concise', 'standard', 'detailed'] as readonly CoverLetterLength[]}
+                value={length}
+                onChange={setLength}
+                formatLabel={(id) =>
+                  id === 'concise' ? 'Concise' : id === 'standard' ? 'Standard' : 'Detailed'
+                }
+                gridOnMobile={true}
+              />
             </div>
           )}
 

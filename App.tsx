@@ -8,6 +8,7 @@ import { TrackerSection } from './components/TrackerSection';
 import { StepProgressRail } from './components/StepProgressRail';
 import { ResumeVaultModal } from './components/ResumeVaultModal';
 import { ByokModal } from './components/ByokModal';
+import { useSlidingIndicator } from './components/UI';
 import { generateCoverLetter } from './services/geminiService';
 import { useAuth } from './services/auth';
 import { loadSavedDrafts, persistDrafts, saveDraftItem, deleteDraftItem, clearAllDrafts, DRAFTS_STORAGE_KEY_V2 } from './services/draftStorage';
@@ -224,6 +225,9 @@ const App: React.FC = () => {
     setLoadedDraftCompanyName(null);
   };
 
+  const layoutToggle = useSlidingIndicator(layoutMode);
+  const dockTabs = useSlidingIndicator(activeDockTab);
+
   const effectiveJobText =
     jobInputType === JobDescriptionInputType.Text ? jobDescription : fetchedJobText;
 
@@ -413,18 +417,34 @@ const App: React.FC = () => {
         <div className="mb-8 sm:mb-10 text-center sm:text-left">
           <div className="hidden xl:flex justify-end mb-3">
             <div
-              className="inline-flex items-center p-0.5 rounded-full bg-white/45 dark:bg-white/8 border border-black/8 dark:border-white/12 shadow-2xs"
+              ref={layoutToggle.containerRef}
+              className="relative inline-flex items-center p-0.5 rounded-full bg-white/45 dark:bg-white/8 border border-black/8 dark:border-white/12 shadow-2xs"
               role="group"
               aria-label="Page layout"
             >
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${layoutToggle.indicator.left}px, ${layoutToggle.indicator.top}px, 0)`,
+                  width: `${layoutToggle.indicator.width}px`,
+                  height: `${layoutToggle.indicator.height}px`,
+                  opacity: layoutToggle.indicator.ready ? 1 : 0,
+                }}
+                className={`pointer-events-none absolute top-0 left-0 rounded-full bg-white/90 dark:bg-white/18 shadow-2xs will-change-transform motion-reduce:transition-none ${
+                  layoutToggle.indicator.ready
+                    ? 'transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.32,1.12,0.4,1)]'
+                    : ''
+                }`}
+              />
               {(['stacked', 'split'] as const).map((opt) => (
                 <button
                   key={opt}
+                  ref={layoutToggle.registerItem(opt)}
                   type="button"
                   onClick={() => setLayoutMode(opt)}
-                  className={`min-h-[26px] px-2.5 rounded-full text-[11px] font-semibold capitalize transition-colors whitespace-nowrap ${
+                  className={`relative z-10 min-h-[26px] px-2.5 rounded-full text-[11px] font-semibold capitalize transition-colors duration-200 whitespace-nowrap cursor-pointer ${
                     layoutMode === opt
-                      ? 'bg-white/85 dark:bg-white/18 text-stone-900 dark:text-stone-100 shadow-2xs'
+                      ? 'text-stone-900 dark:text-stone-100'
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                   title={
@@ -551,19 +571,35 @@ const App: React.FC = () => {
         {/* Unified Bottom Dock: Saved Drafts · Application Tracker & Analytics */}
         <section id="archive-dock" className="mt-16 scroll-mt-24 space-y-5">
           <div
+            ref={dockTabs.containerRef}
             role="tablist"
             aria-label="Saved drafts and job tracker"
-            className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1.5 p-1.5 rounded-2xl liquid-glass"
+            className="relative grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1.5 p-1.5 rounded-2xl liquid-glass"
           >
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${dockTabs.indicator.left}px, ${dockTabs.indicator.top}px, 0)`,
+                width: `${dockTabs.indicator.width}px`,
+                height: `${dockTabs.indicator.height}px`,
+                opacity: dockTabs.indicator.ready ? 1 : 0,
+              }}
+              className={`pointer-events-none absolute top-0 left-0 z-[5] rounded-xl bg-white/75 dark:bg-white/15 border border-white/45 dark:border-white/15 shadow-xs will-change-transform motion-reduce:transition-none ${
+                dockTabs.indicator.ready
+                  ? 'transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.32,1.12,0.4,1)]'
+                  : ''
+              }`}
+            />
             <button
+              ref={dockTabs.registerItem('drafts')}
               type="button"
               role="tab"
               aria-selected={activeDockTab === 'drafts'}
               onClick={() => setActiveDockTab('drafts')}
-              className={`relative z-10 inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`relative z-10 inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                 activeDockTab === 'drafts'
-                  ? 'bg-white/68 dark:bg-white/15 border border-white/45 dark:border-white/15 text-stone-900 dark:text-stone-100 shadow-xs'
-                  : 'border border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                  ? 'text-stone-900 dark:text-stone-100'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
               }`}
             >
               <span>Saved Drafts</span>
@@ -573,14 +609,15 @@ const App: React.FC = () => {
             </button>
 
             <button
+              ref={dockTabs.registerItem('tracker')}
               type="button"
               role="tab"
               aria-selected={activeDockTab === 'tracker'}
               onClick={() => setActiveDockTab('tracker')}
-              className={`relative z-10 inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`relative z-10 inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                 activeDockTab === 'tracker'
-                  ? 'bg-white/68 dark:bg-white/15 border border-white/45 dark:border-white/15 text-stone-900 dark:text-stone-100 shadow-xs'
-                  : 'border border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                  ? 'text-stone-900 dark:text-stone-100'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
               }`}
             >
               <span>Job Tracker</span>
@@ -641,7 +678,7 @@ const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.9.0
+              CoverCraft Studio v2.9.1
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>

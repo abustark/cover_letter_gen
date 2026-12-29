@@ -7,11 +7,23 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.9.1`** (current head is `2.9.0` — see below)
+> - **`main` → `2.9.2`** (current head is `2.9.1` — see below)
 
 ---
 
 ## Commit History
+
+### 2.9.1 - add smooth sliding pill transitions across all segmented controls
+
+- **Date**: 2026-12-29
+- **Summary**: added a GPU-composited sliding active pill indicator (`useSlidingIndicator`) across every segmented control bar and tab switcher in the app.
+- **Changes**:
+  - `components/UI.tsx`: added `useSlidingIndicator` (`ResizeObserver`-backed `translate3d` + `width`/`height` sliding pill with `motion-reduce:transition-none`) and upgraded `Segmented` so `Writing Mode`, `Job Description` (`Text`/`URL`), `Tone`, and `Target Length` glide smoothly across options (including 2×2 mobile grids).
+  - `components/InputSection.tsx`: switched `Target Length` (`Concise`/`Standard`/`Detailed`) to the shared sliding `Segmented` control.
+  - `App.tsx`: upgraded `Stacked`/`Split` layout toggle and `Saved Drafts`/`Job Tracker` Archive Dock tabs with `useSlidingIndicator`.
+  - `components/TrackerSection.tsx`: upgraded `List`/`Board` view switcher with `useSlidingIndicator`.
+  - `components/OutputSection.tsx`: upgraded `Preview`/`Edit`/`Compare` view switcher with `useSlidingIndicator`.
+  - Synchronized version metadata to `2.9.1` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.9.0 - enlarge Download Resume label and add spacing to IndexedDB badge
 

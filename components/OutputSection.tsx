@@ -29,6 +29,7 @@ import {
   rewriteSelectedText,
 } from '../services/geminiService';
 import { useAuth } from '../services/auth';
+import { useSlidingIndicator } from './UI';
 import { LetterheadConfig, OutreachFormat, OutreachSnippets, RewriteAction, Tone } from '../types';
 
 interface OutputSectionProps {
@@ -152,6 +153,7 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
   const [activeQuestionId, setActiveQuestionId] = useState<string>('q1');
   const [copiedAllPrep, setCopiedAllPrep] = useState(false);
   const [viewMode, setViewMode] = useState<'preview' | 'edit' | 'diff'>('preview');
+  const viewModeTabs = useSlidingIndicator(viewMode);
   const [activeFormat, setActiveFormat] = useState<OutreachFormat>('cover-letter');
   const [localOutreachCache, setLocalOutreachCache] = useState<OutreachSnippets>({});
   const [outreachLoading, setOutreachLoading] = useState(false);
@@ -1502,17 +1504,35 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
                           View
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 flex-1 sm:flex-initial bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/60 dark:border-stone-700/60">
+                          <div
+                            ref={viewModeTabs.containerRef}
+                            className="relative grid grid-cols-3 sm:inline-flex items-center gap-1 flex-1 sm:flex-initial bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/60 dark:border-stone-700/60"
+                          >
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                transform: `translate3d(${viewModeTabs.indicator.left}px, ${viewModeTabs.indicator.top}px, 0)`,
+                                width: `${viewModeTabs.indicator.width}px`,
+                                height: `${viewModeTabs.indicator.height}px`,
+                                opacity: viewModeTabs.indicator.ready ? 1 : 0,
+                              }}
+                              className={`pointer-events-none absolute top-0 left-0 rounded-lg bg-white dark:bg-stone-900 shadow-2xs will-change-transform motion-reduce:transition-none ${
+                                viewModeTabs.indicator.ready
+                                  ? 'transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.32,1.12,0.4,1)]'
+                                  : ''
+                              }`}
+                            />
                             {(['preview', 'edit', 'diff'] as const).map((m) => (
                               <button
                                 key={m}
+                                ref={viewModeTabs.registerItem(m)}
                                 type="button"
                                 disabled={m === 'diff' && !previousCoverLetter}
                                 onClick={() => setViewMode(m)}
-                                className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors disabled:opacity-40 ${
+                                className={`relative z-10 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors duration-200 disabled:opacity-40 cursor-pointer ${
                                   viewMode === m
-                                    ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xs'
-                                    : 'text-stone-500 dark:text-stone-400'
+                                    ? 'text-stone-900 dark:text-stone-100'
+                                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                                 }`}
                               >
                                 {m === 'diff' ? 'Compare' : m}

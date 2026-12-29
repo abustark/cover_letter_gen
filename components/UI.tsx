@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'accent';
 type Size = 'sm' | 'md' | 'lg';
@@ -112,6 +112,68 @@ export const Field: React.FC<FieldProps> = ({ label, htmlFor, hint, children, cl
   </div>
 );
 
+interface SlidingIndicatorStyle {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  ready: boolean;
+}
+
+/**
+ * Measures the active tab/segment button and returns GPU-composited coordinates
+ * so a single sliding pill glides smoothly across options (including variable
+ * widths and 2×2 mobile grids).
+ */
+export function useSlidingIndicator(activeKey: string) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const [style, setStyle] = useState<SlidingIndicatorStyle>({
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+    ready: false,
+  });
+
+  const registerItem = useCallback(
+    (key: string) => (el: HTMLElement | null) => {
+      if (el) itemRefs.current.set(key, el);
+      else itemRefs.current.delete(key);
+    },
+    []
+  );
+
+  const measure = useCallback(() => {
+    const activeEl = itemRefs.current.get(activeKey);
+    const container = containerRef.current;
+    if (!activeEl || !container) return;
+    setStyle({
+      left: activeEl.offsetLeft,
+      top: activeEl.offsetTop,
+      width: activeEl.offsetWidth,
+      height: activeEl.offsetHeight,
+      ready: true,
+    });
+  }, [activeKey]);
+
+  useLayoutEffect(() => {
+    measure();
+    const container = containerRef.current;
+    if (!container) return;
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measure()) : null;
+    ro?.observe(container);
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [measure]);
+
+  return { containerRef, registerItem, indicator: style };
+}
+
 interface SegmentedProps<T extends string> {
   options: readonly T[];
   value: T;
@@ -131,12 +193,16 @@ export function Segmented<T extends string>({
   className = '',
   gridOnMobile = true,
 }: SegmentedProps<T>) {
+  const { containerRef, registerItem, indicator } = useSlidingIndicator(value);
   const isFour = options.length === 4;
   const isTwo = options.length === 2;
+  const isThree = options.length === 3;
 
   const layoutClass = gridOnMobile
     ? isFour
       ? 'grid grid-cols-2 sm:flex sm:flex-nowrap w-full sm:w-auto'
+      : isThree
+      ? 'grid grid-cols-3 sm:inline-flex w-full sm:w-auto'
       : isTwo
       ? 'grid grid-cols-2 sm:inline-flex w-full sm:w-auto'
       : 'flex flex-wrap sm:flex-nowrap w-full sm:w-auto'
@@ -144,24 +210,40 @@ export function Segmented<T extends string>({
 
   return (
     <div
+      ref={containerRef}
       role="tablist"
-      className={`rounded-xl bg-stone-100/90 dark:bg-stone-800/90 p-1 border border-stone-200/80 dark:border-stone-700/80 gap-1 shadow-inner ${layoutClass} ${className}`}
+      className={`relative rounded-xl bg-stone-100/90 dark:bg-stone-800/90 p-1 border border-stone-200/80 dark:border-stone-700/80 gap-1 shadow-inner ${layoutClass} ${className}`}
     >
+      <span
+        aria-hidden="true"
+        style={{
+          transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
+          width: `${indicator.width}px`,
+          height: `${indicator.height}px`,
+          opacity: indicator.ready ? 1 : 0,
+        }}
+        className={`pointer-events-none absolute top-0 left-0 rounded-lg bg-white dark:bg-stone-900 shadow-xs ring-1 ring-black/5 dark:ring-white/10 will-change-transform motion-reduce:transition-none ${
+          indicator.ready
+            ? 'transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.32,1.12,0.4,1)]'
+            : ''
+        }`}
+      />
       {options.map((opt) => {
         const active = opt === value;
         return (
           <button
             key={opt}
+            ref={registerItem(opt)}
             role="tab"
             type="button"
             aria-selected={active}
             disabled={disabled}
             onClick={() => onChange(opt)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold tracking-wide transition-all duration-150 focus-ring disabled:cursor-not-allowed select-none text-center whitespace-nowrap flex items-center justify-center
+            className={`relative z-10 rounded-lg px-3 py-1.5 text-xs tracking-wide transition-colors duration-200 focus-ring disabled:cursor-not-allowed select-none text-center whitespace-nowrap flex items-center justify-center cursor-pointer
               ${
                 active
-                  ? 'bg-white dark:bg-stone-900 text-stone-950 dark:text-stone-50 shadow-xs ring-1 ring-black/5 dark:ring-white/10 font-bold'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-white/40 dark:hover:bg-stone-700/40'
+                  ? 'text-stone-950 dark:text-stone-50 font-bold'
+                  : 'text-stone-500 dark:text-stone-400 font-semibold hover:text-stone-800 dark:hover:text-stone-200'
               }`}
           >
             {formatLabel ? formatLabel(opt) : opt}
