@@ -7,6 +7,7 @@ import {
   SaveIcon,
   DownloadIcon,
   FileIcon,
+  EmptyLetterIcon,
   SparklesIcon,
   CloseIcon,
 } from './icons';
@@ -1444,8 +1445,8 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
           {/* Empty Placeholder State */}
           {!isLoading && !coverLetter && !error && (
             <div className="flex flex-col items-center justify-center min-h-[38vh] sm:min-h-[48vh] text-center p-6 sm:p-8">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 flex items-center justify-center mb-3 sm:mb-4 text-stone-600 dark:text-stone-300 shadow-2xs">
-                <FileIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white/70 dark:bg-white/[0.06] border border-stone-200/80 dark:border-white/12 flex items-center justify-center mb-3 sm:mb-4 text-stone-600 dark:text-stone-300 shadow-2xs">
+                <EmptyLetterIcon className="w-7 h-7 sm:w-8 sm:h-8" />
               </div>
               <p className="text-sm sm:text-base font-bold text-stone-800 dark:text-stone-200">
                 Your cover letter will appear here

@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.8.10`** (current head is `2.8.9` — see below)
+> - **`main` → `2.9.0`** (current head is `2.8.10` — see below)
 
 ---
 
 ## Commit History
+
+### 2.8.10 - add EmptyLetterIcon and high-refresh compositor optimizations
+
+- **Date**: 2026-12-29
+- **Summary**: replaced the empty cover-letter placeholder icon with a bespoke editorial manuscript + pen nib icon and tuned CSS compositor isolation, theme transitions, touch responsiveness, and render-path memoization for smooth 120Hz/144Hz/240Hz rendering.
+- **Changes**:
+  - `components/icons.tsx`, `components/OutputSection.tsx`: added `EmptyLetterIcon` (folded manuscript sheet, clean ruled lines, amber pen nib) inside a rounded translucent tile for the `"Your cover letter will appear here"` placeholder.
+  - `index.css`: promoted `.ambient-canvas` (`contain: strict; transform: translateZ(0)`) and `.header-blur-veil` (`contain: layout style; transform: translateZ(0)`) onto dedicated GPU compositor layers; removed `backdrop-filter` from the `.liquid-glass` scroll transition list to prevent per-frame blur repaints; added `will-change: clip-path, opacity` on `::view-transition-new(root)`; added `touch-action: manipulation` on interactive controls; added `.render-auto` (`content-visibility: auto`).
+  - `App.tsx`: memoized `liveAts` via `useMemo` to eliminate duplicate `analyzeAtsSync` calls during streaming/re-renders and applied `.render-auto` to the static `<footer>`.
+  - Synchronized version metadata to `2.8.10` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md` (next version rolls over to `2.9.0`).
 
 ### 2.8.9 - balance StepProgressRail width, upgrade icons, sliding theme toggle, and diagonal theme transition
 

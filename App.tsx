@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { Header } from './components/Header';
 import { InputSection } from './components/InputSection';
 import { OutputSection } from './components/OutputSection';
@@ -226,6 +226,12 @@ const App: React.FC = () => {
 
   const effectiveJobText =
     jobInputType === JobDescriptionInputType.Text ? jobDescription : fetchedJobText;
+
+  // Memoize ATS analysis so SSE token streaming never re-runs tokenization twice per frame
+  const liveAts = useMemo(
+    () => (resume.trim() && effectiveJobText.trim() ? analyzeAtsSync(resume, effectiveJobText) : null),
+    [resume, effectiveJobText]
+  );
 
   const handleTrackCurrentLetter = async () => {
     if (!coverLetter.trim()) return;
@@ -621,14 +627,8 @@ const App: React.FC = () => {
                 companyName: loadedDraftCompanyName !== null ? loadedDraftCompanyName : companyName,
                 jobUrl: jobInputType === JobDescriptionInputType.Url ? jobUrl : '',
                 coverLetter,
-                atsScore:
-                  resume.trim() && effectiveJobText.trim()
-                    ? analyzeAtsSync(resume, effectiveJobText).score
-                    : undefined,
-                missingKeywords:
-                  resume.trim() && effectiveJobText.trim()
-                    ? analyzeAtsSync(resume, effectiveJobText).missing_keywords
-                    : undefined,
+                atsScore: liveAts?.score,
+                missingKeywords: liveAts?.missing_keywords,
               }}
             />
           )}
@@ -636,12 +636,12 @@ const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-gray-200/70 dark:border-white/10 mt-20 bg-white/35 dark:bg-zinc-950/35">
+      <footer className="render-auto border-t border-gray-200/70 dark:border-white/10 mt-20 bg-white/35 dark:bg-zinc-950/35">
         <div className="container mx-auto max-w-5xl px-4 py-8 text-xs text-gray-500 dark:text-gray-400 text-center flex flex-col items-center gap-2.5">
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
             <span className="font-semibold text-stone-700 dark:text-stone-300">
-              CoverCraft Studio v2.8.9
+              CoverCraft Studio v2.8.10
             </span>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">·</span>
             <span>Server-Verified Authentication</span>
