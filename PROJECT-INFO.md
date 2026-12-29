@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Name | **CoverCraft — AI Cover Letter Builder & Editorial Studio** |
-| Current Version | **v2.9.1** (Production release, December 2026) |
+| Current Version | **v2.9.2** (Production release, December 2026) |
 | App Type | Full-stack web application (AI document pipeline & career productivity studio) |
 | Author | ABu (`abustark` on GitHub) |
 | Live Site | https://coverltr.vercel.app/ |
@@ -77,7 +77,7 @@ CoverCraft combines high-contrast editorial typography with tactile neutral dark
 - **Liquid Glass Floating Surfaces (`.liquid-glass`, `.liquid-glass-lens`, `.liquid-glass-subtle`):** True translucent iOS 26/27 Liquid Glass (Telegram, X, and Threads-inspired) defined inside `@layer components` so Tailwind utility borders/shadows always override cleanly: ultra-translucent light tints (`0.26–0.46` alpha) and Smoked Obsidian dark tints (`0.28–0.40` alpha, `brightness(0.92) contrast(1.08) saturate(2.0)`), centered top-edge gleam (`radial-gradient(58% 2px at 50% 0%)`), `conic-gradient` `::before` specular rim (`mask-composite: exclude`), `::after` bottom caustic sheen, scroll-reactive `[data-scrolled="true"]` frosting, decoupled fixed header pill + sibling `.header-blur-veil` two-tier progressive scroll-edge blur (`22px` + `9px` masked gradient), and progressive Chromium-only SVG SDF rounded-pill bevel refraction (`services/liquidGlass.ts`, `colorInterpolationFilters="sRGB"`). Decoupled backdrop roots ensure the Header popover, modals, `ModeSelector`, `StepProgressRail`, and Focus View genuinely blur live content behind them, with full `@supports not (backdrop-filter)`, `prefers-reduced-transparency`, and `prefers-reduced-motion` fallbacks.
 - **Concentric Double-Bezel Architecture (`.double-bezel` & `.double-bezel-inner`):** Translucent hardware-framed containers (`bg-white/62 dark:bg-zinc-900/48`) with specular rims enclosing crisp high-contrast form fields and document views.
 - **Stationery Paper Sheet (`.doc-surface-card` & `.paper-grain`):** Realistic letterpress paper profile with warm cotton grain (light mode), drop shadow, subtle hairline rules, `tabular-nums` alignment, and pre-token `.skeleton-shimmer` bars.
-- **View Transition Waves:** Seamless theme toggle transitions utilizing the browser `document.startViewTransition()` API with a concentric coordinate origin (`--theme-x`, `--theme-y`) and a CSS ripple fallback.
+- **Directional Diagonal Theme Transition & High-Refresh Tuning:** Uses `document.startViewTransition()` with parallel diagonal curtain wipes (`theme-sweep-dark` right→left, `theme-sweep-light` left→right, `0.56s`, `mix-blend-mode: normal`, `will-change: clip-path, opacity`) and a soft full-screen fade fallback (`.theme-fade-fallback`), paired with `prefers-reduced-motion` guards. `.ambient-canvas` (`contain: strict; transform: translateZ(0)`) and `.header-blur-veil` (`contain: layout style; transform: translateZ(0)`) stay on dedicated GPU compositor layers; `backdrop-filter` is excluded from `.liquid-glass` scroll transitions; interactive controls set `touch-action: manipulation`; static `<footer>` uses `.render-auto` (`content-visibility: auto`); and `App.tsx` memoizes `liveAts` (`useMemo`) for smooth 120Hz/144Hz/240Hz responsiveness.
 
 ### 3.2 Editorial Accent Hierarchy & Precision Hybrid Microcopy
 Every major functional quadrant pairs plain task-oriented headings with quiet technical badges and distinct monospace accents:
@@ -96,10 +96,12 @@ Every major functional quadrant pairs plain task-oriented headings with quiet te
    - Action Deck: Save Draft, Copy Text, Interview Prep toggle, Focus View, Export (`PDF`, `DOCX`, `ZIP`, `TXT`, `MD`, `Letterhead`), Track, full-circle `Regenerate`, and Close.
    - **Review Before Sending · `Factuality Check`:** 5-point checklist, **Style & AI Cliché Check** (flags clichés and lists exact long sentences >36 words with word counts + one-click **Fix in Edit**), and **Number & Fact Check** (unit/boundary-safe verification chips with hover tooltips).
 6. **Unified Archive Dock (`Saved Drafts` · `Job Tracker`):**
-   - **`Saved Drafts`:** Search, sort, company monogram tiles, outreach snippet badges, atomic `localStorage` persistence (`saveDraftItem`), cross-tab `storage` sync, and JSON backup Export/Import.
-   - **`Job Tracker` (`IndexedDB`):** Workflow description subtitle, List/Kanban board with drag-and-drop & inline Edit, Weekly Goal SVG ring, aligned `Target` stepper, unified translucent KPI cards, and tone response bars.
+   - **`Saved Drafts`:** Search, sort, company monogram tiles, `EmptyDraftsIcon` empty state, outreach snippet badges, atomic `localStorage` persistence (`saveDraftItem`), cross-tab `storage` sync, and JSON backup Export/Import.
+   - **`Job Tracker` (`IndexedDB`):** Spaced `IndexedDB` badge (`px-2.5 py-1`, `tracking-[0.12em]`), workflow description subtitle, List/Kanban board with sliding `List`/`Board` pill toggle, drag-and-drop & inline Edit, Weekly Goal SVG ring, aligned `Target` stepper, unified translucent KPI cards, and tone response bars.
 7. **Header Brand Pill (`STUDIO`):**
-   - Fixed Liquid Glass pill navbar with dual-tone `CC` monogram, `STUDIO` badge, theme toggle, and avatar Workspace menu (`Resume Vault`, `BYOK Key`, shortcuts, sign-in/out).
+   - Fixed Liquid Glass pill navbar with dual-tone `CC` monogram, `STUDIO` badge, dynamic sliding pill theme switch (`role="switch"`, sun↔moon morph on PC & mobile), and refined guest/user avatar menu (`Resume Vault`, `BYOK Key`, shortcuts, sign-in/out).
+8. **Navigation & Segmented Controls:**
+   - Full-width balanced `StepProgressRail` (unbounded `flex-1` desktop connector lines + subtle divider before `X/4 done`) and a shared `useSlidingIndicator` hook (`ResizeObserver` + GPU `translate3d` pill) animating **all** segmented controls across the site (`Writing Mode`, `Text`/`URL`, `Tone`, `Target Length`, `Stacked`/`Split`, `Saved Drafts`/`Job Tracker`, `Preview`/`Edit`/`Compare`, `List`/`Board`).
 
 ### 3.3 Typography Stack
 - **UI & Controls:** `Instrument Sans`, `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `Roboto`, `sans-serif`. Clean, highly readable, grotesque letterforms.
@@ -135,7 +137,7 @@ Every major functional quadrant pairs plain task-oriented headings with quiet te
 - **Floating Popover Dialog:** Clicking the avatar opens an animated popover dialog (`role="dialog"`) that features:
   - User identity badge (Name, Email, verified status chip).
   - Compact native Google Sign-In or Sign-Out action.
-  - Tactile light/dark segmented toggle.
+  - Dynamic sliding active-indicator Light/Dark appearance switch.
   - Outside-click detection and keyboard `Escape` dismissal handlers.
 - **Sticky Account Lock Prevention:** Sign-out calls `google.accounts.id.disableAutoSelect()`, preventing Google from automatically forcing re-login with the same account.
 
@@ -359,9 +361,9 @@ cover_letter_gen/
 │   ├── ModeSelector.tsx           # Capability-focused synthesis mode selector
 │   ├── OutputSection.tsx          # Grouped Action Deck, Focus Reader + AI Rewrite, Highlights, Cliché/Factuality audit, Letterhead, Outreach cards, TXT/MD/PDF/DOCX/ZIP
 │   ├── ResumeVaultModal.tsx       # Multi-persona IndexedDB resume vault with offline semantic ranking
-│   ├── StepProgressRail.tsx       # Single-row Liquid Glass 4-step editorial progress stepper
-│   ├── TrackerSection.tsx         # IndexedDB CRM with List/Kanban board, drag-and-drop, inline Edit & urgency badges
-│   ├── UI.tsx                     # Reusable UI primitives (Segmented, Field, Button, IconButton)
+│   ├── StepProgressRail.tsx       # Full-width balanced Liquid Glass 4-step editorial progress stepper
+│   ├── TrackerSection.tsx         # IndexedDB CRM with List/Kanban board, sliding toggle, drag-and-drop, inline Edit & urgency badges
+│   ├── UI.tsx                     # Reusable UI primitives (useSlidingIndicator, sliding Segmented, Field, Button, IconButton)
 │   └── UpdateNotification.tsx     # Liquid Glass update toast with /version.json polling & refresh CTA
 ├── crates/                        # Native Rust Crates (WebAssembly & Systems Engines)
 │   ├── ats_engine/                # Rust AST tokenizer, keyword gap & metric density WASM engine
@@ -595,7 +597,7 @@ I’d love to hear your thoughts on the architecture and security approach!
 ### 11.2 Twitter / X Video Demo Shot List & Tweet Template
 **Video Demo Shot List (30s):**
 1. **Intake (0:00–0:08):** Drag and drop sample PDF resume into `Input 01`; layout-aware Y-coordinate tracking preserves section headers.
-2. **Configuration (0:08–0:14):** Toggle light/dark mode wave transition; pick tone (`Confident` / `Creative`).
+2. **Configuration (0:08–0:14):** Flip the sliding theme switch to preview the diagonal curtain transition; glide across `Tone` (`Confident` / `Creative`) and `Target Length`.
 3. **Generation & Audit (0:14–0:22):** Click generate; show streaming synthesis, editorial stationery paper sheet, and interactive 5-point factuality review checklist.
 4. **Export (0:22–0:30):** 1-click export downloading the publication-grade Rust WASM vector PDF.
 

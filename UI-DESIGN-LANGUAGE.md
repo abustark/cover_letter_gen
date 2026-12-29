@@ -318,11 +318,13 @@ Generate a rounded-pill signed-distance-field (SDF) bevel displacement PNG (`R =
 
 ---
 
-## 7. Motion & Theme Toggle
+## 7. Motion, Sliding Controls & Theme Toggle
 
-- **Teardrop Wave Theme Transition:** Store button center coordinates in `--theme-x` / `--theme-y` and run `document.startViewTransition()` with a `clip-path: circle(0px → 150% at var(--theme-x) var(--theme-y))` expansion (`0.8s cubic-bezier(0.16, 1, 0.3, 1)`).
-- **Fallback:** Spawn a lightweight CSS ripple div (`.theme-ripple-fallback`) removed after `1100ms` when View Transitions are unavailable.
-- **Micro-Interactions:** `active:scale-[0.98]` on buttons, `transition-all duration-150`, subtle `animate-pulse` only on real live-status dots.
+- **Directional Diagonal Curtain Transition:** Set `html[data-theme-dir="to-dark"|"to-light"]` and run `document.startViewTransition()` with parallel diagonal `clip-path: polygon(...)` sweeps (`theme-sweep-dark` right→left, `theme-sweep-light` left→right, `0.56s cubic-bezier(0.22, 1, 0.36, 1)`, `mix-blend-mode: normal`, `will-change: clip-path, opacity`).
+- **Fallback:** Soft full-screen fade veil (`.theme-fade-fallback`, `0.44s`) when View Transitions are unavailable, plus `prefers-reduced-motion: reduce` disablement.
+- **Sliding Segmented Controls (`useSlidingIndicator`):** Measure the active button with `ResizeObserver` and slide a single pill indicator via `translate3d` + `width`/`height` (`duration-300 ease-[cubic-bezier(0.32,1.12,0.4,1)]`, `motion-reduce:transition-none`) across variable-width bars and 2×2 mobile grids.
+- **High-Refresh Compositor Hygiene:** Isolate fixed ambient gradients (`contain: strict; transform: translateZ(0)`) and blur veils (`contain: layout style; transform: translateZ(0)`); never transition `backdrop-filter` on scroll; apply `touch-action: manipulation` on interactive controls.
+- **Micro-Interactions:** `active:scale-[0.98]` on buttons, springy sliding thumb (`role="switch"`) with sun↔moon rotate/scale morph, subtle `animate-pulse` only on real live-status dots.
 
 ---
 
@@ -356,7 +358,8 @@ Design System: Editorial Stationery × iOS 26/27 Liquid Glass
   5. `.double-bezel` / `.double-bezel-inner` concentric rounded frames for main workspace cards.
   6. Decouple all nested backdrop roots; never put `overflow-hidden` on a glass container; keep interactive content at `relative z-10`.
   7. Include `@supports`, `prefers-reduced-transparency`, and `prefers-reduced-motion` fallbacks.
-- Theme toggle: View Transitions circular wave expanding from the toggle button (+ CSS ripple fallback).
+- Theme toggle: Directional parallel diagonal curtain View Transition (+ fade veil fallback) & sliding `role="switch"` pill.
+- Segmented controls: Single GPU-composited sliding pill indicator (`ResizeObserver` + `translate3d`) across all option bars.
 - Copy: Precision Hybrid — plain human headings paired with accurate, subtle secondary technical badges.
 ```
 

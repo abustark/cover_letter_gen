@@ -7,11 +7,21 @@ This document tracks every commit following the `2.0.x` versioning schema:
 - **One version number per release batch** — not per issue, not per commit: a single batch of related changes consumes one version number, and follow-up fixes within that batch share the same number.
 
 > ### 📌 Next version — **keep this line current, every commit**
-> - **`main` → `2.9.2`** (current head is `2.9.1` — see below)
+> - **`main` → `2.9.3`** (current head is `2.9.2` — see below)
 
 ---
 
 ## Commit History
+
+### 2.9.2 - finalize README, PROJECT-INFO, and UI-DESIGN-LANGUAGE after full gate pass
+
+- **Date**: 2026-12-29
+- **Summary**: synced documentation with all `v2.8.8`–`v2.9.1` UI, icon, theme transition, high-refresh compositor, and sliding segmented-control upgrades following a full passing local verification run (`typecheck`, 75/75 `bun test`, `check:api`, and production `vite build`).
+- **Changes**:
+  - `README.md`: updated Studio Experience and Dark/Light Theme rows with full-width `StepProgressRail`, `EmptyDraftsIcon` / `EmptyLetterIcon` / `UserIcon`, `useSlidingIndicator` sliding pills across all segmented controls, diagonal curtain theme transition + `role="switch"` pill, `120Hz+` compositor optimizations, enlarged `Download Resume:` label, and spaced `IndexedDB` badge.
+  - `PROJECT-INFO.md`: replaced legacy teardrop wave references with directional diagonal curtain transitions + high-refresh tuning, updated UI architecture and file map (`useSlidingIndicator`, `StepProgressRail`, `TrackerSection`, `Header`), and bumped to `v2.9.2`.
+  - `UI-DESIGN-LANGUAGE.md`: updated Section 7 and starter checklist with directional diagonal curtain wipes, `useSlidingIndicator` sliding pill specification, and high-refresh compositor hygiene rules.
+  - Synchronized version metadata to `2.9.2` across `App.tsx`, `components/UpdateNotification.tsx`, `public/version.json`, `public/sw.js`, `PROJECT-INFO.md`, and `COMMIT-HISTORY.md`.
 
 ### 2.9.1 - add smooth sliding pill transitions across all segmented controls
 
